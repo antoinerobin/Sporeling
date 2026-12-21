@@ -1,0 +1,187 @@
+# Gameplay reference
+
+Everything here is taken from `game.js`. Numbers use the in-game notation: K = thousand, M = million, B = billion, T = trillion, Qa = quadrillion, Qi = quintillion, Sx = sextillion.
+
+- [Spores and tapping](#spores-and-tapping)
+- [Producers](#producers)
+- [Upgrades](#upgrades)
+- [Glowcaps](#glowcaps)
+- [Sporulating and Seeds](#sporulating-and-seeds)
+- [Mutations](#mutations)
+- [Feats](#feats)
+- [Production formula](#production-formula)
+- [Offline progress](#offline-progress)
+- [Saving](#saving)
+- [Controls](#controls)
+
+## Spores and tapping
+
+Spores are the only currency. You get them by tapping the mushroom and from producers.
+
+A tap is worth `2^(tap power upgrades)` spores, plus 1% of your current spores per second for each "+1% of your spores/sec" upgrade. Holding <kbd>Enter</kbd> or <kbd>Space</kbd> on the mushroom only counts once; key repeat is ignored.
+
+## Producers
+
+| # | Producer | Base cost | Base output per second |
+| --- | --- | --- | --- |
+| 1 | 🌱 Hypha | 12 | 0.3 |
+| 2 | ⚪ Puffball | 130 | 2.4 |
+| 3 | 🍄 Toadstool | 1.50 K | 18 |
+| 4 | 🕸️ Mycelial Mat | 18.00 K | 120 |
+| 5 | 💫 Fairy Ring | 220.00 K | 760 |
+| 6 | 🌿 Lichen Colony | 2.80 M | 4.80 K |
+| 7 | 🌳 Fungal Grove | 36.00 M | 30.00 K |
+| 8 | 🧠 Hive Mind | 500.00 M | 200.00 K |
+| 9 | 🌍 Planetary Bloom | 8.00 B | 1.40 M |
+| 10 | 🌌 Cosmic Spore | 140.00 B | 10.00 M |
+
+Each one you own makes the next more expensive by ×1.15 (×1.14 with the *Efficient Growth* mutation). Buying `n` at once when you already own `k` costs:
+
+```
+base cost × r^k × (r^n − 1) / (r − 1)        r = 1.15
+```
+
+The buy buttons at the top of the column switch between ×1, ×10, ×100 and Max (as many as you can afford).
+
+A producer appears once you own the previous one or have earned half its base cost this run. The next undiscovered producer shows as **???** with its price.
+
+## Upgrades
+
+Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate.
+
+**Producer upgrades** (70): each producer has seven, each doubling that producer's output. They unlock at owned counts:
+
+| Unlocks at | Prefix | Price (× the producer's base cost) |
+| --- | --- | --- |
+| 1 owned | Moist | ×10 |
+| 5 owned | Branching | ×25 |
+| 25 owned | Dense | ×300 |
+| 50 owned | Deep-rooted | ×10,000 |
+| 100 owned | Ancient | ×10,000,000 |
+| 150 owned | Mythic | ×10,000,000,000 |
+| 200 owned | Eternal | ×10,000,000,000,000 |
+
+For example, *Moist Hypha* costs 120 and unlocks with your first Hypha.
+
+Every other upgrade appears once you've earned a quarter of its price this run.
+
+**Tap power** (×2 tap value each): Firm Tap (100), Calloused Fingers (2.00 K).
+
+**Tap yield** (+1% of your spores/sec per tap, each): Spore Slap (50.00 K), Symbiotic Touch (100.00 K), Thunder Palm (5.00 M), Shared Hunger (10.00 M), Mycokinesis (500.00 M), Root Handshake (1.00 B), One With the Mat (100.00 B), Total Communion (10.00 T).
+
+**Colony-wide** (all production ×1.5 each): Leaf Litter (50.00 K), Rich Compost (5.00 M), Rainy Season (500.00 M), Nutrient Web (50.00 B), Old Growth (5.00 T), Primordial Ooze (500.00 T), Starfall Soil (50.00 Qa).
+
+**Glowcap upgrades**: Glow Bait (1.00 M) makes glowcaps appear 30% more often. Lingering Light (100.00 M) makes their effects last 50% longer.
+
+## Glowcaps
+
+A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with the *Glowlure* mutation. Glowcaps don't appear while the tab is hidden or a dialog is open.
+
+Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
+
+| Chance | Effect |
+| --- | --- |
+| 50% | **Bioluminescence**: production ×7 for 30 seconds |
+| 40% | **Windfall**: instantly gain 15% of your current spores, capped at 15 minutes of production (at least 13 spores) |
+| 10% | **Spore Storm**: taps ×50 for 12 seconds |
+
+*Lingering Light* makes the timed effects last 50% longer (45 s and 18 s). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
+
+## Sporulating and Seeds
+
+Seeds come from your **lifetime** spores (everything ever earned, across all runs):
+
+```
+total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 )
+```
+
+Sporulating gives you the difference between that total and the Seeds you've already received. The button lights up once that's at least 1.
+
+| Lifetime spores | Total Seeds |
+| --- | --- |
+| 20.00 M | 1 |
+| 201.58 M | 2 |
+| 4.27 B | 5 |
+| 43.08 B | 10 |
+| 913.75 B | 25 |
+| 9.21 T | 50 |
+| 92.83 T | 100 |
+
+Each **unspent** Seed adds +10% production (+15% with *Spore Vigor*).
+
+**Sporulating resets** your spores, producers, upgrades (except tap upgrades with *Muscle Memory*) and active glowcap effects. **It keeps** Seeds, mutations, feats, lifetime spores, settings and statistics.
+
+## Mutations
+
+Mutations are permanent and cost Seeds. Spent Seeds stop giving their production bonus, so a mutation can lower your production at first. Each mutation you can afford shows the change before you buy it, for example "production ×0.91".
+
+| Mutation | Seeds | Effect |
+| --- | --- | --- |
+| Spore Bank | 1 | Start every run with 10 Hyphae and 5 Puffballs (also applied right away) |
+| Dormancy | 2 | Offline gains at 100% (from 50%), up to 72 h (from 24 h) |
+| Twitching Cap | 3 | The mushroom taps itself twice per second |
+| Glowlure | 5 | Glowcaps appear twice as often |
+| Muscle Memory | 8 | Keep tap upgrades when you sporulate |
+| Efficient Growth | 20 | Producer price growth 1.15 → 1.14 |
+| Spore Vigor | 40 | Each unspent Seed gives +15% production (from +10%) |
+| Hyperbloom | 100 | All production ×3 |
+
+## Feats
+
+There are 53 feats. Each one adds +1% production and is kept forever.
+
+| Group | Feats |
+| --- | --- |
+| Lifetime spores | 100, 10 K, 1 M, 1 B, 1 T, 1 Qa, 1 Qi, 1 Sx (First Spores … Universal Mildew) |
+| Taps | 1, 100, 1 K, 10 K (Poke, Tapper, Drummer, Woodpecker) |
+| Spores per second, before temporary boosts | 10, 1 K, 1 M, 1 B, 1 T (Trickle … Deluge) |
+| Producers owned | 1, 50 and 100 of each producer (30 feats) |
+| Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
+| Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
+
+Locked feats show their condition but hide their name.
+
+## Production formula
+
+```
+global multiplier = (1 + seed bonus × unspent Seeds)
+                  × (1 + 0.01 × feats)
+                  × 1.5 ^ (colony-wide upgrades)
+                  × 3 if Hyperbloom
+
+one producer      = base output × 2 ^ (its producer upgrades) × global multiplier
+spores per second = Σ owned × one producer × active Bioluminescence (×7)
+
+tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spores per second)
+                  × active Spore Storm (×50)
+```
+
+The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second.
+
+## Offline progress
+
+When you come back after at least 30 seconds away, you get your production for the time you were gone:
+
+- **50%** of your base production (no glowcap effects), for up to **24 hours**.
+- With *Dormancy*: **100%**, for up to **72 hours**.
+- *Twitching Cap* taps count too.
+
+A *Welcome back* message tells you how long you were away and what you earned. The same rules apply if the tab stays open but the computer sleeps or the tab is frozen for more than 5 minutes. Normal background tabs keep growing at full speed.
+
+## Saving
+
+- The game saves to your browser every 10 seconds, and when you hide or close the tab. *Options → Save now* saves immediately.
+- *Options → Export save* gives you a text string to keep somewhere safe; *Import save* restores one. An imported save doesn't grant offline progress.
+- *Options → Hard reset* erases everything, including Seeds, mutations and feats.
+- If you open Sporeling in a second tab, the older tab stops saving and asks you to reload, so the two never overwrite each other.
+- Saves are per site: the live site and a local copy keep separate progress. Clearing your browser's site data deletes the save.
+
+## Controls
+
+| Action | Mouse / touch | Keyboard |
+| --- | --- | --- |
+| Tap | Click the mushroom | Focus it, then <kbd>Enter</kbd> or <kbd>Space</kbd> |
+| Catch a glowcap | Click it | <kbd>G</kbd> |
+| Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
+
+*Options* also has scientific notation and a switch to turn off visual effects (floating numbers and the glowcap bobbing). The game respects your system's light/dark and reduced-motion settings.

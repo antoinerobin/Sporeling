@@ -32,14 +32,14 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | Export | Contents |
 | --- | --- |
 | `TIERS` | The 13 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
-| `UPGRADES` / `UPGRADE_BY_ID` | All 110 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need` |
+| `UPGRADES` / `UPGRADE_BY_ID` | All 119 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 8 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
 | `ACHIEVEMENTS` | The 62 feats (9 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
 
-Upgrade `kind` is one of `tier`, `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
+Upgrade `kind` is one of `tier`, `synergy` (+1% to `tier` per `src` producer owned), `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
 
 Upgrade ids (`t{tier}u{step}`, `c0`–`c4`, `s0`–`s4`, `g0`–`g6`, `glow0`, `glow1`) are stored in saves. Don't rename or reuse them.
 

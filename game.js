@@ -51,6 +51,13 @@
     id: `t${i}u${k}`, kind: 'tier', tier: i, need, cost: t.cost * mult,
     name: `${adj} ${t.name}`, desc: `${t.name} production ×2.`,
   })));
+  // Synergies: each producer gets +1% per unit owned of the producer four tiers up, so old producers keep mattering.
+  const SYNERGY_GAP = 4;
+  TIERS.slice(0, -SYNERGY_GAP).forEach((t, i) => {
+    const src = TIERS[i + SYNERGY_GAP];
+    UPGRADES.push({ id: `y${i}`, kind: 'synergy', tier: i, src: i + SYNERGY_GAP, cost: src.cost * 100,
+      name: `${t.name} × ${src.name}`, desc: `${t.name} production +1% per ${src.name} owned.` });
+  });
   [['Firm Tap', 100], ['Calloused Fingers', 2000], ['Spore Slap', 5e4], ['Thunder Palm', 5e6], ['Mycokinesis', 5e8]]
     .forEach(([name, cost], k) => UPGRADES.push(k < 2
       ? { id: `c${k}`, kind: 'click', cost, name, desc: 'Tap power ×2.' }
@@ -169,7 +176,9 @@
 
   // Production of one unit of tier i, before buffs.
   function tierUnitRate(s, i) {
-    return TIERS[i].rate * Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i)) * globalMult(s);
+    let m = Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i));
+    for (const id in s.upgrades) { const u = UPGRADE_BY_ID[id]; if (u.kind === 'synergy' && u.tier === i) m *= 1 + 0.01 * s.owned[TIERS[u.src].id]; }
+    return TIERS[i].rate * m * globalMult(s);
   }
 
   function baseSps(s) {
@@ -218,6 +227,7 @@
   function upgradeUnlocked(s, u) {
     if (s.upgrades[u.id]) return false;
     if (u.kind === 'tier') return s.owned[TIERS[u.tier].id] >= u.need;
+    if (u.kind === 'synergy') return s.owned[TIERS[u.tier].id] >= 25 && s.owned[TIERS[u.src].id] >= 10;
     return s.runEarned >= u.cost * 0.25;
   }
 

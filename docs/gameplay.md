@@ -66,6 +66,8 @@ Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by p
 
 For example, *Moist Hypha* costs 120 and unlocks with your first Hypha.
 
+**Synergies** (9): each producer gets +1% output per unit you own of the producer four tiers above it. A synergy unlocks once you own 25 of the boosted producer and 10 of the other one, and costs 100× the other producer's base cost. For example, *Hypha × Fairy Ring* (22.00 M) gives Hypha +1% per Fairy Ring owned. The pairs are Hypha × Fairy Ring, Puffball × Lichen Colony, Toadstool × Fungal Grove, Mycelial Mat × Hive Mind, Fairy Ring × Planetary Bloom, Lichen Colony × Cosmic Spore, Fungal Grove × Nebula Mycelium, Hive Mind × Void Truffle and Planetary Bloom × Spore Singularity.
+
 Every other upgrade appears once you've earned a quarter of its price this run.
 
 **Tap power** (×2 tap value each): Firm Tap (100), Calloused Fingers (2.00 K).
@@ -152,7 +154,9 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × 1.5 ^ (colony-wide upgrades)
                   × 3 if Hyperbloom
 
-one producer      = base output × 2 ^ (its producer upgrades) × global multiplier
+one producer      = base output × 2 ^ (its producer upgrades)
+                  × Π (1 + 0.01 × owned of the synergy partner), per synergy bought
+                  × global multiplier
 spores per second = Σ owned × one producer × active Bioluminescence (×7)
 
 tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spores per second)

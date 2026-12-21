@@ -100,6 +100,13 @@
   }
   const p = text => el('p', null, text);
 
+  // " · 3m 12s" until `cost` is affordable at `rate` spores/s; '' when affordable or not growing.
+  function eta(cost, rate) {
+    if (cost <= S.spores || !(rate > 0)) return '';
+    const sec = Math.ceil((cost - S.spores) / rate);
+    return ' · ' + (sec > 100 * 86400 ? '100d+' : G.fmtTime(sec));
+  }
+
   // ---------- producers ----------
   const prodRows = G.TIERS.map((t, i) => {
     const b = el('button', 'prod');
@@ -132,7 +139,7 @@
   });
 
   function renderProducers(now) {
-    const total = G.sps(S, now) || 1;
+    const total = G.sps(S, now) || 1, rate = totalRate(now);
     let shownMystery = false;
     G.TIERS.forEach((t, i) => {
       const r = prodRows[i];
@@ -156,7 +163,7 @@
       const cost = G.costOf(S, i, n);
       const unit = G.tierUnitRate(S, i) * G.buffMult(S, 'prod', now);
       setText(r.owned, String(owned));
-      setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost));
+      setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost) + eta(cost, rate));
       setText(r.rate, owned
         ? `${fmt(unit)}/s each · ${fmt(unit * owned)}/s (${Math.floor(unit * owned / total * 100)}%)`
         : `${fmt(unit)}/s each`);
@@ -175,7 +182,8 @@
     return b;
   }
 
-  function renderUpgrades() {
+  function renderUpgrades(now) {
+    const rate = totalRate(now);
     const list = G.availableUpgrades(S);
     const key = list.map(u => u.id).join();
     const box = $('upgrades');
@@ -191,8 +199,9 @@
     let affordable = 0;
     for (const b of box.children) {
       if (!b.dataset.id) continue;
-      const poor = G.UPGRADE_BY_ID[b.dataset.id].cost > S.spores;
+      const cost = G.UPGRADE_BY_ID[b.dataset.id].cost, poor = cost > S.spores;
       if (!poor) affordable++;
+      setText(b.querySelector('.price'), fmt(cost) + eta(cost, rate));
       setClass(b, 'poor', poor);
     }
     setText($('upg-badge'), affordable ? String(affordable) : '');
@@ -486,7 +495,7 @@
     setText($('tap-value'), `+${fmt(G.clickValue(S, now))} per tap`);
     renderBuffs(now);
     renderProducers(now);
-    renderUpgrades();
+    renderUpgrades(now);
     renderPrestige();
     if (!$('tab-mutations').hidden) renderMutations();
     if (!$('tab-achievements').hidden) renderAchievements();

@@ -101,7 +101,7 @@ Also a single IIFE, holding the live state in a private variable `S`.
 
 **Rendering.** Producer rows and mutation cards are created once and updated in place. `setText` and `setClass` only touch the DOM when a value actually changes. The upgrade list is rebuilt only when the set of available upgrades changes, and keyboard focus is put back on the same upgrade afterwards. Feats and stats render only while their tab is open.
 
-**Saving.** The state is stored as JSON in `localStorage` under `sporeling-save-v1`: every 10 s, on `pagehide`, and when the tab is hidden. On boot the save goes through `Game.restore`, then `applyOffline` for the time since `lastSave`.
+**Saving.** The state is stored as JSON in `localStorage` under `sporeling-save-v1`: every 10 s, on `pagehide`, and when the tab is hidden. `sporeling-save-backup` holds a copy taken on boot and before an import, hard reset or backup restore; a main save that fails to load falls back to it. On boot the save goes through `Game.restore`, then `applyOffline` for the time since `lastSave`.
 
 **Multiple tabs.** Each tab listens for the `storage` event. When another tab writes the save, this tab stops saving and shows *Open in another tab* with a Reload button. The newest tab always wins.
 

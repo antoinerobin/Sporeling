@@ -229,16 +229,17 @@
 
   function renderMutations() {
     G.MUTATIONS.forEach((m, i) => {
-      const c = mutCards[i], owned = !!S.mutations[m.id];
-      let price = owned ? 'Owned' : `${m.cost} Seed${m.cost > 1 ? 's' : ''}`;
-      if (!owned && S.seeds >= m.cost) {
-        const after = { ...S, seeds: S.seeds - m.cost, mutations: { ...S.mutations, [m.id]: true } };
+      const c = mutCards[i], owned = !m.repeatable && !!S.mutations[m.id], cost = G.mutationCost(S, m);
+      let price = owned ? 'Owned' : `${fmt(cost, 0)} Seed${cost > 1 ? 's' : ''}`;
+      if (!owned && S.seeds >= cost) {
+        const after = { ...S, seeds: S.seeds - cost, roots: S.roots + (m.repeatable ? 1 : 0), mutations: { ...S.mutations, [m.id]: !m.repeatable } };
         const r = G.globalMult(after) / G.globalMult(S);
         if (Math.abs(r - 1) > 1e-9) price += ` · production ×${fmt(r)}`;
       }
+      if (m.repeatable) setText(c.querySelector('.title'), `${m.name} · level ${S.roots}`);
       setText(c.querySelector('.price'), price);
       setClass(c, 'owned', owned);
-      setClass(c, 'poor', !owned && S.seeds < m.cost);
+      setClass(c, 'poor', !owned && S.seeds < cost);
     });
   }
 

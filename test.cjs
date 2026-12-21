@@ -183,3 +183,14 @@ console.log('balance ok');
   o.mutations.glowbloom = true; G.collectGlowcap(o, 0, () => 0); assert.strictEqual(o.buffs[0].until, 60000);
   console.log('late mutations ok');
 }
+
+// Deep Roots: repeatable, +25%/level, price doubles
+{
+  const s = G.newState(0); s.seeds = 300; const m0 = G.globalMult(s);
+  assert(G.buyMutation(s, 'roots') && G.buyMutation(s, 'roots') && !G.buyMutation(s, 'roots')); // 100 + 200, then 400 is too dear
+  assert(s.roots === 2 && s.seeds === 0 && !s.mutations.roots && G.mutationCost(s, G.MUTATIONS.find(m => m.id === 'roots')) === 400);
+  assert(Math.abs(G.globalMult(s) / m0 - 1.5625 / 31) < 1e-12); // 300 unspent Seeds (+3000%) traded for 1.25²
+  const back = G.restore(JSON.parse(JSON.stringify({ ...s, mutations: { roots: true } })), 0);
+  assert(back.roots === 2 && !back.mutations.roots);
+  console.log('deep roots ok');
+}

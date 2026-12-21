@@ -87,6 +87,8 @@
     { id: 'rootstock',  name: 'Rootstock',        cost: 300, desc: 'Keep 10% of each producer when you sporulate.' },
     { id: 'hibernate',  name: 'Deep Hibernation', cost: 500, desc: 'Offline gains build up for twice as long.' },
     { id: 'mycorrhiza', name: 'Mycorrhiza',       cost: 1000, desc: 'Each feat gives +2% production (from +1%).' },
+    // Repeatable: its level is s.roots, not a flag in s.mutations.
+    { id: 'roots',      name: 'Deep Roots',       cost: 100, repeatable: true, desc: '+25% production per level. The price doubles each level.' },
   ];
   const MUTATION_BY_ID = Object.fromEntries(MUTATIONS.map(m => [m.id, m]));
 
@@ -125,7 +127,7 @@
       clicks: 0, runClicks: 0, clickEarned: 0, glowcaps: 0, glowMissed: 0,
       owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
       upgrades: {}, mutations: {}, achievements: {},
-      seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0,
+      seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0, roots: 0,
       burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
       lastDay: '', dayStreak: 0,
       history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
@@ -146,11 +148,12 @@
     if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
     if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
     s.runClicks = num(data.runClicks);
+    s.roots = Math.floor(num(data.roots));
     for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
     if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
     const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
     s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
-    s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID);
+    s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID && !MUTATION_BY_ID[k].repeatable);
     s.achievements = flags(data.achievements, k => ACHIEVEMENTS.some(a => a.id === k));
     // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
     if (Array.isArray(data.buffs)) for (const b of data.buffs) {
@@ -180,6 +183,7 @@
     let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
     m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
     if (s.mutations.hyperbloom) m *= 3;
+    m *= Math.pow(1.25, s.roots);
     return m;
   }
 
@@ -281,11 +285,15 @@
     return n;
   }
 
+  const mutationCost = (s, m) => (m.repeatable ? m.cost * Math.pow(2, s.roots) : m.cost);
+  const mutationOwned = (s, m) => (m.repeatable ? s.roots > 0 : !!s.mutations[m.id]);
+
   function buyMutation(s, id) {
     const m = MUTATION_BY_ID[id];
-    if (!m || s.mutations[id] || s.seeds < m.cost) return false;
-    s.seeds -= m.cost;
-    s.mutations[id] = true;
+    if (!m || (!m.repeatable && s.mutations[id]) || s.seeds < mutationCost(s, m)) return false;
+    s.seeds -= mutationCost(s, m);
+    if (m.repeatable) s.roots++;
+    else s.mutations[id] = true;
     if (id === 'headstart') { s.owned.hypha = Math.max(s.owned.hypha, 10); s.owned.puffball = Math.max(s.owned.puffball, 5); }
     return true;
   }
@@ -464,7 +472,7 @@
     VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, featBonus, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
-    costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
+    costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, mutationCost, mutationOwned, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
     seedsPending, nextSeedAt, prestige, markDay, sampleHistory, checkAchievements,
     fmt, fmtTime, setNotation,

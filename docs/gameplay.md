@@ -139,6 +139,9 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 | Rootstock | 300 | Keep 10% of each producer (rounded down) when you sporulate |
 | Deep Hibernation | 500 | Offline gains build up for twice as long (48 h, or 144 h with *Dormancy*) |
 | Mycorrhiza | 1000 | Each feat gives +2% production (from +1%) |
+| Deep Roots | 100, then ×2 per level | +25% production per level. You can level it forever |
+
+*Deep Roots* is a Seed sink for late runs. It only beats keeping Seeds once you have a lot of them: with 300 unspent Seeds, the first level (100 Seeds) loses 1,000% of Seed bonus to gain ×1.25, so the card shows a production drop. The card shows the change before you buy, like every mutation.
 
 ## Feats
 
@@ -162,6 +165,7 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × (1 + feat bonus × feats)        feat bonus = 1%, or 2% with Mycorrhiza
                   × 1.5 ^ (colony-wide upgrades)
                   × 3 if Hyperbloom
+                  × 1.25 ^ (Deep Roots level)
 
 one producer      = base output × 2 ^ (its producer upgrades)
                   × Π (1 + 0.01 × owned of the synergy partner), per synergy bought

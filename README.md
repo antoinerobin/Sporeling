@@ -13,7 +13,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript with
 - **13 producers**, from a humble Hypha to the Spore Singularity, with buy ×1 / ×10 / ×100 / Max.
 - **119 upgrades**: producer milestones, producer synergies, stronger taps, taps that scale with your production, colony-wide boosts.
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
-- **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 12 permanent **Mutations**.
+- **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
 - **62 feats** (achievements) plus 9 hidden ones, each +1% production, kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.

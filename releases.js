@@ -3,6 +3,15 @@
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
+    { version: '0.0.4', date: '2026-12-21', notes: [
+      'Producers show what the next purchase adds, and the best value for your spores is starred.',
+      'Sporulate shows how long until the next Seed, and pulses once sporulating would double your Seeds.',
+      'Four new mutations: Glowbloom, Rootstock, Deep Hibernation and Mycorrhiza.',
+      'Deep Roots: a mutation you can level forever, +25% production per level.',
+      'Three mutation feats.',
+      'The colony grows scenery as you own producers, glows during Bioluminescence and sparks during Spore Storm.',
+      'Press ? (or the ? at the top right) for the keyboard shortcuts.',
+    ] },
     { version: '0.0.3', date: '2026-12-21', notes: [
       'Three new producers past Cosmic Spore: Nebula Mycelium, Void Truffle and Spore Singularity.',
       'Synergy upgrades: each producer gets +1% per unit of the producer four tiers above it.',

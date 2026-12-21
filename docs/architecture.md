@@ -51,7 +51,8 @@ One plain object holds the whole game. `newState(now)` creates it:
 | --- | --- |
 | `spores` | Current bank |
 | `runEarned` / `lifetimeEarned` | Spores earned this run / ever |
-| `clicks`, `clickEarned`, `glowcaps` | Statistics |
+| `clicks`, `clickEarned`, `glowcaps`, `glowMissed` | Statistics |
+| `runClicks` | Taps this run (reset on sporulate) |
 | `owned` | `{ [tierId]: count }` |
 | `upgrades`, `mutations`, `achievements` | `{ [id]: true }` sets |
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
@@ -59,7 +60,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
 | `settings` | `{ notation: 'suffix' \| 'sci', effects: boolean }` |
-| `version` | Save format version (1) |
+| `version` | Save format version (`SAVE_VERSION`) |
 
 ### Functions
 
@@ -115,7 +116,7 @@ Also a single IIFE, holding the live state in a private variable `S`.
 
 *Export save* produces `btoa(JSON.stringify(state))`: base64 of the state object described above. *Import save* reverses that and passes the result through `Game.restore`, rejecting anything that isn't an object with `owned` and a numeric `lifetimeEarned`. An imported save gets `lastSave = now`, so it doesn't grant offline progress.
 
-If you change the state shape, keep `restore` able to read older saves: it starts from `newState` and copies over only the fields it recognises, so new fields get defaults automatically.
+If you change the state shape, keep `restore` able to read older saves: it starts from `newState` and copies over only the fields it recognises, so new fields get defaults automatically. When an existing field changes meaning, or a new field needs a value derived from old ones, bump `SAVE_VERSION` and add `MIGRATIONS[oldVersion]`: a function that takes the parsed save and returns it upgraded one version. `restore` runs the migrations in order before reading the fields. Saves without a `version` count as version 1.
 
 ## Tests
 

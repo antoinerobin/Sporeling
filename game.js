@@ -32,6 +32,12 @@
   const OFFLINE_MIN_SECONDS = 30;
   const AUTOTAP_PER_SEC = 2;
 
+  // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
+  const SAVE_VERSION = 2;
+  const MIGRATIONS = {
+    1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
+  };
+
   // ---------- Upgrades ----------
   const UPGRADES = [];
   const TIER_STEPS = [ // [owned needed, cost × base cost, adjective]
@@ -95,7 +101,7 @@
   // ---------- State ----------
   function newState(now) {
     return {
-      version: 1,
+      version: SAVE_VERSION,
       spores: 0, runEarned: 0, lifetimeEarned: 0,
       clicks: 0, runClicks: 0, clickEarned: 0, glowcaps: 0, glowMissed: 0,
       owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
@@ -112,9 +118,10 @@
     const s = newState(now);
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.owned !== 'object' || typeof data.lifetimeEarned !== 'number') return null;
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
+    for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
     for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
       'seeds', 'seedsTotal', 'prestiges', 'playTime']) s[k] = num(data[k]);
-    s.runClicks = num(data.runClicks ?? data.clicks); // older saves: assume this run was tapped
+    s.runClicks = num(data.runClicks);
     for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
     if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
     const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
@@ -372,7 +379,7 @@
 
   const Game = {
     VERSION, RELEASES,
-    TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
+    TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,

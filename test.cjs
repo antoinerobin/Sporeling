@@ -111,7 +111,9 @@ console.log('balance ok');
   s.runEarned = 1e6; s.spores = 5; assert(hid('hHands').test(s)); assert(hid('hBroke').test(s));
   G.click(s, 0); assert(!hid('hHands').test(s));
   s.lifetimeEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.runClicks, 0);
-  assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 7);
+  assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 7); // v1 save migrated
+  assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 0);
+  assert.strictEqual(G.newState(0).version, G.SAVE_VERSION);
   s.glowMissed = 1; assert(hid('hMiss').test(s));
   console.log('hidden feats ok');
 }

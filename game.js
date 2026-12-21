@@ -404,13 +404,35 @@
     const gain = seedsPending(s);
     if (gain < 1) return 0;
     s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
+    newRun(s, now);
+    return gain;
+  }
+
+  // Resets spores, producers and upgrades, keeping what the owned mutations keep.
+  function newRun(s, now) {
     s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
     for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
     const keep = {};
     if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
     s.upgrades = keep;
     if (s.mutations.headstart) { s.owned.hypha = Math.max(s.owned.hypha, 10); s.owned.puffball = Math.max(s.owned.puffball, 5); }
-    return gain;
+  }
+
+  // Seeds spent on mutations: flags plus every Deep Roots level (100 + 200 + … = 100 × (2^level − 1)).
+  function mutationRefund(s) {
+    let n = 0;
+    for (const m of MUTATIONS) n += m.repeatable ? m.cost * (Math.pow(2, s.roots) - 1) : s.mutations[m.id] ? m.cost : 0;
+    return n;
+  }
+
+  // Un-buys every mutation, refunds its Seeds, then sporulates (or just restarts the run with no Seeds pending),
+  // so swapping builds always costs the current run. Returns { refund, gain }.
+  function resetMutations(s, now) {
+    const refund = mutationRefund(s);
+    s.seeds += refund; s.mutations = {}; s.roots = 0;
+    const gain = prestige(s, now);
+    if (!gain) newRun(s, now);
+    return { refund, gain };
   }
 
   // Tracks consecutive calendar days played, in local time. `d` is the current Date.
@@ -477,7 +499,7 @@
     newState, restore, growth, featBonus, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, mutationCost, mutationOwned, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
-    seedsPending, nextSeedAt, prestige, markDay, sampleHistory, checkAchievements,
+    seedsPending, nextSeedAt, prestige, newRun, mutationRefund, resetMutations, markDay, sampleHistory, checkAchievements,
     fmt, fmtTime, setNotation,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Game;

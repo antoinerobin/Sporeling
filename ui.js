@@ -241,7 +241,23 @@
       setClass(c, 'owned', owned);
       setClass(c, 'poor', !owned && S.seeds < cost);
     });
+    $('mut-reset').disabled = !G.mutationRefund(S);
   }
+
+  $('mut-reset').addEventListener('click', async () => {
+    const refund = G.mutationRefund(S), pending = G.seedsPending(S);
+    if (!refund) return;
+    const seeds = n => `${fmt(n, 0)} Seed${n > 1 ? 's' : ''}`;
+    const ans = await modal('Reset mutations?', [
+      p(`Every mutation is un-bought and you get back ${seeds(refund)}${pending >= 1 ? `, plus ${seeds(pending)} from sporulating` : ''}.`),
+      p(`This also sporulates: your current run resets (spores, producers and upgrades)${pending >= 1 ? '' : ', for no new Seeds'}.`),
+    ], [{ label: 'Cancel', value: 'no' }, { label: 'Reset and sporulate', value: 'yes', cls: 'danger' }]);
+    if (ans !== 'yes') return;
+    const r = G.resetMutations(S, Date.now());
+    upgradeKey = null;
+    toast(`Mutations reset: ${seeds(r.refund + r.gain)} to spend.`);
+    checkAch(); save(); render();
+  });
 
   $('mutations').addEventListener('click', e => {
     const b = e.target.closest('.card');

@@ -219,3 +219,18 @@ console.log('later runs ok');
   G.MUTATIONS.forEach(m => { if (!m.repeatable) s.mutations[m.id] = true; }); assert(got('mAll'));
   console.log('mutation feats ok');
 }
+
+// reset mutations: full refund, then sporulate (or a plain restart with nothing pending)
+{
+  const s = G.newState(0); s.seeds = 1000;
+  for (const id of ['headstart', 'thrift', 'roots', 'roots']) assert(G.buyMutation(s, id));
+  assert.strictEqual(G.mutationRefund(s), 1 + 20 + 100 + 200);
+  s.owned.toadstool = 3; s.lifetimeEarned = G.SEED_BASE;
+  assert.deepStrictEqual(G.resetMutations(s, 5), { refund: 321, gain: 1 });
+  assert(s.seeds === 1001 && s.roots === 0 && !Object.keys(s.mutations).length && s.prestiges === 1);
+  assert(s.owned.hypha === 0 && s.owned.toadstool === 0 && s.runStart === 5); // Spore Bank no longer applies
+  s.owned.hypha = 4; G.buyMutation(s, 'dormancy');
+  assert.deepStrictEqual(G.resetMutations(s, 9), { refund: 2, gain: 0 });
+  assert(s.seeds === 1001 && s.owned.hypha === 0 && s.prestiges === 1 && s.runStart === 9);
+  console.log('reset mutations ok');
+}

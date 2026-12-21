@@ -133,6 +133,7 @@ h2 { font-size: 16px; letter-spacing: .02em; }
 .card.owned { cursor: default; border-color: var(--accent); }
 .card.owned .price { color: var(--accent); }
 .buy-all { margin-bottom: 8px; }
+.mut-reset { margin-top: 12px; }
 .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
 
 .feat-group { margin: 12px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }

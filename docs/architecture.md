@@ -79,7 +79,7 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `mutationCost(s, m)`, `mutationOwned(s, m)`, `buyMutation(s, id)` |
 | Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
-| Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)` |
+| Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
@@ -101,6 +101,8 @@ Also a single IIFE, holding the live state in a private variable `S`.
 3. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
 4. Autosaves every 10 seconds and updates the page title once a second.
 5. Re-renders the page if it's visible.
+
+When the tab becomes visible again, `step` also runs right away instead of waiting for the throttled interval, so the counter and any time-away gain show up at once.
 
 **Rendering.** Producer rows and mutation cards are created once and updated in place. `setText` and `setClass` only touch the DOM when a value actually changes. The upgrade list is rebuilt only when the set of available upgrades changes, and keyboard focus is put back on the same upgrade afterwards. Feats and stats render only while their tab is open.
 

@@ -143,6 +143,8 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 | Mycorrhiza | 1000 | Each feat gives +2% production (from +1%) |
 | Deep Roots | 100, then ×2 per level | +25% production per level. You can level it forever |
 
+**Reset mutations**, under the mutation cards, un-buys every mutation (all *Deep Roots* levels included) and gives back the Seeds they cost, so you can try another build. It also sporulates: you get your pending Seeds and a new run starts. If no Seeds are pending, the run still restarts and you gain nothing. Swapping builds therefore always costs the current run. A dialog shows the Seeds you'll get back before you confirm.
+
 *Deep Roots* is a Seed sink for late runs. It only beats keeping Seeds once you have a lot of them: with 300 unspent Seeds, the first level (100 Seeds) loses 1,000% of Seed bonus to gain ×1.25, so the card shows a production drop. The card shows the change before you buy, like every mutation.
 
 ## Feats

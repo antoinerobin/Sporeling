@@ -3,6 +3,15 @@
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
+    { version: '0.0.2', date: '2026-12-21', notes: [
+      '9 hidden feats to discover. Their names and conditions stay secret until you unlock them.',
+      'Feats are grouped by category, with a count for each group.',
+      'Buy all: one button buys every upgrade you can afford, cheapest first.',
+      "Prices you can't afford yet show how long until you can.",
+      'Keys 1–4 pick the buy amount (×1, ×10, ×100, Max).',
+      'Save backup: Options → Restore backup brings back your save from before this session, an import or a hard reset.',
+      'Saves now carry a version number, so future updates can upgrade old saves safely.',
+    ] },
     { version: '0.0.1', date: '2026-12-21', notes: [
       'First public release.',
       '10 producers, from Hypha to Cosmic Spore, with buy ×1 / ×10 / ×100 / Max.',

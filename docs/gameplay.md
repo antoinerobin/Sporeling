@@ -105,7 +105,7 @@ Seeds come from your **lifetime** spores (everything ever earned, across all run
 total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 )
 ```
 
-Sporulating gives you the difference between that total and the Seeds you've already received. The button lights up once that's at least 1.
+Sporulating gives you the difference between that total and the Seeds you've already received. The button lights up once that's at least 1. Under the button, the game shows how long until the next Seed at your current production, for example "5 Seeds in ~3m 12s", so you can judge whether waiting pays off. The button pulses softly once sporulating would at least double the Seeds you've earned so far, a common rule of thumb.
 
 | Lifetime spores | Total Seeds |
 | --- | --- |

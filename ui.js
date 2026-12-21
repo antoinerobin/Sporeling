@@ -338,16 +338,20 @@
     ul.replaceChildren(...(str ? str.split('|').map(s => el('li', null, s)) : []));
   }
 
-  function renderPrestige() {
+  function renderPrestige(now) {
     const pending = G.seedsPending(S);
     const btn = $('prestige-btn');
     btn.disabled = pending < 1;
     setText(btn, pending >= 1 ? `Sporulate for ${fmt(pending, 0)} Seed${pending > 1 ? 's' : ''}` : 'Sporulate');
+    // Rule of thumb: sporulate once this run would at least double the Seeds you have earned.
+    setClass(btn, 'nudge', pending >= Math.max(1, S.seedsTotal));
     const bonus = S.mutations.vigor ? 15 : 10;
     const have = S.seeds ? `You have ${fmt(S.seeds, 0)} Seed${S.seeds > 1 ? 's' : ''} (+${fmt(S.seeds * bonus, 0)}% production). ` : '';
+    const left = G.nextSeedAt(S) - S.lifetimeEarned, rate = totalRate(now);
+    const when = rate > 0 ? ` in ~${left / rate > 100 * 86400 ? '100d+' : G.fmtTime(Math.ceil(left / rate))}` : '';
     setText($('prestige-info'), pending >= 1
-      ? `${have}Next Seed at ${fmt(G.nextSeedAt(S))} lifetime spores.`
-      : `${have}Earn ${fmt(G.nextSeedAt(S) - S.lifetimeEarned)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed.`);
+      ? `${have}${fmt(pending + 1, 0)} Seeds${when}, at ${fmt(G.nextSeedAt(S))} lifetime spores.`
+      : `${have}Earn ${fmt(left)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed${when}.`);
   }
 
   $('prestige-btn').addEventListener('click', async () => {
@@ -520,7 +524,7 @@
     renderBuffs(now);
     renderProducers(now);
     renderUpgrades(now);
-    renderPrestige();
+    renderPrestige(now);
     if (!$('tab-mutations').hidden) renderMutations();
     if (!$('tab-achievements').hidden) renderAchievements();
     if (!$('tab-stats').hidden && now - statsAt > 1000) { statsAt = now; renderStats(now); }

@@ -3,6 +3,7 @@
   'use strict';
   const G = window.Game;
   const SAVE_KEY = 'sporeling-save-v1';
+  const BACKUP_KEY = 'sporeling-save-backup';
   const AUTOSAVE_MS = 10000;
   const GLOW_LIFETIME_MS = 13000;
   const $ = id => document.getElementById(id);
@@ -18,11 +19,19 @@
   let upgradeKey = null, achCount = -1, statsAt = 0, titleAt = 0;
 
   // ---------- persistence ----------
-  function loadSave() {
+  function readSave(key) {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(key);
       return raw ? G.restore(JSON.parse(raw), Date.now()) : null;
     } catch (e) { return null; }
+  }
+  // A corrupted main save falls back to the backup.
+  function loadSave() { return readSave(SAVE_KEY) || readSave(BACKUP_KEY); }
+
+  // Copies the stored save to the backup slot, unless it's unreadable (never overwrite a good backup with junk).
+  function backup() {
+    if (stopped || !readSave(SAVE_KEY)) return;
+    try { localStorage.setItem(BACKUP_KEY, localStorage.getItem(SAVE_KEY)); } catch (e) { /* storage blocked */ }
   }
 
   let stopped = false; // set when another tab starts writing the same save
@@ -420,6 +429,7 @@
     try { next = G.restore(JSON.parse(atob(ta.value.trim())), Date.now()); } catch (e) { next = null; }
     if (!next) { toast('That save could not be read.'); return; }
     next.lastSave = Date.now(); // no offline gains from an imported timestamp
+    save(); backup();
     replaceState(next);
     toast('Save imported.');
   });
@@ -428,8 +438,23 @@
     const ans = await modal('Hard reset?', [p('Everything — Seeds, mutations, feats — will be erased. This cannot be undone.')],
       [{ label: 'Cancel', value: 'no' }, { label: 'Erase everything', value: 'yes', cls: 'danger' }]);
     if (ans !== 'yes') return;
+    save(); backup();
     replaceState(G.newState(Date.now()));
     toast('A fresh spore lands on new ground.');
+  });
+
+  $('opt-backup').addEventListener('click', async () => {
+    const b = readSave(BACKUP_KEY);
+    if (!b) { toast('There is no backup yet.'); return; }
+    const ans = await modal('Restore backup?', [
+      p(`The backup is from ${new Date(b.lastSave).toLocaleString()}: ${fmt(Math.floor(b.spores))} spores, ${fmt(b.seeds, 0)} Seeds, ${fmt(b.lifetimeEarned)} spores all time.`),
+      p('Your current progress becomes the new backup, so you can switch back.'),
+    ], [{ label: 'Cancel', value: 'no' }, { label: 'Restore', value: 'yes', cls: 'danger' }]);
+    if (ans !== 'yes') return;
+    b.lastSave = Date.now(); // no offline gains from the backup's age
+    save(); backup();
+    replaceState(b);
+    toast('Backup restored.');
   });
 
   function replaceState(next) {
@@ -486,6 +511,7 @@
       [{ label: 'Lovely', value: 'ok' }]);
   }
 
+  backup(); // the save from the last session, before this one overwrites it
   const away = (Date.now() - S.lastSave) / 1000;
   const off = G.applyOffline(S, away);
   lastTime = Date.now();

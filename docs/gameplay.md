@@ -173,6 +173,7 @@ A *Welcome back* message tells you how long you were away and what you earned. T
 - The game saves to your browser every 10 seconds, and when you hide or close the tab. *Options → Save now* saves immediately.
 - *Options → Export save* gives you a text string to keep somewhere safe; *Import save* restores one. An imported save doesn't grant offline progress.
 - *Options → Hard reset* erases everything, including Seeds, mutations and feats.
+- A backup is kept of your save as it was when you opened the game, and before every import, hard reset or restore. *Options → Restore backup* brings it back; your current progress becomes the backup, so you can switch back. If the main save can't be read, the game loads the backup.
 - If you open Sporeling in a second tab, the older tab stops saving and asks you to reload, so the two never overwrite each other.
 - Saves are per site: the live site and a local copy keep separate progress. Clearing your browser's site data deletes the save.
 

@@ -184,3 +184,7 @@ body.no-effects .floater, body.no-effects .glowcap { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .floater, .glowcap, .toast, .shroom { animation: none !important; transition: none !important; }
 }
+.chart { margin-bottom: 12px; }
+.chart svg { display: block; width: 100%; height: 80px; background: var(--panel-2); border-radius: 8px; }
+.chart polyline { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.chart-legend { margin-top: 4px; }

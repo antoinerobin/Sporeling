@@ -34,6 +34,7 @@
   const SEED_EXP = 0.3;           // seeds = (lifetime/base)^0.3 — 0.5 ran away after ~7 prestiges
   const OFFLINE_MIN_SECONDS = 30;
   const AUTOTAP_PER_SEC = 2;
+  const HISTORY_MAX = 240; // ponytail: last 4h of a run only; downsample older points if longer charts matter
 
   // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
   const SAVE_VERSION = 2;
@@ -123,6 +124,7 @@
       seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0,
       burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
       lastDay: '', dayStreak: 0,
+      history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
       buffs: [],
       playTime: 0, startTime: now, runStart: now, lastSave: now,
       settings: { notation: 'suffix', effects: true },
@@ -137,6 +139,7 @@
     for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
     for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
       'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime']) s[k] = num(data[k]);
+    if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
     if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
     s.runClicks = num(data.runClicks);
     for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
@@ -365,7 +368,7 @@
     const gain = seedsPending(s);
     if (gain < 1) return 0;
     s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
-    s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now;
+    s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
     for (const t of TIERS) s.owned[t.id] = 0;
     const keep = {};
     if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
@@ -381,6 +384,14 @@
     const y = new Date(d); y.setDate(y.getDate() - 1);
     s.dayStreak = s.lastDay === y.toDateString() ? s.dayStreak + 1 : 1;
     s.lastDay = day;
+  }
+
+  // Records base spores/sec once a minute for the Stats chart.
+  function sampleHistory(s, now) {
+    if (now - s.historyAt < 60000) return;
+    s.historyAt = now;
+    s.history.push(baseSps(s));
+    if (s.history.length > HISTORY_MAX) s.history.shift();
   }
 
   function checkAchievements(s) {
@@ -430,7 +441,7 @@
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
-    seedsPending, nextSeedAt, prestige, markDay, checkAchievements,
+    seedsPending, nextSeedAt, prestige, markDay, sampleHistory, checkAchievements,
     fmt, fmtTime, setNotation,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Game;

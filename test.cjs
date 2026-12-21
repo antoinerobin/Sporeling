@@ -70,6 +70,14 @@ assert(G.buyUpgrade(s, 'c0') && s.spores === 50);
 G.tick(s, 31, 31000); assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c1), 2000); // discount expired
 assert.strictEqual(G.collectGlowcap(s, 0, () => 0.99).chain, true);
 assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, buffs: [{ kind: 'discount', until: 1e4 }] }, 0).buffs[0].mult, 0.5);
+// production history: one sample a minute, capped, reset on sporulate, sanitised on restore
+s = G.newState(0); s.owned.hypha = 10;
+G.sampleHistory(s, 60000); G.sampleHistory(s, 90000); G.sampleHistory(s, 120000);
+assert.strictEqual(s.history.length, 2);
+for (let m = 3; m < 300; m++) G.sampleHistory(s, m * 60000);
+assert.strictEqual(s.history.length, 240);
+assert.deepStrictEqual(G.restore({ owned: {}, lifetimeEarned: 0, history: [1, 'x', -2, 3] }, 0).history, [1, 0, 0, 3]);
+s.lifetimeEarned = G.SEED_BASE; G.prestige(s, 0); assert.strictEqual(s.history.length, 0);
 console.log('invariants ok');
 
 // ---- greedy bot ----

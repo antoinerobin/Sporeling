@@ -286,7 +286,18 @@
       ['This run', G.fmtTime((now - S.runStart) / 1000)],
       ['Time played', G.fmtTime(S.playTime)],
     ];
+    renderChart();
     $('stats').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
+  }
+
+  // Production this run as an inline SVG line, log scale (production grows by orders of magnitude).
+  function renderChart() {
+    const h = S.history, box = $('chart');
+    if (h.length < 2) { box.replaceChildren(el('p', 'muted small', 'A production chart appears here after a couple of minutes.')); return; }
+    const ys = h.map(v => Math.log10(v + 1)), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+    const pts = ys.map((y, i) => `${(i / (ys.length - 1) * 300).toFixed(1)},${(76 - (y - lo) / span * 72).toFixed(1)}`).join(' ');
+    box.innerHTML = `<svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Production over the last ${h.length} minutes, from ${fmt(h[0])} to ${fmt(h[h.length - 1])} per second"><polyline points="${pts}" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+    box.append(el('div', 'chart-legend muted small', `Production before boosts, last ${G.fmtTime(h.length * 60)} · ${fmt(Math.pow(10, lo) - 1)} → ${fmt(Math.pow(10, hi) - 1)}/s`));
   }
 
   // ---------- tabs ----------
@@ -521,6 +532,7 @@
     if (dt > 300) timeAway(dt);
     else G.tick(S, dt, now);
     G.markDay(S, new Date(now));
+    G.sampleHistory(S, now);
     checkAch();
     if (!glowEl && now >= nextGlow && !document.hidden && !$('modal').open) spawnGlowcap();
     if (now - lastSaveAt >= AUTOSAVE_MS) save();

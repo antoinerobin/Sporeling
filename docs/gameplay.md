@@ -75,7 +75,7 @@ Every other upgrade appears once you've earned a quarter of its price this run.
 
 ## Glowcaps
 
-A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with the *Glowlure* mutation. Glowcaps don't appear while the tab is hidden or a dialog is open.
+A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with the *Glowlure* mutation. Glowcaps don't appear while the tab is hidden or a dialog is open. While one is out, the tab title starts with ✨ Glowcap!, so you notice it if you switch to another tab.
 
 Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 

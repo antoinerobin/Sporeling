@@ -523,7 +523,7 @@
     checkAch();
     if (!glowEl && now >= nextGlow && !document.hidden && !$('modal').open) spawnGlowcap();
     if (now - lastSaveAt >= AUTOSAVE_MS) save();
-    if (now - titleAt > 1000) { titleAt = now; document.title = `${fmt(Math.floor(S.spores))} spores · Sporeling`; }
+    if (now - titleAt > 1000) { titleAt = now; document.title = `${glowEl && !glowEl.disabled ? '✨ Glowcap! · ' : ''}${fmt(Math.floor(S.spores))} spores · Sporeling`; }
     if (!document.hidden) render();
   }
 

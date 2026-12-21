@@ -73,6 +73,7 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, or if a s
 | --- | --- |
 | `index.html` | Page structure |
 | `style.css` | Styles, light/dark themes, responsive layout |
+| `releases.js` | Release notes shown in the game; the newest entry sets the version |
 | `game.js` | Game rules and data. No DOM access; also usable from Node |
 | `ui.js` | Rendering, input, saving, glowcaps, dialogs |
 | `test.cjs` | Invariant checks and balance simulation |
@@ -84,7 +85,7 @@ The site is served by GitHub Pages from the root of the `main` branch. Every pus
 
 ## Versioning
 
-Versions follow [semver](https://semver.org/) (`major.minor.patch`). To release, add an entry at the top of `RELEASES` in `game.js`, then tag the commit (`git tag v0.0.2 && git push --tags`). Players who already have a save get a toast pointing to the new release notes. See [docs/architecture.md](docs/architecture.md#common-changes).
+Versions follow [semver](https://semver.org/) (`major.minor.patch`). To release, add an entry at the top of [`releases.js`](releases.js), then tag the commit (`git tag v0.0.2 && git push --tags`). Players who already have a save get a toast pointing to the new release notes. See [docs/architecture.md](docs/architecture.md#common-changes).
 
 ## License
 

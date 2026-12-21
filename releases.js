@@ -1,0 +1,19 @@
+// Sporeling release notes, newest first. The game's version is the first entry's.
+// To release: add an entry at the top (semver version, ISO date, one line per change),
+// commit, then `git tag vX.Y.Z && git push --tags`.
+(function (root) {
+  const RELEASES = [
+    { version: '0.0.1', date: '2026-12-21', notes: [
+      'First public release.',
+      '10 producers, from Hypha to Cosmic Spore, with buy ×1 / ×10 / ×100 / Max.',
+      '89 upgrades: producer milestones, tap power, tap yield and colony-wide boosts.',
+      'Glowcaps: catch them for a production frenzy, a windfall or a tap storm.',
+      'Sporulate for Seeds and spend them on 8 permanent Mutations.',
+      '53 feats, each +1% production.',
+      'Offline progress, autosave, and save export/import.',
+      'Light and dark themes, phone layout, keyboard play and reduced-motion support.',
+    ] },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = RELEASES;
+  else root.RELEASES = RELEASES;
+})(typeof window !== 'undefined' ? window : globalThis);

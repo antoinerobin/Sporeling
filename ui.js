@@ -423,7 +423,19 @@
     if ($('modal').open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
     if ((e.key === 'g' || e.key === 'G') && glowEl && !glowEl.disabled) glowEl.click();
     if (e.key >= '1' && e.key <= '4') document.querySelectorAll('.seg button')[e.key - 1].click(); // buy ×1 / ×10 / ×100 / Max
+    if (e.key === '?') showKeys();
   });
+
+  function showKeys() {
+    const dl = el('dl', 'stats');
+    for (const [k, v] of [['Enter / Space', 'Tap the mushroom (when it has focus)'], ['G', 'Catch a glowcap'],
+      ['1 2 3 4', 'Buy ×1 / ×10 / ×100 / Max'], ['?', 'Show this list'], ['Esc', 'Close a dialog'], ['Tab / Enter', 'Move between and press buttons']]) {
+      const dt = el('dt'); dt.append(...k.split(' ').map(x => x === '/' ? ' / ' : el('kbd', null, x)));
+      dl.append(dt, el('dd', null, v));
+    }
+    modal('Keyboard shortcuts', dl, [{ label: 'Close', value: 'close' }]);
+  }
+  $('keys-btn').addEventListener('click', showKeys);
 
   // ---------- release notes ----------
   function showReleaseNotes() {

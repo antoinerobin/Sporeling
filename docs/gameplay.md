@@ -210,5 +210,6 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Catch a glowcap | Click it | <kbd>G</kbd> |
 | Buy amount ×1 / ×10 / ×100 / Max | Click the switch above the producers | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> |
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
+| Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
 *Options* also has scientific notation and a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). The game respects your system's light/dark and reduced-motion settings.

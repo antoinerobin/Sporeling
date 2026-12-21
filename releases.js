@@ -3,6 +3,13 @@
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
+    { version: '0.1.0', date: '2026-12-21', notes: [
+      'The Void: a second prestige layer. From 1,000 Seeds, trade your Seeds and mutations for Spores of the Void, which double production and add +50% Seeds per sporulation, forever.',
+      'Reset mutations: get every Seed back and try another build. It sporulates, so it costs the current run.',
+      'Stats lists your last 10 sporulations with their Seeds per hour.',
+      'Optional sound (Options → Sound, off by default): a pop on each tap, a chime for glowcaps and a jingle for feats.',
+      'Fixed a short freeze when coming back to the tab after a while.',
+    ] },
     { version: '0.0.4', date: '2026-12-21', notes: [
       'Producers show what the next purchase adds, and the best value for your spores is starred.',
       'Sporulate shows how long until the next Seed, and pulses once sporulating would double your Seeds.',

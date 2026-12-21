@@ -176,7 +176,7 @@ When you come back after at least 30 seconds away, you get your production for t
 - With *Dormancy*: **100%**, for up to **72 hours**.
 - *Twitching Cap* taps count too.
 
-A *Welcome back* message tells you how long you were away and what you earned. The same rules apply if the tab stays open but the computer sleeps or the tab is frozen for more than 5 minutes. Normal background tabs keep growing at full speed.
+A *Welcome back* message tells you how long you were away and what you earned, plus any feats it unlocked and the Seeds you can now sporulate for. The same rules apply if the tab stays open but the computer sleeps or the tab is frozen for more than 5 minutes. Normal background tabs keep growing at full speed.
 
 ## Saving
 

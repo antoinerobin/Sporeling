@@ -518,7 +518,7 @@
     const dt = (now - lastTime) / 1000;
     lastTime = now;
     // A gap this long is sleep or a frozen tab, not background throttling (≤ ~60s): treat it as time away.
-    if (dt > 300) welcomeBack(G.applyOffline(S, dt), dt);
+    if (dt > 300) timeAway(dt);
     else G.tick(S, dt, now);
     G.markDay(S, new Date(now));
     checkAch();
@@ -530,22 +530,28 @@
 
   // ---------- boot ----------
   applySettings();
-  function welcomeBack(off, away) {
-    if (!(off.gain > 0) || $('modal').open) return;
+  // Credits `away` seconds of offline growth and sums it up, with the feats and Seeds it brought.
+  function timeAway(away) {
+    const seedsBefore = G.seedsPending(S);
+    const off = G.applyOffline(S, away);
+    if (!(off.gain > 0) || $('modal').open) return; // feats still toast via checkAch
     const rate = S.mutations.dormancy ? '' : ' (offline growth runs at 50% speed)';
     const capped = off.seconds < away ? ` Only the first ${G.fmtTime(off.seconds)} counted.` : '';
-    modal('Welcome back', [p(`You were away for ${G.fmtTime(away)}. Your colony grew ${fmt(off.gain)} spores${rate}.${capped}`)],
-      [{ label: 'Lovely', value: 'ok' }]);
+    const body = [p(`You were away for ${G.fmtTime(away)}. Your colony grew ${fmt(off.gain)} spores${rate}.${capped}`)];
+    const feats = G.checkAchievements(S);
+    if (feats.length) body.push(p(`Feats unlocked: ${feats.map(a => a.name).join(', ')} (+${feats.length}% production).`));
+    const seeds = G.seedsPending(S);
+    if (seeds > seedsBefore) body.push(p(`You can now sporulate for ${fmt(seeds, 0)} Seed${seeds > 1 ? 's' : ''} (+${fmt(seeds - seedsBefore, 0)} while you were away).`));
+    modal('Welcome back', body, [{ label: 'Lovely', value: 'ok' }]);
   }
 
   backup(); // the save from the last session, before this one overwrites it
   const away = (Date.now() - S.lastSave) / 1000;
-  const off = G.applyOffline(S, away);
   lastTime = Date.now();
   G.markDay(S, new Date());
-  checkAch();
+  checkAch(); // feats already earned before the time away
+  timeAway(away);
   render();
-  welcomeBack(off, away);
   save();
   // If Sporeling is opened in another tab, that tab owns the save; this one stops writing.
   addEventListener('storage', e => {

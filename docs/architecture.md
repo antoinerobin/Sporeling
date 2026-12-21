@@ -34,7 +34,7 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | `TIERS` | The 10 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
 | `UPGRADES` / `UPGRADE_BY_ID` | All 89 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need` |
 | `MUTATIONS` | The 8 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
-| `ACHIEVEMENTS` | The 58 feats (5 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `ACHIEVEMENTS` | The 62 feats (9 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
@@ -53,6 +53,9 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `runEarned` / `lifetimeEarned` | Spores earned this run / ever |
 | `clicks`, `clickEarned`, `glowcaps`, `glowMissed` | Statistics |
 | `runClicks` | Taps this run (reset on sporulate) |
+| `lastGain` | Seeds received from the last sporulation |
+| `burstStart`, `burstTaps` | Taps within the current one-second window (not restored from saves) |
+| `lastDay`, `dayStreak` | Last day played (`Date.toDateString()`, local time) and consecutive days played |
 | `owned` | `{ [tierId]: count }` |
 | `upgrades`, `mutations`, `achievements` | `{ [id]: true }` sets |
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |

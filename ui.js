@@ -511,6 +511,7 @@
     // A gap this long is sleep or a frozen tab, not background throttling (≤ ~60s): treat it as time away.
     if (dt > 300) welcomeBack(G.applyOffline(S, dt), dt);
     else G.tick(S, dt, now);
+    G.markDay(S, new Date(now));
     checkAch();
     if (!glowEl && now >= nextGlow && !document.hidden && !$('modal').open) spawnGlowcap();
     if (now - lastSaveAt >= AUTOSAVE_MS) save();
@@ -532,6 +533,7 @@
   const away = (Date.now() - S.lastSave) / 1000;
   const off = G.applyOffline(S, away);
   lastTime = Date.now();
+  G.markDay(S, new Date());
   checkAch();
   render();
   welcomeBack(off, away);

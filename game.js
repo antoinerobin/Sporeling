@@ -97,6 +97,10 @@
   ach('hHands', 'Hands Off', () => `Earn ${fmt(1e6)} spores in one run without tapping.`, s => s.runEarned >= 1e6 && s.runClicks === 0, true);
   ach('hBroke', 'Spent Spores', () => `Drop below 10 spores after earning ${fmt(1e6)} this run.`, s => s.spores < 10 && s.runEarned >= 1e6, true);
   ach('hMiss', 'Let It Glow', 'Let a glowcap fade away.', s => s.glowMissed >= 1, true);
+  ach('hSampler', 'Sampler', 'Own exactly 1 of every producer.', s => TIERS.every(t => s.owned[t.id] === 1), true);
+  ach('hMin', 'Bare Minimum', 'Sporulate for exactly 1 Seed.', s => s.lastGain === 1, true);
+  ach('hDrum', 'Drum Roll', 'Tap 10 times within one second.', s => s.burstTaps >= 10, true);
+  ach('hRegular', 'Regular', 'Play on 7 days in a row.', s => s.dayStreak >= 7, true);
 
   // ---------- State ----------
   function newState(now) {
@@ -106,7 +110,9 @@
       clicks: 0, runClicks: 0, clickEarned: 0, glowcaps: 0, glowMissed: 0,
       owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
       upgrades: {}, mutations: {}, achievements: {},
-      seeds: 0, seedsTotal: 0, prestiges: 0,
+      seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0,
+      burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
+      lastDay: '', dayStreak: 0,
       buffs: [],
       playTime: 0, startTime: now, runStart: now, lastSave: now,
       settings: { notation: 'suffix', effects: true },
@@ -120,7 +126,8 @@
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
     for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
     for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
-      'seeds', 'seedsTotal', 'prestiges', 'playTime']) s[k] = num(data[k]);
+      'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime']) s[k] = num(data[k]);
+    if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
     s.runClicks = num(data.runClicks);
     for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
     if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
@@ -247,6 +254,8 @@
     const v = clickValue(s, now);
     earn(s, v);
     s.clicks++; s.runClicks++; s.clickEarned += v;
+    if (now - s.burstStart >= 1000) { s.burstStart = now; s.burstTaps = 0; }
+    s.burstTaps++;
     return v;
   }
 
@@ -333,7 +342,7 @@
   function prestige(s, now) {
     const gain = seedsPending(s);
     if (gain < 1) return 0;
-    s.seeds += gain; s.seedsTotal += gain; s.prestiges++;
+    s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
     s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now;
     for (const t of TIERS) s.owned[t.id] = 0;
     const keep = {};
@@ -341,6 +350,15 @@
     s.upgrades = keep;
     if (s.mutations.headstart) { s.owned.hypha = 10; s.owned.puffball = 5; }
     return gain;
+  }
+
+  // Tracks consecutive calendar days played, in local time. `d` is the current Date.
+  function markDay(s, d) {
+    const day = d.toDateString();
+    if (day === s.lastDay) return;
+    const y = new Date(d); y.setDate(y.getDate() - 1);
+    s.dayStreak = s.lastDay === y.toDateString() ? s.dayStreak + 1 : 1;
+    s.lastDay = day;
   }
 
   function checkAchievements(s) {
@@ -390,7 +408,7 @@
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
-    seedsPending, nextSeedAt, prestige, checkAchievements,
+    seedsPending, nextSeedAt, prestige, markDay, checkAchievements,
     fmt, fmtTime, setNotation,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Game;

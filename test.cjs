@@ -111,7 +111,7 @@ console.log('balance ok');
 {
   const s = G.newState(0);
   const hid = id => G.ACHIEVEMENTS.find(a => a.id === id);
-  assert.strictEqual(G.ACHIEVEMENTS.filter(a => a.hidden).length, 5);
+  assert.strictEqual(G.ACHIEVEMENTS.filter(a => a.hidden).length, 9);
   s.owned.hypha = 42; assert(hid('hAnswer').test(s)); s.owned.hypha = 43; assert(!hid('hAnswer').test(s));
   s.runEarned = 1e6; s.spores = 5; assert(hid('hHands').test(s)); assert(hid('hBroke').test(s));
   G.click(s, 0); assert(!hid('hHands').test(s));
@@ -120,5 +120,18 @@ console.log('balance ok');
   assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 0);
   assert.strictEqual(G.newState(0).version, G.SAVE_VERSION);
   s.glowMissed = 1; assert(hid('hMiss').test(s));
+  const t = G.newState(0);
+  for (const x of G.TIERS) t.owned[x.id] = 1;
+  assert(hid('hSampler').test(t));
+  for (let i = 0; i < 10; i++) G.click(t, 1000 + i * 90);
+  assert(hid('hDrum').test(t));
+  const u = G.newState(0); for (let i = 0; i < 10; i++) G.click(u, i * 200); assert(!hid('hDrum').test(u));
+  t.lifetimeEarned = G.SEED_BASE; G.prestige(t, 0); assert(hid('hMin').test(t));
+  for (let d = 1; d <= 7; d++) { G.markDay(t, new Date(2026, 0, d, 10)); G.markDay(t, new Date(2026, 0, d, 22)); }
+  assert.strictEqual(t.dayStreak, 7); assert(hid('hRegular').test(t));
+  G.markDay(t, new Date(2026, 0, 9)); assert.strictEqual(t.dayStreak, 1);
+  G.markDay(t, new Date(2026, 0, 31)); G.markDay(t, new Date(2026, 1, 1)); assert.strictEqual(t.dayStreak, 2); // across a month end
+  const back = G.restore(JSON.parse(JSON.stringify(t)), 0);
+  assert(back.lastDay === t.lastDay && back.dayStreak === 2 && back.lastGain === 1 && back.burstTaps === 0);
   console.log('hidden feats ok');
 }

@@ -128,7 +128,7 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 ## Feats
 
-There are 53 feats, plus 5 hidden ones. Each one adds +1% production and is kept forever.
+There are 53 feats, plus 9 hidden ones. Each one adds +1% production and is kept forever.
 
 | Group | Feats |
 | --- | --- |

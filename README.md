@@ -14,7 +14,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript with
 - **89 upgrades**: producer milestones, stronger taps, taps that scale with your production, colony-wide boosts.
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 8 permanent **Mutations**.
-- **53 feats** (achievements) plus 5 hidden ones, each +1% production, kept forever.
+- **53 feats** (achievements) plus 9 hidden ones, each +1% production, kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.
 - Light and dark themes, phone layout, keyboard play, reduced-motion support.
@@ -60,7 +60,7 @@ node test.cjs
 ```
 invariants ok
 run 1: 1M at 12m 37s, first Seed at 21m 36s
-run 1: 10 Seeds at 1h 18m, 21 achievements
+run 1: 10 Seeds at 1h 18m, 22 achievements
 run 2 (6 seeds unspent): reached run-1 total in 45m 59s
 balance ok
 ```

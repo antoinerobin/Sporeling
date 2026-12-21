@@ -48,6 +48,8 @@ assert.strictEqual(G.fmt(999999.999998), '1.00 M');
 assert.strictEqual(G.restore([1, 2], 0), null);
 r2 = G.restore({ owned: { hypha: 10 }, lifetimeEarned: 0, buffs: [{ kind: 'prod', until: 1e4 }, { kind: 'prod', until: 1e4 }] }, 0);
 assert.strictEqual(G.buffMult(r2, 'prod', 1), 7);
+assert.match(G.VERSION, /^\d+\.\d+\.\d+$/);
+assert.ok(G.RELEASES.every(r => /^\d+\.\d+\.\d+$/.test(r.version) && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.notes.length));
 console.log('invariants ok');
 
 // ---- greedy bot ----

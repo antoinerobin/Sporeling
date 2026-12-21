@@ -18,6 +18,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript with
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.
 - Light and dark themes, phone layout, keyboard play, reduced-motion support.
+- **Release notes** in the game: click the version number next to the title.
 
 ## How to play
 
@@ -80,6 +81,10 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, or if a s
 ## Deployment
 
 The site is served by GitHub Pages from the root of the `main` branch. Every push to `main` redeploys it within about a minute.
+
+## Versioning
+
+Versions follow [semver](https://semver.org/) (`major.minor.patch`). To release, add an entry at the top of `RELEASES` in `game.js`, then tag the commit (`git tag v0.0.2 && git push --tags`). Players who already have a save get a toast pointing to the new release notes. See [docs/architecture.md](docs/architecture.md#common-changes).
 
 ## License
 

@@ -2,6 +2,21 @@
 (function (root) {
   'use strict';
 
+  // Newest first. Bump VERSION by adding an entry here (semver: major.minor.patch).
+  const RELEASES = [
+    { version: '0.0.1', date: '2026-12-21', notes: [
+      'First public release.',
+      '10 producers, from Hypha to Cosmic Spore, with buy ×1 / ×10 / ×100 / Max.',
+      '89 upgrades: producer milestones, tap power, tap yield and colony-wide boosts.',
+      'Glowcaps: catch them for a production frenzy, a windfall or a tap storm.',
+      'Sporulate for Seeds and spend them on 8 permanent Mutations.',
+      '53 feats, each +1% production.',
+      'Offline progress, autosave, and save export/import.',
+      'Light and dark themes, phone layout, keyboard play and reduced-motion support.',
+    ] },
+  ];
+  const VERSION = RELEASES[0].version;
+
   const TIERS = [
     { id: 'hypha',     name: 'Hypha',           icon: '🌱', cost: 12,     rate: 0.3,   flavor: 'A single thread of fungus, quietly digesting.' },
     { id: 'puffball',  name: 'Puffball',        icon: '⚪', cost: 130,    rate: 2.4,   flavor: 'Squeeze gently. Spores everywhere.' },
@@ -360,6 +375,7 @@
   }
 
   const Game = {
+    VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyMutation,

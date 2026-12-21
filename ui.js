@@ -365,6 +365,24 @@
     if ((e.key === 'g' || e.key === 'G') && glowEl && !glowEl.disabled && !$('modal').open && !e.target.closest('input,textarea')) glowEl.click();
   });
 
+  // ---------- release notes ----------
+  function showReleaseNotes() {
+    const box = el('div', 'notes');
+    for (const r of G.RELEASES) {
+      const ul = el('ul');
+      r.notes.forEach(n => ul.appendChild(el('li', null, n)));
+      box.append(el('h3', null, `${r.version} · ${r.date}`), ul);
+    }
+    modal('Release notes', box, [{ label: 'Close', value: 'close' }]);
+  }
+  $('version-btn').textContent = 'v' + G.VERSION;
+  $('version-btn').addEventListener('click', showReleaseNotes);
+  try {
+    const SEEN_KEY = 'sporeling-seen-version', seen = localStorage.getItem(SEEN_KEY);
+    if (seen && seen !== G.VERSION) toast(`Updated to v${G.VERSION}. Tap the version number to see what's new.`);
+    localStorage.setItem(SEEN_KEY, G.VERSION);
+  } catch (e) { /* storage blocked: no update toast */ }
+
   // ---------- options ----------
   const sci = $('opt-sci'), fx = $('opt-effects');
   function applySettings() {

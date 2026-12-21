@@ -36,6 +36,7 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | `ACHIEVEMENTS` | The 53 feats: `id`, `name`, `desc`, `test(state)` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
+| `RELEASES`, `VERSION` | Release notes, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
 
 Upgrade `kind` is one of `tier`, `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
 
@@ -144,5 +145,6 @@ Re-run it after any change to numbers in `game.js`.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS`, then check `s.mutations.<id>` wherever its effect applies.
 - **Add a feat.** Call `ach(id, name, desc, test)` in `game.js`.
+- **Release a version.** Add an entry at the top of `RELEASES` in `game.js` (semver, ISO date, one line per change), commit, then `git tag vX.Y.Z && git push --tags`. The top bar shows `VERSION`; clicking it opens the release notes. `ui.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 
 Saves only store ids, so additions are backward compatible. Removing or renaming an id silently drops it from existing saves.

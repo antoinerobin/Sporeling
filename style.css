@@ -46,6 +46,11 @@ h2 { font-size: 16px; letter-spacing: .02em; }
 
 .topbar { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 20px 6px; }
 .topbar h1 { font-size: 22px; letter-spacing: .04em; }
+.version-btn { background: none; border: 0; padding: 0 4px; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; cursor: pointer; text-decoration: underline dotted; }
+.version-btn:hover { color: var(--text); }
+#modal-body h3 { margin: 14px 0 4px; font-size: 15px; }
+#modal-body ul { margin: 0; padding-left: 20px; }
+.notes { max-height: 60vh; overflow-y: auto; }
 
 .layout {
   display: grid; gap: 14px; padding: 8px 20px 24px;

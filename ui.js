@@ -166,7 +166,7 @@
       setText(r.owned, String(owned));
       setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost) + eta(cost, rate));
       const gain = G.purchaseGain(S, i, n);
-      const gainText = `+${fmt(gain * G.buffMult(S, 'prod', now))}/s` + (base > 0 ? ` (+${fmt(gain / base * 100, 1)}%)` : '');
+      const gainText = `+${fmt(gain * G.buffMult(S, 'prod', now))}/s` + (base > 0 ? ` (+${gain / base < 1e-3 ? '<0.1' : fmt(gain / base * 100, 1)}%)` : '');
       setText(r.rate, owned ? `${gainText} · ${fmt(unit * owned)}/s now (${Math.floor(unit * owned / total * 100)}%)` : gainText);
       setClass(r.b, 'poor', cost > S.spores);
       setClass(r.b, 'best', i === best);
@@ -330,6 +330,11 @@
   });
   // Holding Enter/Space must not become a free autoclicker.
   shroom.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
+
+  const scenes = [...shroom.querySelectorAll('.scene')];
+  function renderColony() {
+    for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
+  }
 
   function renderBuffs(now) {
     const str = S.buffs.map(b => `${b.name} ${b.kind === 'discount' ? 'upgrades ' : ''}×${b.mult} · ${Math.ceil((b.until - now) / 1000)}s`).join('|');
@@ -523,6 +528,7 @@
     setText($('sps'), `${fmt(totalRate(now))} per second`);
     setText($('tap-value'), `+${fmt(G.clickValue(S, now))} per tap`);
     renderBuffs(now);
+    renderColony();
     renderProducers(now);
     renderUpgrades(now);
     renderPrestige(now);

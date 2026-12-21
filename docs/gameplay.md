@@ -20,6 +20,8 @@ Spores are the only currency. You get them by tapping the mushroom and from prod
 
 A tap is worth `2^(tap power upgrades)` spores, plus 1% of your current spores per second for each "+1% of your spores/sec" upgrade. Holding <kbd>Enter</kbd> or <kbd>Space</kbd> on the mushroom only counts once; key repeat is ignored.
 
+The scenery around the mushroom grows as you own producers: puffballs, a small toadstool, threads of mycelium, a fairy ring, a grove of tall mushrooms, stars for *Cosmic Spore* and a halo for *Spore Singularity*. It resets with your producers when you sporulate.
+
 ## Producers
 
 | # | Producer | Base cost | Base output per second |

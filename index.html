@@ -31,6 +31,14 @@
               <stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#b3263a"/>
             </radialGradient>
           </defs>
+          <!-- Scenery, behind the mushroom: each layer shows while its producer is owned (ui.js renderColony). -->
+          <g class="scene" data-tier="singular" hidden><circle cx="100" cy="76" r="94" fill="none" stroke="#b58cff" stroke-width="3" stroke-dasharray="40 14" opacity=".5"/></g>
+          <g class="scene stars" data-tier="cosmic" hidden><circle cx="24" cy="30" r="2.5"/><circle cx="176" cy="22" r="3"/><circle cx="150" cy="8" r="2"/><circle cx="52" cy="10" r="2"/><circle cx="190" cy="50" r="1.8"/><circle cx="8" cy="60" r="1.8"/></g>
+          <g class="scene" data-tier="grove" hidden><path d="M14 180 L16 70 M186 180 L184 76" stroke="#d9c9a8" stroke-width="5"/><path d="M2 74 Q16 46 30 74 Z M170 80 Q184 52 198 80 Z" fill="#8a6a4a"/></g>
+          <g class="scene" data-tier="mat" hidden fill="none" stroke="#e9dcc4" stroke-width="2" opacity=".7"><path d="M100 180 Q70 188 40 182 Q20 179 6 188 M100 180 Q130 188 160 182 Q180 178 194 186 M95 182 Q80 194 60 199 M105 182 Q122 194 142 199"/></g>
+          <g class="scene" data-tier="ring" hidden><ellipse cx="100" cy="186" rx="92" ry="9" fill="none" stroke="#f3c66b" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 12"/></g>
+          <g class="scene" data-tier="puffball" hidden fill="#f3ecdb" stroke="#c9b48f" stroke-width="2"><circle cx="30" cy="178" r="9"/><circle cx="47" cy="186" r="6"/></g>
+          <g class="scene" data-tier="toadstool" hidden><path d="M163 168 L162 190 L172 190 L171 168 Z" fill="#f3e6cf"/><path d="M150 170 Q167 146 184 170 Z" fill="#d23b45"/><circle cx="162" cy="162" r="2.5" fill="#fff4e6"/><circle cx="172" cy="165" r="2" fill="#fff4e6"/></g>
           <path d="M80 110 Q78 160 70 178 Q100 190 130 178 Q122 160 120 110 Z" fill="#f3e6cf" stroke="#c9b48f" stroke-width="3"/>
           <path d="M18 112 Q20 30 100 26 Q180 30 182 112 Q100 128 18 112 Z" fill="url(#capg)" stroke="#7d1a2a" stroke-width="3"/>
           <circle cx="62" cy="70" r="12" fill="#fff4e6"/><circle cx="110" cy="52" r="9" fill="#fff4e6"/>

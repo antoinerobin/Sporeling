@@ -192,3 +192,4 @@ body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge { ani
 .chart svg { display: block; width: 100%; height: 80px; background: var(--panel-2); border-radius: 8px; }
 .chart polyline { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .chart-legend { margin-top: 4px; }
+.shroom .stars { fill: var(--spore); }

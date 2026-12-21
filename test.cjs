@@ -61,6 +61,15 @@ assert(!G.upgradeUnlocked(s, G.UPGRADE_BY_ID.y0));
 s.owned.ring = 10; s.spores = G.UPGRADE_BY_ID.y0.cost;
 const hyphaBefore = G.tierUnitRate(s, 0);
 assert(G.buyUpgrade(s, 'y0') && Math.abs(G.tierUnitRate(s, 0) / hyphaBefore - 1.1) < 1e-12);
+// rare glowcap effects
+s = G.newState(0); s.owned.puffball = 3;
+assert.match(G.collectGlowcap(s, 0, () => 0.92).msg, /\+10 Puffball/); assert.strictEqual(s.owned.puffball, 13);
+s.spores = s.runEarned = 100; assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c0), 100);
+G.collectGlowcap(s, 0, () => 0.95); assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c0), 50);
+assert(G.buyUpgrade(s, 'c0') && s.spores === 50);
+G.tick(s, 31, 31000); assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c1), 2000); // discount expired
+assert.strictEqual(G.collectGlowcap(s, 0, () => 0.99).chain, true);
+assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, buffs: [{ kind: 'discount', until: 1e4 }] }, 0).buffs[0].mult, 0.5);
 console.log('invariants ok');
 
 // ---- greedy bot ----

@@ -86,11 +86,14 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 
 | Chance | Effect |
 | --- | --- |
-| 50% | **Bioluminescence**: production ×7 for 30 seconds |
-| 40% | **Windfall**: instantly gain 15% of your current spores, capped at 15 minutes of production (at least 13 spores) |
+| 45% | **Bioluminescence**: production ×7 for 30 seconds |
+| 35% | **Windfall**: instantly gain 15% of your current spores, capped at 15 minutes of production (at least 13 spores) |
 | 10% | **Spore Storm**: taps ×50 for 12 seconds |
+| 4% | **Spontaneous Growth**: 10 free units of your highest producer (Hypha if you own none) |
+| 3% | **Bargain Bloom**: upgrades cost half for 30 seconds |
+| 3% | **Glow Chain**: another glowcap appears right away |
 
-*Lingering Light* makes the timed effects last 50% longer (45 s and 18 s). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
+*Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
 
 ## Sporulating and Seeds
 

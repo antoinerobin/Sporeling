@@ -199,7 +199,7 @@
     let affordable = 0;
     for (const b of box.children) {
       if (!b.dataset.id) continue;
-      const cost = G.UPGRADE_BY_ID[b.dataset.id].cost, poor = cost > S.spores;
+      const cost = G.upgradeCost(S, G.UPGRADE_BY_ID[b.dataset.id]), poor = cost > S.spores;
       if (!poor) affordable++;
       setText(b.querySelector('.price'), fmt(cost) + eta(cost, rate));
       setClass(b, 'poor', poor);
@@ -318,7 +318,7 @@
   shroom.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
 
   function renderBuffs(now) {
-    const str = S.buffs.map(b => `${b.name} ×${b.mult} · ${Math.ceil((b.until - now) / 1000)}s`).join('|');
+    const str = S.buffs.map(b => `${b.name} ${b.kind === 'discount' ? 'upgrades ' : ''}×${b.mult} · ${Math.ceil((b.until - now) / 1000)}s`).join('|');
     const ul = $('buffs');
     if (ul.dataset.key === str) return;
     ul.dataset.key = str;
@@ -368,12 +368,13 @@
     b.style.left = Math.round(40 + Math.random() * Math.max(0, innerWidth - 144)) + 'px';
     b.style.top = Math.round(80 + Math.random() * Math.max(0, innerHeight - 184)) + 'px';
     b.addEventListener('click', () => {
-      const msg = G.collectGlowcap(S, Date.now(), Math.random);
+      const { msg, chain } = G.collectGlowcap(S, Date.now(), Math.random);
       toast(msg, 'glow');
       const r = b.getBoundingClientRect();
       floater(r.left + r.width / 2, r.top, '✨');
       const hadFocus = document.activeElement === b;
       removeGlowcap(false);
+      if (chain) nextGlow = Date.now();
       if (hadFocus) shroom.focus();
       checkAch();
       render();

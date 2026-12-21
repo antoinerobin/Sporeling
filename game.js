@@ -147,7 +147,7 @@
     s.achievements = flags(data.achievements, k => ACHIEVEMENTS.some(a => a.id === k));
     // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
     if (Array.isArray(data.buffs)) for (const b of data.buffs) {
-      if (b && (b.kind === 'prod' || b.kind === 'click') && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * 1.5));
+      if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * 1.5));
     }
     if (data.settings) {
       if (data.settings.notation === 'sci') s.settings.notation = 'sci';
@@ -231,12 +231,16 @@
     return s.runEarned >= u.cost * 0.25;
   }
 
+  // Bargain Bloom halves upgrade prices. tick() drops expired buffs, so presence is enough.
+  const upgradeCost = (s, u) => u.cost * (s.buffs.some(b => b.kind === 'discount') ? BUFFS.discount.mult : 1);
+
   const availableUpgrades = s => UPGRADES.filter(u => upgradeUnlocked(s, u)).sort((a, b) => a.cost - b.cost);
 
   function buyUpgrade(s, id) {
     const u = UPGRADE_BY_ID[id];
-    if (!u || !upgradeUnlocked(s, u) || s.spores < u.cost) return false;
-    s.spores -= u.cost;
+    const cost = u && upgradeCost(s, u);
+    if (!u || !upgradeUnlocked(s, u) || s.spores < cost) return false;
+    s.spores -= cost;
     s.upgrades[id] = true;
     return true;
   }
@@ -315,6 +319,7 @@
   const BUFFS = {
     prod: { kind: 'prod', mult: 7, name: 'Bioluminescence', ms: 30000 },
     click: { kind: 'click', mult: 50, name: 'Spore Storm', ms: 12000 },
+    discount: { kind: 'discount', mult: 0.5, name: 'Bargain Bloom', ms: 30000 },
   };
 
   // A second catch of the same effect extends it instead of stacking multiplicatively.
@@ -324,23 +329,27 @@
     else s.buffs.push({ kind, mult: BUFFS[kind].mult, name: BUFFS[kind].name, until });
   }
 
+  // Returns { msg, chain }: chain means another glowcap should appear right away.
   function collectGlowcap(s, now, rng) {
     s.glowcaps++;
     const durMult = s.upgrades.glow1 ? 1.5 : 1;
+    const timed = kind => { const ms = BUFFS[kind].ms * durMult; addBuff(s, kind, now + ms); return Math.round(ms / 1000); };
     const roll = rng();
-    if (roll < 0.5) {
-      const ms = BUFFS.prod.ms * durMult;
-      addBuff(s, 'prod', now + ms);
-      return `Bioluminescence! Production ×7 for ${Math.round(ms / 1000)}s`;
-    }
-    if (roll < 0.9) {
+    if (roll < 0.45) return { msg: `Bioluminescence! Production ×7 for ${timed('prod')}s` };
+    if (roll < 0.8) {
       const gain = Math.max(13, Math.min(s.spores * 0.15, baseSps(s) * 900));
       earn(s, gain);
-      return `Windfall! +${fmt(gain)} spores`;
+      return { msg: `Windfall! +${fmt(gain)} spores` };
     }
-    const ms = BUFFS.click.ms * durMult;
-    addBuff(s, 'click', now + ms);
-    return `Spore Storm! Taps ×50 for ${Math.round(ms / 1000)}s`;
+    if (roll < 0.9) return { msg: `Spore Storm! Taps ×50 for ${timed('click')}s` };
+    if (roll < 0.94) {
+      let i = TIERS.length - 1;
+      while (i > 0 && !s.owned[TIERS[i].id]) i--;
+      s.owned[TIERS[i].id] += 10;
+      return { msg: `Spontaneous Growth! +10 ${TIERS[i].name}` };
+    }
+    if (roll < 0.97) return { msg: `Bargain Bloom! Upgrades half price for ${timed('discount')}s` };
+    return { msg: 'Glow Chain! Another glowcap is coming…', chain: true };
   }
 
   // ---------- Prestige ----------
@@ -419,7 +428,7 @@
     VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
-    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyAllUpgrades, buyMutation,
+    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
     seedsPending, nextSeedAt, prestige, markDay, checkAchievements,
     fmt, fmtTime, setNotation,

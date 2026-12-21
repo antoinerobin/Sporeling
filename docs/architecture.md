@@ -59,7 +59,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `owned` | `{ [tierId]: count }` |
 | `upgrades`, `mutations`, `achievements` | `{ [id]: true }` sets |
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
-| `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click', mult, until, name }`, `until` in epoch ms |
+| `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
 | `settings` | `{ notation: 'suffix' \| 'sci', effects: boolean }` |
@@ -74,9 +74,9 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
 | Derived values | `growth`, `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `buffMult` |
 | Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible` |
-| Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `buyUpgrade(s, id)`, `buyMutation(s, id)` |
+| Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `buyMutation(s, id)` |
 | Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |
-| Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns the message to show) |
+| Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)` |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |

@@ -183,6 +183,7 @@ A *Welcome back* message tells you how long you were away and what you earned. T
 | --- | --- | --- |
 | Tap | Click the mushroom | Focus it, then <kbd>Enter</kbd> or <kbd>Space</kbd> |
 | Catch a glowcap | Click it | <kbd>G</kbd> |
+| Buy amount ×1 / ×10 / ×100 / Max | Click the switch above the producers | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> |
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
 
 *Options* also has scientific notation and a switch to turn off visual effects (floating numbers and the glowcap bobbing). The game respects your system's light/dark and reduced-motion settings.

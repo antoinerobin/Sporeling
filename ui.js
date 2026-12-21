@@ -386,7 +386,9 @@
   }
 
   document.addEventListener('keydown', e => {
-    if ((e.key === 'g' || e.key === 'G') && glowEl && !glowEl.disabled && !$('modal').open && !e.target.closest('input,textarea')) glowEl.click();
+    if ($('modal').open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+    if ((e.key === 'g' || e.key === 'G') && glowEl && !glowEl.disabled) glowEl.click();
+    if (e.key >= '1' && e.key <= '4') document.querySelectorAll('.seg button')[e.key - 1].click(); // buy ×1 / ×10 / ×100 / Max
   });
 
   // ---------- release notes ----------

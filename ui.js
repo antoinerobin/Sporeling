@@ -604,5 +604,7 @@
   });
   setInterval(step, 100);
   addEventListener('pagehide', () => save());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  // Coming back: catch up and render now. A hidden tab's interval is throttled (Chrome: once a minute
+  // after 5 min), and its next run can lag that long after the tab is visible again.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else step(); });
 })();

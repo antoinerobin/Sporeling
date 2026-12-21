@@ -80,3 +80,7 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, or if a s
 ## Deployment
 
 The site is served by GitHub Pages from the root of the `main` branch. Every push to `main` redeploys it within about a minute.
+
+## License
+
+[MIT](LICENSE)

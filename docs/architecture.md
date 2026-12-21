@@ -34,7 +34,7 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | `TIERS` | The 13 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
 | `UPGRADES` / `UPGRADE_BY_ID` | All 119 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 13 mutations: `id`, `name`, `cost` (in Seeds), `desc`; *Deep Roots* has `repeatable: true` |
-| `ACHIEVEMENTS` | The 62 feats (9 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `ACHIEVEMENTS` | The 74 feats (9 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |

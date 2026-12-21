@@ -108,6 +108,9 @@
     .forEach(([n, name]) => ach(`p${n}`, name, `Sporulate ${n} time${n > 1 ? 's' : ''}.`, s => s.prestiges >= n));
   [[1, 'Shiny!'], [10, 'Glow Hunter'], [50, 'Lamplighter']]
     .forEach(([n, name]) => ach(`l${n}`, name, `Catch ${n} glowcap${n > 1 ? 's' : ''}.`, s => s.glowcaps >= n));
+  const mutationsOwned = s => MUTATIONS.filter(m => mutationOwned(s, m)).length;
+  [[1, 'mOne', 'Mutant', 'Own a mutation.'], [Math.ceil(MUTATIONS.length / 2), 'mHalf', 'Halfway Strange', null], [MUTATIONS.length, 'mAll', 'Fully Mutated', 'Own every mutation.']]
+    .forEach(([n, id, name, desc]) => ach(id, name, desc || `Own ${n} mutations.`, s => mutationsOwned(s) >= n));
   // Hidden feats: name and condition stay secret until unlocked.
   ach('hAnswer', 'The Answer', 'Own exactly 42 Hyphae.', s => s.owned.hypha === 42, true);
   ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new Date().getHours() === 3, true);

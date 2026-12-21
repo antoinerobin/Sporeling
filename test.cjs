@@ -194,3 +194,12 @@ console.log('balance ok');
   assert(back.roots === 2 && !back.mutations.roots);
   console.log('deep roots ok');
 }
+
+// mutation feats
+{
+  const s = G.newState(0), got = id => G.ACHIEVEMENTS.find(a => a.id === id).test(s);
+  assert(!got('mOne')); s.roots = 1; assert(got('mOne') && !got('mHalf'));
+  G.MUTATIONS.slice(0, 6).forEach(m => { s.mutations[m.id] = true; }); assert(got('mHalf') && !got('mAll'));
+  G.MUTATIONS.forEach(m => { if (!m.repeatable) s.mutations[m.id] = true; }); assert(got('mAll'));
+  console.log('mutation feats ok');
+}

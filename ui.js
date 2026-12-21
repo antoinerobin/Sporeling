@@ -252,7 +252,7 @@
 
   // ---------- achievements ----------
   // Feat groups, keyed by the first letter of the feat id (see ACHIEVEMENTS in game.js).
-  const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', h: 'Hidden' };
+  const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', m: 'Mutations', h: 'Hidden' };
   function renderAchievements() {
     const got = Object.keys(S.achievements).length;
     if (got === achCount) return;

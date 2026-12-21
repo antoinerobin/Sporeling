@@ -145,7 +145,7 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 ## Feats
 
-There are 62 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 65 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -155,6 +155,7 @@ There are 62 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *
 | Producers owned | 1, 50 and 100 of each producer (39 feats) |
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
+| Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
 
 The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
 

@@ -65,7 +65,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
-| `settings` | `{ notation: 'suffix' \| 'sci', effects: boolean }` |
+| `settings` | `{ notation: 'suffix' \| 'sci', effects: boolean, sound: boolean }` |
 | `version` | Save format version (`SAVE_VERSION`) |
 
 ### Functions

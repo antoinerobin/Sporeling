@@ -138,7 +138,7 @@
       runs: [], // last RUNS_MAX sporulations, oldest first: { sec, seeds }
       buffs: [],
       playTime: 0, startTime: now, runStart: now, lastSave: now,
-      settings: { notation: 'suffix', effects: true },
+      settings: { notation: 'suffix', effects: true, sound: false },
     };
   }
 
@@ -168,6 +168,7 @@
     if (data.settings) {
       if (data.settings.notation === 'sci') s.settings.notation = 'sci';
       s.settings.effects = data.settings.effects !== false;
+      s.settings.sound = data.settings.sound === true;
     }
     return s;
   }

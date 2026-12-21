@@ -215,4 +215,4 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
 | Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
-*Options* also has scientific notation and a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). The game respects your system's light/dark and reduced-motion settings.
+*Options* also has scientific notation and a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.

@@ -244,3 +244,9 @@ console.log('later runs ok');
   assert(back.runs.length === 9 && back.runs[8].sec === 0 && back.runs[8].seeds === 0); // null dropped, junk zeroed
   console.log('run history ok');
 }
+
+// sound setting: off by default, kept in saves
+assert.strictEqual(G.newState(0).settings.sound, false);
+assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, settings: { sound: true } }, 0).settings.sound, true);
+assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, settings: { sound: 'yes' } }, 0).settings.sound, false);
+console.log('sound setting ok');

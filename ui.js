@@ -80,6 +80,31 @@
     setTimeout(() => f.remove(), 900);
   }
 
+  // Tiny WebAudio synth, no sound files. Each note: [Hz, start s, length s].
+  const SOUNDS = {
+    pop: [[660, 0, 0.05]],
+    chime: [[1047, 0, 0.35], [1568, 0.09, 0.5]],
+    jingle: [[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.3]],
+  };
+  let audio = null;
+  function play(name) {
+    if (!S.settings.sound) return;
+    try {
+      audio = audio || new AudioContext();
+      if (audio.state === 'suspended') audio.resume();
+      const t0 = audio.currentTime;
+      for (const [hz, at, len] of SOUNDS[name]) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'triangle'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(0.12, t0 + at + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+        o.connect(g).connect(audio.destination);
+        o.start(t0 + at); o.stop(t0 + at + len + 0.02);
+      }
+    } catch (e) { /* no WebAudio: stay silent */ }
+  }
+
   // Modal: resolves with the value of the button used to close it ('' on Escape).
   function modal(title, body, actions) {
     const dlg = $('modal');
@@ -350,6 +375,7 @@
   shroom.addEventListener('click', e => {
     const now = Date.now();
     const v = G.click(S, now);
+    play('pop');
     let x = e.clientX, y = e.clientY;
     if (!e.detail) { const r = shroom.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 3; }
     floater(x, y, '+' + fmt(v));
@@ -436,6 +462,7 @@
     $('glow-layer').appendChild(b);
     glowEl = b;
     toast('A glowcap appeared! Click it or press G.', 'glow');
+    play('chime');
     glowTimer = setTimeout(() => removeGlowcap(true), GLOW_LIFETIME_MS);
   }
 
@@ -485,15 +512,17 @@
   } catch (e) { /* storage blocked: no update toast */ }
 
   // ---------- options ----------
-  const sci = $('opt-sci'), fx = $('opt-effects');
+  const sci = $('opt-sci'), fx = $('opt-effects'), snd = $('opt-sound');
   function applySettings() {
     G.setNotation(S.settings.notation);
     sci.checked = S.settings.notation === 'sci';
     fx.checked = S.settings.effects;
+    snd.checked = S.settings.sound;
     document.body.classList.toggle('no-effects', !S.settings.effects);
   }
   sci.addEventListener('change', () => { S.settings.notation = sci.checked ? 'sci' : 'suffix'; applySettings(); refreshAll(); });
   fx.addEventListener('change', () => { S.settings.effects = fx.checked; applySettings(); });
+  snd.addEventListener('change', () => { S.settings.sound = snd.checked; play('pop'); });
   $('opt-save').addEventListener('click', () => save(true));
 
   const encode = () => btoa(JSON.stringify(S));
@@ -562,7 +591,9 @@
 
   // ---------- loop ----------
   function checkAch() {
-    for (const a of G.checkAchievements(S)) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+${fmt(G.featBonus(S) * 100, 0)}% production)`);
+    const fresh = G.checkAchievements(S);
+    if (fresh.length) play('jingle');
+    for (const a of fresh) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+${fmt(G.featBonus(S) * 100, 0)}% production)`);
   }
 
   function render() {

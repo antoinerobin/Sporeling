@@ -1,6 +1,6 @@
 // Sporeling release notes, newest first. The game's version is the first entry's.
 // To release: add an entry at the top (semver version, ISO date, one line per change),
-// commit, then `git tag vX.Y.Z && git push --tags`.
+// merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
     { version: '0.0.1', date: '2026-12-21', notes: [

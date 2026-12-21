@@ -79,13 +79,19 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, or if a s
 | `test.cjs` | Invariant checks and balance simulation |
 | `docs/` | [Gameplay reference](docs/gameplay.md) and [architecture notes](docs/architecture.md) |
 
-## Deployment
+## Branches, versions and deployment
 
-The site is served by GitHub Pages from the root of the `main` branch. Every push to `main` redeploys it within about a minute.
+- `develop` is where work happens. `main` holds released code.
+- Versions follow [semver](https://semver.org/) (`major.minor.patch`). Release notes live in [`releases.js`](releases.js); its newest entry is the version the game shows.
+- The site on GitHub Pages is only updated when a release tag is pushed. Pushing to `main` or `develop` deploys nothing.
 
-## Versioning
+To release:
 
-Versions follow [semver](https://semver.org/) (`major.minor.patch`). To release, add an entry at the top of [`releases.js`](releases.js), then tag the commit (`git tag v0.0.2 && git push --tags`). Players who already have a save get a toast pointing to the new release notes. See [docs/architecture.md](docs/architecture.md#common-changes).
+1. On `develop`, add an entry at the top of `releases.js`.
+2. Merge `develop` into `main`.
+3. Tag and push: `git tag v0.0.2 && git push origin main v0.0.2`.
+
+The tag triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs the tests, checks that the tag matches the version in `releases.js`, and publishes. Players who already have a save get a toast pointing to the new release notes.
 
 ## License
 

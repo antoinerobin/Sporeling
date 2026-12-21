@@ -146,6 +146,6 @@ Re-run it after any change to numbers in `game.js`.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS`, then check `s.mutations.<id>` wherever its effect applies.
 - **Add a feat.** Call `ach(id, name, desc, test)` in `game.js`.
-- **Release a version.** Add an entry at the top of `releases.js` (semver, ISO date, one line per change), commit, then `git tag vX.Y.Z && git push --tags`. The top bar shows `VERSION`; clicking it opens the release notes. `ui.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
+- **Release a version.** Add an entry at the top of `releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `ui.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 
 Saves only store ids, so additions are backward compatible. Removing or renaming an id silently drops it from existing saves.

@@ -77,7 +77,7 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, or if a s
 | `game.js` | Game rules and data. No DOM access; also usable from Node |
 | `ui.js` | Rendering, input, saving, glowcaps, dialogs |
 | `test.cjs` | Invariant checks and balance simulation |
-| `docs/` | [Gameplay reference](docs/gameplay.md), [architecture notes](docs/architecture.md) and [improvement ideas](docs/ideas.md) |
+| `docs/` | [Gameplay reference](docs/gameplay.md) and [architecture notes](docs/architecture.md) |
 
 ## Branches, versions and deployment
 

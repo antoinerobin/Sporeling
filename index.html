@@ -69,7 +69,10 @@
         <button type="button" data-tab="stats" aria-controls="tab-stats" aria-pressed="false">Stats</button>
         <button type="button" data-tab="options" aria-controls="tab-options" aria-pressed="false">Options</button>
       </div>
-      <div class="tabpanel" id="tab-upgrades"><div id="upgrades" class="cards"></div></div>
+      <div class="tabpanel" id="tab-upgrades">
+        <button type="button" class="btn buy-all" id="buy-all" hidden>Buy all</button>
+        <div id="upgrades" class="cards"></div>
+      </div>
       <div class="tabpanel" id="tab-mutations" hidden>
         <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
         <div id="mutations" class="cards"></div>

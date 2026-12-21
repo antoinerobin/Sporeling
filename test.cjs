@@ -50,6 +50,11 @@ r2 = G.restore({ owned: { hypha: 10 }, lifetimeEarned: 0, buffs: [{ kind: 'prod'
 assert.strictEqual(G.buffMult(r2, 'prod', 1), 7);
 assert.match(G.VERSION, /^\d+\.\d+\.\d+$/);
 assert.ok(G.RELEASES.every(r => /^\d+\.\d+\.\d+$/.test(r.version) && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.notes.length));
+// buy all: cheapest first, stops when broke
+s = G.newState(0); s.owned.hypha = 5; s.spores = s.runEarned = 150;
+assert.strictEqual(G.buyAllUpgrades(s), 1); // Firm Tap (100); Moist Hypha (120) is then too dear
+assert(s.upgrades.c0 && !s.upgrades.t0u0 && s.spores === 50);
+assert.strictEqual(G.buyAllUpgrades(s), 0);
 console.log('invariants ok');
 
 // ---- greedy bot ----

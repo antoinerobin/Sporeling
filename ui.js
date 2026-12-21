@@ -196,7 +196,13 @@
       setClass(b, 'poor', poor);
     }
     setText($('upg-badge'), affordable ? String(affordable) : '');
+    $('buy-all').hidden = !list.length;
+    $('buy-all').disabled = !affordable;
   }
+
+  $('buy-all').addEventListener('click', () => {
+    if (G.buyAllUpgrades(S)) { checkAch(); render(); }
+  });
 
   $('upgrades').addEventListener('click', e => {
     const b = e.target.closest('.card');

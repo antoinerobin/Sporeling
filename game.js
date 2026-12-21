@@ -221,6 +221,13 @@
     return true;
   }
 
+  // Buys available upgrades cheapest first until the next one is unaffordable. Returns how many were bought.
+  function buyAllUpgrades(s) {
+    let n = 0;
+    for (const u of availableUpgrades(s)) { if (!buyUpgrade(s, u.id)) break; n++; }
+    return n;
+  }
+
   function buyMutation(s, id) {
     const m = MUTATION_BY_ID[id];
     if (!m || s.mutations[id] || s.seeds < m.cost) return false;
@@ -381,7 +388,7 @@
     VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
-    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyMutation,
+    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
     seedsPending, nextSeedAt, prestige, checkAchievements,
     fmt, fmtTime, setNotation,

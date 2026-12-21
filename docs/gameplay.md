@@ -47,7 +47,7 @@ A producer appears once you own the previous one or have earned half its base co
 
 ## Upgrades
 
-Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate.
+Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first.
 
 **Producer upgrades** (70): each producer has seven, each doubling that producer's output. They unlock at owned counts:
 

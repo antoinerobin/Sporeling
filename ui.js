@@ -280,7 +280,7 @@
     if (ans !== 'yes') return;
     const r = G.resetMutations(S, Date.now());
     upgradeKey = null;
-    toast(`Mutations reset: ${seeds(r.refund + r.gain)} to spend.`);
+    toast(`Mutations reset: +${seeds(r.refund + r.gain)}, ${seeds(S.seeds)} to spend.`);
     checkAch(); save(); render();
   });
 

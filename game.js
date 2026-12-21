@@ -34,6 +34,7 @@
   const SEED_EXP = 0.3;           // seeds = (lifetime/base)^0.3 — 0.5 ran away after ~7 prestiges
   const OFFLINE_MIN_SECONDS = 30;
   const AUTOTAP_PER_SEC = 2;
+  const RUNS_MAX = 10;
   const HISTORY_MAX = 240; // ponytail: last 4h of a run only; downsample older points if longer charts matter
 
   // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
@@ -134,6 +135,7 @@
       burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
       lastDay: '', dayStreak: 0,
       history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
+      runs: [], // last RUNS_MAX sporulations, oldest first: { sec, seeds }
       buffs: [],
       playTime: 0, startTime: now, runStart: now, lastSave: now,
       settings: { notation: 'suffix', effects: true },
@@ -149,6 +151,7 @@
     for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
       'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime']) s[k] = num(data[k]);
     if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
+    if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
     if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
     s.runClicks = num(data.runClicks);
     s.roots = Math.floor(num(data.roots));
@@ -404,6 +407,7 @@
     const gain = seedsPending(s);
     if (gain < 1) return 0;
     s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
+    s.runs = [...s.runs, { sec: Math.max(0, (now - s.runStart) / 1000), seeds: gain }].slice(-RUNS_MAX);
     newRun(s, now);
     return gain;
   }

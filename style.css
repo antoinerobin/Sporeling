@@ -193,6 +193,11 @@ body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body
 .chart svg { display: block; width: 100%; height: 80px; background: var(--panel-2); border-radius: 8px; }
 .chart polyline { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .chart-legend { margin-top: 4px; }
+table.runs { width: 100%; margin-top: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.runs caption { text-align: left; color: var(--muted); margin-bottom: 4px; }
+table.runs th, table.runs td { padding: 3px 0; text-align: right; }
+table.runs th { color: var(--muted); font-weight: normal; }
+table.runs th:first-child, table.runs td:first-child { text-align: left; }
 .shroom .stars { fill: var(--spore); }
 /* Glowcap buffs: Bioluminescence glows, Spore Storm sparks. */
 .shroom.glowing svg { filter: drop-shadow(0 0 16px var(--glow)) drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); animation: glowPulse 1.6s ease-in-out infinite; }

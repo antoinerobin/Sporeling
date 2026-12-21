@@ -234,3 +234,13 @@ console.log('later runs ok');
   assert(s.seeds === 1001 && s.owned.hypha === 0 && s.prestiges === 1 && s.runStart === 9);
   console.log('reset mutations ok');
 }
+
+// run history: last 10 sporulations, survives a save round-trip
+{
+  const s = G.newState(0);
+  for (let k = 1; k <= 12; k++) { s.lifetimeEarned = Math.pow(k, 1 / G.SEED_EXP) * G.SEED_BASE * 1.001; G.prestige(s, k * 3600e3); }
+  assert(s.runs.length === 10 && s.runs[9].seeds === 1 && s.runs.every(r => r.sec === 3600) && s.prestiges === 12);
+  const back = G.restore(JSON.parse(JSON.stringify({ ...s, runs: [...s.runs, null, { sec: -1, seeds: 'x' }] })), 0);
+  assert(back.runs.length === 9 && back.runs[8].sec === 0 && back.runs[8].seeds === 0); // null dropped, junk zeroed
+  console.log('run history ok');
+}

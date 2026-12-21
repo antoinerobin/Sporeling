@@ -57,6 +57,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `burstStart`, `burstTaps` | Taps within the current one-second window (not restored from saves) |
 | `lastDay`, `dayStreak` | Last day played (`Date.toDateString()`, local time) and consecutive days played |
 | `history`, `historyAt` | Base spores/sec sampled once a minute this run (last 240), for the Stats chart; `historyAt` is not restored |
+| `runs` | Last 10 sporulations, oldest first: `{ sec, seeds }` (run length in seconds, Seeds gained) |
 | `owned` | `{ [tierId]: count }` |
 | `upgrades`, `mutations`, `achievements` | `{ [id]: true }` sets |
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |

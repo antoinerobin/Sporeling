@@ -307,6 +307,19 @@
     ];
     renderChart();
     $('stats').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
+    renderRuns();
+  }
+
+  // Last sporulations, newest first. A falling Seeds/hour means Seeds have stopped scaling.
+  function renderRuns() {
+    const box = $('runs');
+    if (!S.runs.length) { box.replaceChildren(); return; }
+    const t = el('table', 'runs');
+    t.append(el('caption', null, `Last ${S.runs.length} sporulation${S.runs.length > 1 ? 's' : ''}`));
+    const tr = cells => { const r = el('tr'); r.append(...cells); return r; };
+    t.append(tr(['Run length', 'Seeds', 'Seeds / hour'].map(h => { const c = el('th', null, h); c.scope = 'col'; return c; })));
+    for (const r of [...S.runs].reverse()) t.append(tr([G.fmtTime(r.sec), fmt(r.seeds, 0), r.sec ? fmt(r.seeds / r.sec * 3600) : '—'].map(v => el('td', null, v))));
+    box.replaceChildren(t);
   }
 
   // Production this run as an inline SVG line, log scale (production grows by orders of magnitude).

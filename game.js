@@ -83,6 +83,10 @@
     { id: 'thrift',     name: 'Efficient Growth', cost: 20, desc: 'Producer price growth 1.15 → 1.14.' },
     { id: 'vigor',      name: 'Spore Vigor',      cost: 40, desc: 'Each unspent Seed gives +15% production (from +10%).' },
     { id: 'hyperbloom', name: 'Hyperbloom',       cost: 100, desc: 'All production ×3.' },
+    { id: 'glowbloom',  name: 'Glowbloom',        cost: 150, desc: 'Glowcap effects last twice as long.' },
+    { id: 'rootstock',  name: 'Rootstock',        cost: 300, desc: 'Keep 10% of each producer when you sporulate.' },
+    { id: 'hibernate',  name: 'Deep Hibernation', cost: 500, desc: 'Offline gains build up for twice as long.' },
+    { id: 'mycorrhiza', name: 'Mycorrhiza',       cost: 1000, desc: 'Each feat gives +2% production (from +1%).' },
   ];
   const MUTATION_BY_ID = Object.fromEntries(MUTATIONS.map(m => [m.id, m]));
 
@@ -150,7 +154,7 @@
     s.achievements = flags(data.achievements, k => ACHIEVEMENTS.some(a => a.id === k));
     // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
     if (Array.isArray(data.buffs)) for (const b of data.buffs) {
-      if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * 1.5));
+      if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * buffDurMult(s)));
     }
     if (data.settings) {
       if (data.settings.notation === 'sci') s.settings.notation = 'sci';
@@ -162,6 +166,8 @@
   // ---------- Derived values ----------
   const growth = s => (s.mutations.thrift ? 1.14 : 1.15);
   const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10);
+  const featBonus = s => (s.mutations.mycorrhiza ? 0.02 : 0.01);
+  const buffDurMult = s => (s.upgrades.glow1 ? 1.5 : 1) * (s.mutations.glowbloom ? 2 : 1);
   const countKind = (s, pred) => { let n = 0; for (const id in s.upgrades) if (pred(UPGRADE_BY_ID[id])) n++; return n; };
 
   function buffMult(s, kind, now) {
@@ -171,7 +177,7 @@
   }
 
   function globalMult(s) {
-    let m = (1 + seedBonus(s) * s.seeds) * (1 + 0.01 * Object.keys(s.achievements).length);
+    let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
     m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
     if (s.mutations.hyperbloom) m *= 3;
     return m;
@@ -320,7 +326,7 @@
   // Grants gains for time away. Returns { gain, seconds } (seconds = credited, after cap).
   function applyOffline(s, seconds) {
     if (seconds < OFFLINE_MIN_SECONDS) return { gain: 0, seconds: 0 };
-    const cap = s.mutations.dormancy ? 72 * 3600 : 24 * 3600;
+    const cap = (s.mutations.dormancy ? 72 * 3600 : 24 * 3600) * (s.mutations.hibernate ? 2 : 1);
     const eff = s.mutations.dormancy ? 1 : 0.5;
     const credited = Math.min(seconds, cap);
     let rate = baseSps(s);
@@ -355,8 +361,7 @@
   // Returns { msg, chain }: chain means another glowcap should appear right away.
   function collectGlowcap(s, now, rng) {
     s.glowcaps++;
-    const durMult = s.upgrades.glow1 ? 1.5 : 1;
-    const timed = kind => { const ms = BUFFS[kind].ms * durMult; addBuff(s, kind, now + ms); return Math.round(ms / 1000); };
+    const timed = kind => { const ms = BUFFS[kind].ms * buffDurMult(s); addBuff(s, kind, now + ms); return Math.round(ms / 1000); };
     const roll = rng();
     if (roll < 0.45) return { msg: `Bioluminescence! Production ×7 for ${timed('prod')}s` };
     if (roll < 0.8) {
@@ -389,11 +394,11 @@
     if (gain < 1) return 0;
     s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
     s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
-    for (const t of TIERS) s.owned[t.id] = 0;
+    for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
     const keep = {};
     if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
     s.upgrades = keep;
-    if (s.mutations.headstart) { s.owned.hypha = 10; s.owned.puffball = 5; }
+    if (s.mutations.headstart) { s.owned.hypha = Math.max(s.owned.hypha, 10); s.owned.puffball = Math.max(s.owned.puffball, 5); }
     return gain;
   }
 
@@ -458,7 +463,7 @@
   const Game = {
     VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
-    newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
+    newState, restore, growth, featBonus, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
     seedsPending, nextSeedAt, prestige, markDay, sampleHistory, checkAchievements,

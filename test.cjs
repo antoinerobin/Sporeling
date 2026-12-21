@@ -169,3 +169,17 @@ console.log('balance ok');
   assert.strictEqual(G.bestValueTier(t), 1); // Hyphae are pricey at 20 owned
   console.log('production gain ok');
 }
+
+// late mutations
+{
+  const s = G.newState(0); s.owned.hypha = 57; s.owned.toadstool = 9; s.mutations.rootstock = s.mutations.headstart = true;
+  s.lifetimeEarned = G.SEED_BASE; G.prestige(s, 0);
+  assert(s.owned.hypha === 10 && s.owned.puffball === 5 && s.owned.toadstool === 0); // 5 kept, raised to Spore Bank's 10
+  s.owned.hypha = 200; s.lifetimeEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.owned.hypha, 20);
+  s.achievements = { e100: true }; const m1 = G.globalMult(s); s.mutations.mycorrhiza = true;
+  assert(Math.abs(G.globalMult(s) / m1 - 1.02 / 1.01) < 1e-12);
+  const o = G.newState(0); o.owned.hypha = 1; o.mutations.hibernate = true;
+  assert.strictEqual(G.applyOffline(o, 1e6).seconds, 48 * 3600);
+  o.mutations.glowbloom = true; G.collectGlowcap(o, 0, () => 0); assert.strictEqual(o.buffs[0].until, 60000);
+  console.log('late mutations ok');
+}

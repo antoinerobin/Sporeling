@@ -246,7 +246,7 @@
     const b = e.target.closest('.card');
     if (!b) return;
     const m = G.MUTATIONS.find(x => x.id === b.dataset.id);
-    if (G.buyMutation(S, m.id)) { toast(`Mutation acquired: ${m.name}`); save(); render(); }
+    if (G.buyMutation(S, m.id)) { toast(`Mutation acquired: ${m.name}`); achCount = -1; save(); render(); }
   });
 
   // ---------- achievements ----------
@@ -256,7 +256,7 @@
     const got = Object.keys(S.achievements).length;
     if (got === achCount) return;
     achCount = got;
-    setText($('ach-summary'), `${got} / ${G.ACHIEVEMENTS.length} unlocked · +${got}% production`);
+    setText($('ach-summary'), `${got} / ${G.ACHIEVEMENTS.length} unlocked · +${fmt(got * G.featBonus(S) * 100, 0)}% production`);
     $('achievements').replaceChildren(...Object.entries(FEAT_GROUPS).flatMap(([prefix, title]) => {
       const feats = G.ACHIEVEMENTS.filter(a => a.id[0] === prefix);
       const n = feats.filter(a => S.achievements[a.id]).length;
@@ -360,7 +360,7 @@
     const bonus = S.mutations.vigor ? 15 : 10;
     const ans = await modal('Sporulate?', [
       p(`Release your colony into the wind. You will gain ${fmt(pending, 0)} Seed${pending > 1 ? 's' : ''} (+${fmt(pending * bonus, 0)}% production while unspent).`),
-      p(`Spores, producers and upgrades reset${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.`),
+      p(`Spores, producers and upgrades reset${S.mutations.rootstock ? ' (Rootstock keeps 10% of each producer)' : ''}${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.`),
     ], [{ label: 'Not yet', value: 'no' }, { label: 'Sporulate', value: 'yes', cls: 'prestige-btn' }]);
     if (ans !== 'yes') return;
     const gain = G.prestige(S, Date.now());
@@ -513,7 +513,7 @@
 
   // ---------- loop ----------
   function checkAch() {
-    for (const a of G.checkAchievements(S)) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+1% production)`);
+    for (const a of G.checkAchievements(S)) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+${fmt(G.featBonus(S) * 100, 0)}% production)`);
   }
 
   function render() {
@@ -557,7 +557,7 @@
     const capped = off.seconds < away ? ` Only the first ${G.fmtTime(off.seconds)} counted.` : '';
     const body = [p(`You were away for ${G.fmtTime(away)}. Your colony grew ${fmt(off.gain)} spores${rate}.${capped}`)];
     const feats = G.checkAchievements(S);
-    if (feats.length) body.push(p(`Feats unlocked: ${feats.map(a => a.name).join(', ')} (+${feats.length}% production).`));
+    if (feats.length) body.push(p(`Feats unlocked: ${feats.map(a => a.name).join(', ')} (+${fmt(feats.length * G.featBonus(S) * 100, 0)}% production).`));
     const seeds = G.seedsPending(S);
     if (seeds > seedsBefore) body.push(p(`You can now sporulate for ${fmt(seeds, 0)} Seed${seeds > 1 ? 's' : ''} (+${fmt(seeds - seedsBefore, 0)} while you were away).`));
     modal('Welcome back', body, [{ label: 'Lovely', value: 'ok' }]);

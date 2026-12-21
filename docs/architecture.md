@@ -33,7 +33,7 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | --- | --- |
 | `TIERS` | The 13 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
 | `UPGRADES` / `UPGRADE_BY_ID` | All 119 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
-| `MUTATIONS` | The 8 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
+| `MUTATIONS` | The 12 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
 | `ACHIEVEMENTS` | The 62 feats (9 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
@@ -73,7 +73,7 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Group | Functions |
 | --- | --- |
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
-| Derived values | `growth`, `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `buffMult` |
+| Derived values | `growth`, `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `buffMult` |
 | Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `buyMutation(s, id)` |
 | Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |

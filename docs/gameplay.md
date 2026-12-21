@@ -95,7 +95,7 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 | 3% | **Bargain Bloom**: upgrades cost half for 30 seconds |
 | 3% | **Glow Chain**: another glowcap appears right away |
 
-*Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
+*Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
 
 ## Sporulating and Seeds
 
@@ -119,7 +119,7 @@ Sporulating gives you the difference between that total and the Seeds you've alr
 
 Each **unspent** Seed adds +10% production (+15% with *Spore Vigor*).
 
-**Sporulating resets** your spores, producers, upgrades (except tap upgrades with *Muscle Memory*) and active glowcap effects. **It keeps** Seeds, mutations, feats, lifetime spores, settings and statistics.
+**Sporulating resets** your spores, producers (except 10% of each with *Rootstock*), upgrades (except tap upgrades with *Muscle Memory*) and active glowcap effects. **It keeps** Seeds, mutations, feats, lifetime spores, settings and statistics.
 
 ## Mutations
 
@@ -135,10 +135,14 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 | Efficient Growth | 20 | Producer price growth 1.15 → 1.14 |
 | Spore Vigor | 40 | Each unspent Seed gives +15% production (from +10%) |
 | Hyperbloom | 100 | All production ×3 |
+| Glowbloom | 150 | Glowcap effects last twice as long |
+| Rootstock | 300 | Keep 10% of each producer (rounded down) when you sporulate |
+| Deep Hibernation | 500 | Offline gains build up for twice as long (48 h, or 144 h with *Dormancy*) |
+| Mycorrhiza | 1000 | Each feat gives +2% production (from +1%) |
 
 ## Feats
 
-There are 62 feats, plus 9 hidden ones. Each one adds +1% production and is kept forever.
+There are 62 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -155,7 +159,7 @@ The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its
 
 ```
 global multiplier = (1 + seed bonus × unspent Seeds)
-                  × (1 + 0.01 × feats)
+                  × (1 + feat bonus × feats)        feat bonus = 1%, or 2% with Mycorrhiza
                   × 1.5 ^ (colony-wide upgrades)
                   × 3 if Hyperbloom
 
@@ -176,6 +180,7 @@ When you come back after at least 30 seconds away, you get your production for t
 
 - **50%** of your base production (no glowcap effects), for up to **24 hours**.
 - With *Dormancy*: **100%**, for up to **72 hours**.
+- *Deep Hibernation* doubles the time limit.
 - *Twitching Cap* taps count too.
 
 A *Welcome back* message tells you how long you were away and what you earned, plus any feats it unlocked and the Seeds you can now sporulate for. The same rules apply if the tab stays open but the computer sleeps or the tab is frozen for more than 5 minutes. Normal background tabs keep growing at full speed.

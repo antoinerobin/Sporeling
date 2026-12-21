@@ -14,6 +14,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript with
 - **119 upgrades**: producer milestones, producer synergies, stronger taps, taps that scale with your production, colony-wide boosts.
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
+- **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good.
 - **65 feats** (achievements) plus 9 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.

@@ -32,15 +32,17 @@
 
   const SEED_BASE = 2e7;          // lifetime spores for the first Seed
   const SEED_EXP = 0.3;           // seeds = (lifetime/base)^0.3 — 0.5 ran away after ~7 prestiges
+  const VOID_SEEDS = 1000;        // Seeds earned (this Void cycle) for the first Spore of the Void
   const OFFLINE_MIN_SECONDS = 30;
   const AUTOTAP_PER_SEC = 2;
   const RUNS_MAX = 10;
   const HISTORY_MAX = 240; // ponytail: last 4h of a run only; downsample older points if longer charts matter
 
   // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
-  const SAVE_VERSION = 2;
+  const SAVE_VERSION = 3;
   const MIGRATIONS = {
     1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
+    2: d => ({ ...d, seedEarned: d.lifetimeEarned }), // v2 had no Void: Seeds counted every spore ever earned
   };
 
   // ---------- Upgrades ----------
@@ -128,10 +130,12 @@
     return {
       version: SAVE_VERSION,
       spores: 0, runEarned: 0, lifetimeEarned: 0,
+      seedEarned: 0, // spores earned since the last return to the Void; Seeds come from this
       clicks: 0, runClicks: 0, clickEarned: 0, glowcaps: 0, glowMissed: 0,
       owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
       upgrades: {}, mutations: {}, achievements: {},
       seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0, roots: 0,
+      voidSpores: 0, voids: 0, // second prestige layer
       burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
       lastDay: '', dayStreak: 0,
       history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
@@ -148,8 +152,8 @@
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.owned !== 'object' || typeof data.lifetimeEarned !== 'number') return null;
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
     for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
-    for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
-      'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime']) s[k] = num(data[k]);
+    for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'seedEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
+      'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids']) s[k] = num(data[k]);
     if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
     if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
     if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
@@ -191,6 +195,7 @@
     m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
     if (s.mutations.hyperbloom) m *= 3;
     m *= Math.pow(1.25, s.roots);
+    m *= Math.pow(2, s.voidSpores);
     return m;
   }
 
@@ -308,7 +313,7 @@
   // ---------- Earning ----------
   function earn(s, x) {
     if (!(x > 0) || !isFinite(x)) return;
-    s.spores += x; s.runEarned += x; s.lifetimeEarned += x;
+    s.spores += x; s.runEarned += x; s.lifetimeEarned += x; s.seedEarned += x;
   }
 
   function click(s, now) {
@@ -396,12 +401,14 @@
   }
 
   // ---------- Prestige ----------
-  const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.lifetimeEarned / SEED_BASE, SEED_EXP) + 1e-9) - s.seedsTotal);
+  // Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%.
+  const seedMult = s => 1 + 0.5 * s.voidSpores;
+  const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
 
-  // Lifetime spores needed for the next Seed beyond those already pending.
+  // seedEarned needed for the next Seed beyond those already pending.
   function nextSeedAt(s) {
     const have = s.seedsTotal + seedsPending(s);
-    return Math.pow(have + 1, 1 / SEED_EXP) * SEED_BASE;
+    return Math.pow((have + 1) / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
   }
 
   function prestige(s, now) {
@@ -438,6 +445,25 @@
     const gain = prestige(s, now);
     if (!gain) newRun(s, now);
     return { refund, gain };
+  }
+
+  // ---------- Second prestige: the Void ----------
+  const voidUnlocked = s => s.voids > 0 || s.seedsTotal >= VOID_SEEDS;
+  // One Spore of the Void per ×10 Seeds earned this cycle (1 K, 10 K, 100 K…), minus those you have. Exponential,
+  // because each one doubles production: a gentler curve made every Void cycle shorter than the last.
+  const voidTarget = s => (s.seedsTotal < VOID_SEEDS ? 0 : Math.floor(Math.log10(s.seedsTotal / VOID_SEEDS) + 1e-9) + 1);
+  const voidPending = s => Math.max(0, voidTarget(s) - s.voidSpores);
+  // Seeds earned this cycle needed for the next Spore of the Void.
+  const nextVoidAt = s => VOID_SEEDS * Math.pow(10, Math.max(voidTarget(s), s.voidSpores));
+
+  // Trades Seeds, mutations and the run for Spores of the Void (kept forever, never spent).
+  function goVoid(s, now) {
+    const gain = voidPending(s);
+    if (gain < 1) return 0;
+    s.voidSpores += gain; s.voids++;
+    s.seeds = 0; s.seedsTotal = 0; s.mutations = {}; s.roots = 0; s.seedEarned = 0;
+    newRun(s, now);
+    return gain;
   }
 
   // Tracks consecutive calendar days played, in local time. `d` is the current Date.
@@ -500,11 +526,11 @@
 
   const Game = {
     VERSION, RELEASES,
-    TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
+    TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, VOID_SEEDS, AUTOTAP_PER_SEC,
     newState, restore, growth, featBonus, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
     costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, mutationCost, mutationOwned, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
-    seedsPending, nextSeedAt, prestige, newRun, mutationRefund, resetMutations, markDay, sampleHistory, checkAchievements,
+    seedMult, seedsPending, nextSeedAt, prestige, voidUnlocked, voidPending, nextVoidAt, goVoid, newRun, mutationRefund, resetMutations, markDay, sampleHistory, checkAchievements,
     fmt, fmtTime, setNotation,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Game;

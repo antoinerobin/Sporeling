@@ -327,6 +327,7 @@
       ['Upgrades this run', String(Object.keys(S.upgrades).length)],
       ['Sporulations', String(S.prestiges)],
       ['Seeds (unspent / earned)', `${S.seeds} / ${S.seedsTotal}`],
+      ...(G.voidUnlocked(S) ? [['Spores of the Void', fmt(S.voidSpores, 0)], ['Returns to the Void', fmt(S.voids, 0)]] : []),
       ['This run', G.fmtTime((now - S.runStart) / 1000)],
       ['Time played', G.fmtTime(S.playTime)],
     ];
@@ -410,12 +411,41 @@
     setClass(btn, 'nudge', pending >= Math.max(1, S.seedsTotal));
     const bonus = S.mutations.vigor ? 15 : 10;
     const have = S.seeds ? `You have ${fmt(S.seeds, 0)} Seed${S.seeds > 1 ? 's' : ''} (+${fmt(S.seeds * bonus, 0)}% production). ` : '';
-    const left = G.nextSeedAt(S) - S.lifetimeEarned, rate = totalRate(now);
+    const left = G.nextSeedAt(S) - S.seedEarned, rate = totalRate(now);
     const when = rate > 0 ? ` in ~${left / rate > 100 * 86400 ? '100d+' : G.fmtTime(Math.ceil(left / rate))}` : '';
     setText($('prestige-info'), pending >= 1
-      ? `${have}${fmt(pending + 1, 0)} Seeds${when}, at ${fmt(G.nextSeedAt(S))} lifetime spores.`
+      ? `${have}${fmt(pending + 1, 0)} Seeds${when}, at ${fmt(G.nextSeedAt(S))} spores ${S.voids ? 'since the last Void' : 'all time'}.`
       : `${have}Earn ${fmt(left)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed${when}.`);
+    renderVoid();
   }
+
+  const voidName = n => `${fmt(n, 0)} Spore${n > 1 ? 's' : ''} of the Void`;
+  function renderVoid() {
+    $('void-box').hidden = !G.voidUnlocked(S);
+    if ($('void-box').hidden) return;
+    const pending = G.voidPending(S), btn = $('void-btn');
+    btn.disabled = pending < 1;
+    setText(btn, pending >= 1 ? `Return to the Void for ${voidName(pending)}` : 'Return to the Void');
+    const have = S.voidSpores ? `You have ${voidName(S.voidSpores)}: production ×${fmt(Math.pow(2, S.voidSpores))}, Seeds ×${fmt(G.seedMult(S))}. ` : '';
+    setText($('void-info'), `${have}Next at ${fmt(G.nextVoidAt(S), 0)} Seeds earned since the last Void (now ${fmt(S.seedsTotal, 0)}).`);
+  }
+
+  $('void-btn').addEventListener('click', async () => {
+    const pending = G.voidPending(S);
+    if (pending < 1) return;
+    const v = S.voidSpores + pending;
+    const ans = await modal('Return to the Void?', [
+      p(`You will gain ${voidName(pending)}. With ${voidName(v)}, production is ×${fmt(Math.pow(2, v))} and every sporulation gives ×${fmt(1 + 0.5 * v)} Seeds, forever.`),
+      p('Your Seeds (spent and unspent), mutations and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.'),
+    ], [{ label: 'Not yet', value: 'no' }, { label: 'Return to the Void', value: 'yes', cls: 'danger' }]);
+    if (ans !== 'yes') return;
+    const gain = G.goVoid(S, Date.now());
+    if (!gain) return;
+    upgradeKey = null; achCount = -1;
+    toast(`Into the Void: +${voidName(gain)}. Production ×${fmt(Math.pow(2, S.voidSpores))}.`);
+    checkAch(); save(); render();
+    shroom.focus();
+  });
 
   $('prestige-btn').addEventListener('click', async () => {
     const pending = G.seedsPending(S);

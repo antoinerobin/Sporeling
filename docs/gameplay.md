@@ -8,6 +8,7 @@ Everything here is taken from `game.js`. Numbers use the in-game notation: K = t
 - [Glowcaps](#glowcaps)
 - [Sporulating and Seeds](#sporulating-and-seeds)
 - [Mutations](#mutations)
+- [The Void](#the-void)
 - [Feats](#feats)
 - [Production formula](#production-formula)
 - [Offline progress](#offline-progress)
@@ -101,10 +102,10 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 
 ## Sporulating and Seeds
 
-Seeds come from your **lifetime** spores (everything ever earned, across all runs):
+Seeds come from your **lifetime** spores (everything ever earned, across all runs, since your last return to [the Void](#the-void)):
 
 ```
-total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 )
+total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 × (1 + 0.5 × Spores of the Void) )
 ```
 
 Sporulating gives you the difference between that total and the Seeds you've already received. The button lights up once that's at least 1. Under the button, the game shows how long until the next Seed at your current production, for example "5 Seeds in ~3m 12s", so you can judge whether waiting pays off. The button pulses softly once sporulating would at least double the Seeds you've earned so far, a common rule of thumb.
@@ -147,6 +148,25 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 *Deep Roots* is a Seed sink for late runs. It only beats keeping Seeds once you have a lot of them: with 300 unspent Seeds, the first level (100 Seeds) loses 1,000% of Seed bonus to gain ×1.25, so the card shows a production drop. The card shows the change before you buy, like every mutation.
 
+## The Void
+
+Once you've earned 1,000 Seeds, a second button appears under Sporulate: **Return to the Void**. It's a bigger reset, for when Seeds stop scaling (the run history in *Stats* shows when Seeds per hour stops rising).
+
+Returning to the Void gives you **Spores of the Void**. They are never spent, and each one gives, forever:
+
+- production ×2 (they multiply: 3 Spores of the Void make ×8);
+- +50% Seeds from every sporulation.
+
+```
+total Spores of the Void = floor( log10(Seeds earned since the last Void / 1,000) ) + 1
+```
+
+You get the difference between that and the Spores of the Void you have, so the first comes at 1 K Seeds, the second at 10 K, the third at 100 K, and so on. Each one needs ten times the Seeds because each one doubles production; with a gentler curve, every cycle got shorter than the last.
+
+**Returning to the Void resets** everything a sporulation resets, plus your Seeds (spent and unspent, and the count toward the next Seed starts again from zero) and every mutation. **It keeps** feats, Spores of the Void, statistics, the run history and settings.
+
+In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 15 hours of play; the next cycle, to 10 K Seeds, about 4 hours.
+
 ## Feats
 
 There are 65 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
@@ -171,6 +191,7 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × 1.5 ^ (colony-wide upgrades)
                   × 3 if Hyperbloom
                   × 1.25 ^ (Deep Roots level)
+                  × 2 ^ (Spores of the Void)
 
 one producer      = base output × 2 ^ (its producer upgrades)
                   × Π (1 + 0.01 × owned of the synergy partner), per synergy bought

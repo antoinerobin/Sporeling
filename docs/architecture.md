@@ -51,6 +51,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | --- | --- |
 | `spores` | Current bank |
 | `runEarned` / `lifetimeEarned` | Spores earned this run / ever |
+| `seedEarned` | Spores earned since the last return to the Void; Seeds come from this. A separate counter, not `lifetimeEarned` minus an offset: at 1e25 lifetime spores, a float can't hold a few million more |
 | `clicks`, `clickEarned`, `glowcaps`, `glowMissed` | Statistics |
 | `runClicks` | Taps this run (reset on sporulate) |
 | `lastGain` | Seeds received from the last sporulation |
@@ -62,6 +63,7 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `upgrades`, `mutations`, `achievements` | `{ [id]: true }` sets |
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
 | `roots` | *Deep Roots* level (the repeatable mutation is not in `mutations`) |
+| `voidSpores` / `voids` | Spores of the Void / returns to the Void |
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
@@ -80,7 +82,8 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `mutationCost(s, m)`, `mutationOwned(s, m)`, `buyMutation(s, id)` |
 | Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
-| Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`) |
+| Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
+| The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
@@ -133,7 +136,7 @@ If you change the state shape, keep `restore` able to read older saves: it start
 node test.cjs
 ```
 
-`test.cjs` uses only Node's built-in `assert` and takes about 15 seconds. It has three parts:
+`test.cjs` uses only Node's built-in `assert` and takes about 25 seconds. It has four main parts, followed by unit checks for individual features:
 
 1. **Invariants**:
    - `costOf` / `maxAffordable` exactness and buying with Max.
@@ -147,6 +150,7 @@ node test.cjs
    - The first Seed arrives between 15 and 75 minutes.
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
 3. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
+4. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
 
 Re-run it after any change to numbers in `game.js`.
 

@@ -20,7 +20,7 @@ assert.strictEqual(G.fmt(0.15), '0.15');
 assert.strictEqual(G.restore('garbage', 0), null);
 let r2; const r = G.restore({ lifetimeEarned: 0, spores: -5, owned: { hypha: 'x', bogus: 3 }, upgrades: { nope: true, t0u0: true } }, 0);
 assert(r.spores === 0 && r.owned.hypha === 0 && !('bogus' in r.owned) && r.upgrades.t0u0 && !r.upgrades.nope);
-s = G.newState(0); s.lifetimeEarned = Math.pow(2, 1 / G.SEED_EXP) * G.SEED_BASE;
+s = G.newState(0); s.seedEarned = Math.pow(2, 1 / G.SEED_EXP) * G.SEED_BASE;
 assert.strictEqual(G.seedsPending(s), 2);
 assert.strictEqual(G.prestige(s, 0), 2);
 assert.strictEqual(G.seedsPending(s), 0);
@@ -77,7 +77,7 @@ assert.strictEqual(s.history.length, 2);
 for (let m = 3; m < 300; m++) G.sampleHistory(s, m * 60000);
 assert.strictEqual(s.history.length, 240);
 assert.deepStrictEqual(G.restore({ owned: {}, lifetimeEarned: 0, history: [1, 'x', -2, 3] }, 0).history, [1, 0, 0, 3]);
-s.lifetimeEarned = G.SEED_BASE; G.prestige(s, 0); assert.strictEqual(s.history.length, 0);
+s.seedEarned = G.SEED_BASE; G.prestige(s, 0); assert.strictEqual(s.history.length, 0);
 console.log('invariants ok');
 
 // ---- greedy bot ----
@@ -135,6 +135,7 @@ console.log('balance ok');
 // Eight more runs: buy every mutation you can afford (Deep Roots last), sporulate once Seeds would double.
 // Catches late-game stalls (a run that never doubles) and runaways (a run that doubles in under a minute).
 G.prestige(s, 0);
+let climb = first.t + more.t + second.t; // time from a fresh game to the end of run 10
 for (let k = 3; k <= 10; k++) {
   for (const m of G.MUTATIONS) while (G.buyMutation(s, m.id) && m.repeatable && G.mutationCost(s, m) < s.seeds / 10);
   const goal = Math.max(1, s.seedsTotal);
@@ -142,9 +143,28 @@ for (let k = 3; k <= 10; k++) {
   console.log(`run ${k}: ${goal} → ${s.seedsTotal + G.seedsPending(s)} Seeds in ${fmtT(r.t)}, ${Object.keys(s.mutations).length} mutations, Deep Roots ${s.roots}`);
   assert(r.t < 12 * 3600, `run ${k} stalled: Seeds did not double in 12h`);
   assert(r.t > 60, `run ${k} ran away: Seeds doubled in under a minute`);
+  climb += r.t;
   G.prestige(s, 0);
 }
 console.log('later runs ok');
+
+// ---- the Void ----
+// Return to the Void after run 10, then play the same way until the next Spore of the Void.
+// That cycle needs 10× the Seeds, but should still beat the climb from a fresh game, without being trivial.
+{
+  assert(G.goVoid(s, 0) === 1, 'run 10 should reach the first Spore of the Void');
+  let t = 0, runs = 0;
+  while (G.voidPending(s) < 1 && runs < 40) {
+    for (const m of G.MUTATIONS) while (G.buyMutation(s, m.id) && m.repeatable && G.mutationCost(s, m) < s.seeds / 10);
+    const goal = Math.max(1, s.seedsTotal);
+    t += run(s, 12 * 3600, st => G.seedsPending(st) >= goal, TAPS, 10).t;
+    G.prestige(s, 0); runs++;
+  }
+  console.log(`void cycle 2: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (fresh climb: ${fmtT(climb)})`);
+  assert(G.voidPending(s) >= 1 && t < climb, 'a Void cycle should be faster than the climb it replaces');
+  assert(t > climb / 10, 'a Void cycle should not be trivial');
+  console.log('void balance ok');
+}
 
 // Hidden feats
 {
@@ -154,7 +174,7 @@ console.log('later runs ok');
   s.owned.hypha = 42; assert(hid('hAnswer').test(s)); s.owned.hypha = 43; assert(!hid('hAnswer').test(s));
   s.runEarned = 1e6; s.spores = 5; assert(hid('hHands').test(s)); assert(hid('hBroke').test(s));
   G.click(s, 0); assert(!hid('hHands').test(s));
-  s.lifetimeEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.runClicks, 0);
+  s.seedEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.runClicks, 0);
   assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 7); // v1 save migrated
   assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 0);
   assert.strictEqual(G.newState(0).version, G.SAVE_VERSION);
@@ -165,7 +185,7 @@ console.log('later runs ok');
   for (let i = 0; i < 10; i++) G.click(t, 1000 + i * 90);
   assert(hid('hDrum').test(t));
   const u = G.newState(0); for (let i = 0; i < 10; i++) G.click(u, i * 200); assert(!hid('hDrum').test(u));
-  t.lifetimeEarned = G.SEED_BASE; G.prestige(t, 0); assert(hid('hMin').test(t));
+  t.seedEarned = G.SEED_BASE; G.prestige(t, 0); assert(hid('hMin').test(t));
   for (let d = 1; d <= 7; d++) { G.markDay(t, new Date(2026, 0, d, 10)); G.markDay(t, new Date(2026, 0, d, 22)); }
   assert.strictEqual(t.dayStreak, 7); assert(hid('hRegular').test(t));
   G.markDay(t, new Date(2026, 0, 9)); assert.strictEqual(t.dayStreak, 1);
@@ -189,9 +209,9 @@ console.log('later runs ok');
 // late mutations
 {
   const s = G.newState(0); s.owned.hypha = 57; s.owned.toadstool = 9; s.mutations.rootstock = s.mutations.headstart = true;
-  s.lifetimeEarned = G.SEED_BASE; G.prestige(s, 0);
+  s.seedEarned = G.SEED_BASE; G.prestige(s, 0);
   assert(s.owned.hypha === 10 && s.owned.puffball === 5 && s.owned.toadstool === 0); // 5 kept, raised to Spore Bank's 10
-  s.owned.hypha = 200; s.lifetimeEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.owned.hypha, 20);
+  s.owned.hypha = 200; s.seedEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.owned.hypha, 20);
   s.achievements = { e100: true }; const m1 = G.globalMult(s); s.mutations.mycorrhiza = true;
   assert(Math.abs(G.globalMult(s) / m1 - 1.02 / 1.01) < 1e-12);
   const o = G.newState(0); o.owned.hypha = 1; o.mutations.hibernate = true;
@@ -225,7 +245,7 @@ console.log('later runs ok');
   const s = G.newState(0); s.seeds = 1000;
   for (const id of ['headstart', 'thrift', 'roots', 'roots']) assert(G.buyMutation(s, id));
   assert.strictEqual(G.mutationRefund(s), 1 + 20 + 100 + 200);
-  s.owned.toadstool = 3; s.lifetimeEarned = G.SEED_BASE;
+  s.owned.toadstool = 3; s.seedEarned = G.SEED_BASE;
   assert.deepStrictEqual(G.resetMutations(s, 5), { refund: 321, gain: 1 });
   assert(s.seeds === 1001 && s.roots === 0 && !Object.keys(s.mutations).length && s.prestiges === 1);
   assert(s.owned.hypha === 0 && s.owned.toadstool === 0 && s.runStart === 5); // Spore Bank no longer applies
@@ -238,7 +258,7 @@ console.log('later runs ok');
 // run history: last 10 sporulations, survives a save round-trip
 {
   const s = G.newState(0);
-  for (let k = 1; k <= 12; k++) { s.lifetimeEarned = Math.pow(k, 1 / G.SEED_EXP) * G.SEED_BASE * 1.001; G.prestige(s, k * 3600e3); }
+  for (let k = 1; k <= 12; k++) { s.seedEarned = Math.pow(k, 1 / G.SEED_EXP) * G.SEED_BASE * 1.001; G.prestige(s, k * 3600e3); }
   assert(s.runs.length === 10 && s.runs[9].seeds === 1 && s.runs.every(r => r.sec === 3600) && s.prestiges === 12);
   const back = G.restore(JSON.parse(JSON.stringify({ ...s, runs: [...s.runs, null, { sec: -1, seeds: 'x' }] })), 0);
   assert(back.runs.length === 9 && back.runs[8].sec === 0 && back.runs[8].seeds === 0); // null dropped, junk zeroed
@@ -250,3 +270,25 @@ assert.strictEqual(G.newState(0).settings.sound, false);
 assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, settings: { sound: true } }, 0).settings.sound, true);
 assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, settings: { sound: 'yes' } }, 0).settings.sound, false);
 console.log('sound setting ok');
+
+// the Void: second prestige layer
+{
+  const s = G.newState(0); s.seedsTotal = 999; s.seeds = 50;
+  assert(!G.voidUnlocked(s) && G.voidPending(s) === 0 && G.nextVoidAt(s) === 1000 && G.goVoid(s, 0) === 0);
+  s.seedsTotal = 12000; s.mutations.hyperbloom = true; s.roots = 3; s.owned.hypha = 9; s.seedEarned = s.lifetimeEarned = 5e20;
+  assert(G.voidUnlocked(s) && G.voidPending(s) === 2 && G.nextVoidAt(s) === 1e5);
+  const m0 = G.globalMult(G.newState(0));
+  assert.strictEqual(G.goVoid(s, 7), 2);
+  assert(s.voidSpores === 2 && s.voids === 1 && s.seeds === 0 && s.seedsTotal === 0 && !s.mutations.hyperbloom && s.roots === 0);
+  assert(s.owned.hypha === 0 && s.runStart === 7 && s.seedEarned === 0 && s.lifetimeEarned === 5e20);
+  assert(G.voidUnlocked(s) && G.voidPending(s) === 0 && G.nextVoidAt(s) === 1e5); // need 100 K Seeds for the 3rd
+  assert.strictEqual(G.globalMult(s) / m0, 4);
+  // Seeds count from the Void reset, ×2 with 2 Spores of the Void
+  assert.strictEqual(G.seedsPending(s), 0);
+  G.earn(s, G.SEED_BASE); assert.strictEqual(G.seedsPending(s), 2); // not lost in 5e20 lifetime spores
+  assert(Math.abs(G.nextSeedAt(s) / (Math.pow(1.5, 1 / G.SEED_EXP) * G.SEED_BASE) - 1) < 1e-12);
+  const back = G.restore(JSON.parse(JSON.stringify(s)), 0);
+  assert(back.voidSpores === 2 && back.voids === 1 && back.seedEarned === G.SEED_BASE);
+  assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 5 }, 0).seedEarned, 5); // v2 save migrated
+  console.log('void ok');
+}

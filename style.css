@@ -11,6 +11,7 @@
   --spore: #f3c66b;
   --glow: #7ff7e0;
   --danger: #e06363;
+  --void: #b58cff;
   --radius: 12px;
   color-scheme: dark;
 }
@@ -20,7 +21,7 @@
     --bg-grad: radial-gradient(1200px 700px at 15% 0%, #fff8ea 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #e6efdc 0%, transparent 60%);
     --panel: #fffaf2; --panel-2: #f1e8d9; --line: #dccdb6;
     --text: #2a2119; --muted: #6b5e50; --accent: #3d7518; --accent-ink: #fff;
-    --spore: #8a5900; --glow: #00705f; --danger: #b52f2f;
+    --spore: #8a5900; --glow: #00705f; --danger: #b52f2f; --void: #6a3fc0;
     color-scheme: light;
   }
 }
@@ -89,6 +90,7 @@ h2 { font-size: 16px; letter-spacing: .02em; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .prestige-btn:not(:disabled) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.void-btn:not(:disabled) { border-color: var(--void); color: var(--void); font-weight: 700; }
 .prestige-btn.nudge:not(:disabled) { animation: nudge 2s ease-in-out infinite; }
 @keyframes nudge { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); } }
 

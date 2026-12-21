@@ -184,12 +184,21 @@ dialog textarea { width: 100%; min-height: 120px; background: var(--panel-2); co
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 #modal-body p { margin: 8px 0; }
 
-body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge { animation: none !important; }
+body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body.no-effects .shroom svg, body.no-effects .sparks circle { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .floater, .glowcap, .toast, .shroom, .nudge { animation: none !important; transition: none !important; }
+  .floater, .glowcap, .toast, .shroom, .shroom svg, .sparks circle, .nudge { animation: none !important; transition: none !important; }
 }
 .chart { margin-bottom: 12px; }
 .chart svg { display: block; width: 100%; height: 80px; background: var(--panel-2); border-radius: 8px; }
 .chart polyline { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .chart-legend { margin-top: 4px; }
 .shroom .stars { fill: var(--spore); }
+/* Glowcap buffs: Bioluminescence glows, Spore Storm sparks. */
+.shroom.glowing svg { filter: drop-shadow(0 0 16px var(--glow)) drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); animation: glowPulse 1.6s ease-in-out infinite; }
+@keyframes glowPulse { 50% { filter: drop-shadow(0 0 32px var(--glow)) drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); } }
+.shroom .sparks { display: none; fill: var(--spore); }
+.shroom.storm .sparks { display: inline; }
+.shroom.storm .sparks circle { animation: spark .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.shroom.storm .sparks circle:nth-child(2n) { animation-delay: -.35s; }
+.shroom.storm .sparks circle:nth-child(3n) { animation-delay: -.2s; }
+@keyframes spark { from { opacity: .2; transform: scale(.4); } to { opacity: 1; transform: scale(1.3); } }

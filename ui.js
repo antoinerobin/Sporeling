@@ -332,7 +332,9 @@
   shroom.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
 
   const scenes = [...shroom.querySelectorAll('.scene')];
-  function renderColony() {
+  function renderColony(now) {
+    setClass(shroom, 'glowing', G.buffMult(S, 'prod', now) > 1);
+    setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
     for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
   }
 
@@ -528,7 +530,7 @@
     setText($('sps'), `${fmt(totalRate(now))} per second`);
     setText($('tap-value'), `+${fmt(G.clickValue(S, now))} per tap`);
     renderBuffs(now);
-    renderColony();
+    renderColony(now);
     renderProducers(now);
     renderUpgrades(now);
     renderPrestige(now);

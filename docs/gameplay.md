@@ -97,7 +97,7 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 | 3% | **Bargain Bloom**: upgrades cost half for 30 seconds |
 | 3% | **Glow Chain**: another glowcap appears right away |
 
-*Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
+*Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. While *Bioluminescence* runs the mushroom glows, and during *Spore Storm* it throws sparks (they hold still with reduced motion or visual effects off). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
 
 ## Sporulating and Seeds
 
@@ -211,4 +211,4 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Buy amount ×1 / ×10 / ×100 / Max | Click the switch above the producers | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> |
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
 
-*Options* also has scientific notation and a switch to turn off visual effects (floating numbers and the glowcap bobbing). The game respects your system's light/dark and reduced-motion settings.
+*Options* also has scientific notation and a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). The game respects your system's light/dark and reduced-motion settings.

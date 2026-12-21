@@ -139,7 +139,7 @@ There are 53 feats, plus 9 hidden ones. Each one adds +1% production and is kept
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 
-Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
+The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
 
 ## Production formula
 

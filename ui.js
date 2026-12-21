@@ -248,16 +248,24 @@
   });
 
   // ---------- achievements ----------
+  // Feat groups, keyed by the first letter of the feat id (see ACHIEVEMENTS in game.js).
+  const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', h: 'Hidden' };
   function renderAchievements() {
     const got = Object.keys(S.achievements).length;
     if (got === achCount) return;
     achCount = got;
     setText($('ach-summary'), `${got} / ${G.ACHIEVEMENTS.length} unlocked · +${got}% production`);
-    $('achievements').replaceChildren(...G.ACHIEVEMENTS.map(a => {
-      const has = !!S.achievements[a.id];
-      const d = el('div', 'feat ' + (has ? 'got' : 'locked'));
-      d.append(el('b', null, has ? a.name : '???'), document.createTextNode(has || !a.hidden ? a.desc : 'A hidden feat.'));
-      return d;
+    $('achievements').replaceChildren(...Object.entries(FEAT_GROUPS).flatMap(([prefix, title]) => {
+      const feats = G.ACHIEVEMENTS.filter(a => a.id[0] === prefix);
+      const n = feats.filter(a => S.achievements[a.id]).length;
+      const grid = el('div', 'feats');
+      grid.append(...feats.map(a => {
+        const has = !!S.achievements[a.id];
+        const d = el('div', 'feat ' + (has ? 'got' : 'locked'));
+        d.append(el('b', null, has ? a.name : '???'), document.createTextNode(has || !a.hidden ? a.desc : 'A hidden feat.'));
+        return d;
+      }));
+      return [el('h3', 'feat-group', `${title} · ${n} / ${feats.length}`), grid];
     }));
   }
 

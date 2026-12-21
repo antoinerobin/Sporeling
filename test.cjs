@@ -82,12 +82,13 @@ console.log('invariants ok');
 
 // ---- greedy bot ----
 // Buys whatever minimises (time to afford + payback). Returns timeline of milestones.
-function run(state, maxSec, stopWhen, tapsPerSec = 0) {
+// `step` > 1 simulates coarser seconds (faster, a bit pessimistic: buys wait up to `step` s).
+function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1) {
   const marks = {};
-  for (let t = 0; t < maxSec; t++) {
+  for (let t = 0; t < maxSec; t += step) {
     const now = t * 1000;
-    G.tick(state, 1, now);
-    for (let k = 0; k < tapsPerSec; k++) G.click(state, now);
+    G.tick(state, step, now);
+    for (let k = 0; k < tapsPerSec * step; k++) G.click(state, now);
     G.checkAchievements(state);
     for (const e of [1e6, 1e9, 1e12, 1e15]) if (!marks[e] && state.lifetimeEarned >= e) marks[e] = t;
     if (stopWhen(state, t)) return { t, marks };
@@ -129,6 +130,21 @@ const second = run(s, 6 * 3600, st => st.runEarned >= target, TAPS);
 console.log(`run 2 (${s.seeds} seeds unspent): reached run-1 total in ${fmtT(second.t)}`);
 assert(second.t < first.t + more.t, 'prestige should speed things up');
 console.log('balance ok');
+
+// ---- later runs ----
+// Eight more runs: buy every mutation you can afford (Deep Roots last), sporulate once Seeds would double.
+// Catches late-game stalls (a run that never doubles) and runaways (a run that doubles in under a minute).
+G.prestige(s, 0);
+for (let k = 3; k <= 10; k++) {
+  for (const m of G.MUTATIONS) while (G.buyMutation(s, m.id) && m.repeatable && G.mutationCost(s, m) < s.seeds / 10);
+  const goal = Math.max(1, s.seedsTotal);
+  const r = run(s, 12 * 3600, st => G.seedsPending(st) >= goal, TAPS, 10);
+  console.log(`run ${k}: ${goal} → ${s.seedsTotal + G.seedsPending(s)} Seeds in ${fmtT(r.t)}, ${Object.keys(s.mutations).length} mutations, Deep Roots ${s.roots}`);
+  assert(r.t < 12 * 3600, `run ${k} stalled: Seeds did not double in 12h`);
+  assert(r.t > 60, `run ${k} ran away: Seeds doubled in under a minute`);
+  G.prestige(s, 0);
+}
+console.log('later runs ok');
 
 // Hidden feats
 {

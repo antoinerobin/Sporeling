@@ -130,7 +130,7 @@ If you change the state shape, keep `restore` able to read older saves: it start
 node test.cjs
 ```
 
-`test.cjs` uses only Node's built-in `assert`. It has two parts:
+`test.cjs` uses only Node's built-in `assert` and takes about 15 seconds. It has three parts:
 
 1. **Invariants**:
    - `costOf` / `maxAffordable` exactness and buying with Max.
@@ -143,6 +143,7 @@ node test.cjs
 2. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*. It asserts that:
    - The first Seed arrives between 15 and 75 minutes.
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
+3. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
 
 Re-run it after any change to numbers in `game.js`.
 

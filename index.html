@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sporeling</title>
+  <meta name="description" content="An idle game about growing a fungal colony.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Sporeling</h1>
+    <span id="save-status" class="muted" role="status"></span>
+  </header>
+
+  <div id="glow-layer" class="glow-layer"></div>
+
+  <main class="layout">
+    <section class="panel colony" aria-label="Colony">
+      <div class="bank">
+        <div id="spores" class="spores">0</div>
+        <div class="muted">spores</div>
+        <div id="sps" class="sps">0 per second</div>
+      </div>
+
+      <button id="shroom" class="shroom" type="button" aria-label="Tap the mushroom">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="capg" cx="50%" cy="35%" r="70%">
+              <stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#b3263a"/>
+            </radialGradient>
+          </defs>
+          <path d="M80 110 Q78 160 70 178 Q100 190 130 178 Q122 160 120 110 Z" fill="#f3e6cf" stroke="#c9b48f" stroke-width="3"/>
+          <path d="M18 112 Q20 30 100 26 Q180 30 182 112 Q100 128 18 112 Z" fill="url(#capg)" stroke="#7d1a2a" stroke-width="3"/>
+          <circle cx="62" cy="70" r="12" fill="#fff4e6"/><circle cx="110" cy="52" r="9" fill="#fff4e6"/>
+          <circle cx="146" cy="82" r="13" fill="#fff4e6"/><circle cx="92" cy="94" r="7" fill="#fff4e6"/>
+          <circle cx="40" cy="98" r="6" fill="#fff4e6"/>
+        </svg>
+      </button>
+      <div id="tap-value" class="muted small">+1 per tap</div>
+
+      <ul id="buffs" class="buffs" aria-label="Active effects"></ul>
+
+      <div class="prestige">
+        <button id="prestige-btn" type="button" class="btn prestige-btn" disabled>Sporulate</button>
+        <div id="prestige-info" class="muted small"></div>
+      </div>
+    </section>
+
+    <section class="panel store" aria-label="Producers">
+      <div class="panel-head">
+        <h2>Growth</h2>
+        <div class="seg" role="group" aria-label="Buy amount">
+          <button type="button" data-mode="1" aria-pressed="true">×1</button>
+          <button type="button" data-mode="10" aria-pressed="false">×10</button>
+          <button type="button" data-mode="100" aria-pressed="false">×100</button>
+          <button type="button" data-mode="max" aria-pressed="false">Max</button>
+        </div>
+      </div>
+      <div id="producers" class="producers"></div>
+    </section>
+
+    <section class="panel side" aria-label="Details">
+      <div class="tabs" role="group" aria-label="Panels">
+        <button type="button" data-tab="upgrades" aria-controls="tab-upgrades" aria-pressed="true">Upgrades <span id="upg-badge" class="badge"></span></button>
+        <button type="button" data-tab="mutations" aria-controls="tab-mutations" aria-pressed="false">Mutations</button>
+        <button type="button" data-tab="achievements" aria-controls="tab-achievements" aria-pressed="false">Feats</button>
+        <button type="button" data-tab="stats" aria-controls="tab-stats" aria-pressed="false">Stats</button>
+        <button type="button" data-tab="options" aria-controls="tab-options" aria-pressed="false">Options</button>
+      </div>
+      <div class="tabpanel" id="tab-upgrades"><div id="upgrades" class="cards"></div></div>
+      <div class="tabpanel" id="tab-mutations" hidden>
+        <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
+        <div id="mutations" class="cards"></div>
+      </div>
+      <div class="tabpanel" id="tab-achievements" hidden>
+        <p id="ach-summary" class="muted small"></p>
+        <div id="achievements" class="feats"></div>
+      </div>
+      <div class="tabpanel" id="tab-stats" hidden><dl id="stats" class="stats"></dl></div>
+      <div class="tabpanel" id="tab-options" hidden>
+        <div class="options">
+          <button type="button" class="btn" id="opt-save">Save now</button>
+          <button type="button" class="btn" id="opt-export">Export save</button>
+          <button type="button" class="btn" id="opt-import">Import save</button>
+          <label class="check"><input type="checkbox" id="opt-sci"> Scientific notation</label>
+          <label class="check"><input type="checkbox" id="opt-effects" checked> Visual effects</label>
+          <button type="button" class="btn danger" id="opt-reset">Hard reset</button>
+        </div>
+        <p class="muted small">Progress saves automatically every 10 seconds in this browser.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form method="dialog">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </form>
+  </dialog>
+
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

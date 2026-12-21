@@ -1,0 +1,101 @@
+// node test.cjs — invariant checks + a greedy-bot balance simulation (no clicking, no glowcaps).
+const assert = require('assert');
+const G = require('./game.js');
+
+// ---- invariants ----
+let s = G.newState(0);
+assert.strictEqual(G.costOf(s, 0, 1), 12);
+s.spores = 1e6;
+for (let i = 0; i < G.TIERS.length; i++) {
+  const n = G.maxAffordable(s, i);
+  assert(G.costOf(s, i, n) <= s.spores && (n === 0 || G.costOf(s, i, n + 1) > s.spores), 'maxAffordable exact');
+}
+const expectMax = G.maxAffordable(s, 0);
+assert.strictEqual(G.buyTier(s, 0, 'max'), expectMax);
+assert(s.spores >= 0 && G.maxAffordable(s, 0) === 0);
+assert.strictEqual(G.fmt(999.999), '999');
+assert.strictEqual(G.fmt(999999.99), '999.99 K');
+assert.strictEqual(G.fmt(1e6), '1.00 M');
+assert.strictEqual(G.fmt(0.15), '0.15');
+assert.strictEqual(G.restore('garbage', 0), null);
+let r2; const r = G.restore({ lifetimeEarned: 0, spores: -5, owned: { hypha: 'x', bogus: 3 }, upgrades: { nope: true, t0u0: true } }, 0);
+assert(r.spores === 0 && r.owned.hypha === 0 && !('bogus' in r.owned) && r.upgrades.t0u0 && !r.upgrades.nope);
+s = G.newState(0); s.lifetimeEarned = Math.pow(2, 1 / G.SEED_EXP) * G.SEED_BASE;
+assert.strictEqual(G.seedsPending(s), 2);
+assert.strictEqual(G.prestige(s, 0), 2);
+assert.strictEqual(G.seedsPending(s), 0);
+assert(Math.abs(G.nextSeedAt(s) / G.SEED_BASE - Math.pow(3, 1 / G.SEED_EXP)) < 1e-6);
+s = G.newState(0); s.owned.hypha = 10;
+assert(Math.abs(G.applyOffline(s, 100).gain - 10 * G.TIERS[0].rate * 100 * 0.5) < 1e-9);
+assert.strictEqual(G.applyOffline(s, 10).gain, 0);
+// fmt float noise
+assert.strictEqual(G.fmt(0.3 * 3), '0.9');
+assert.strictEqual(G.fmt(1.15e6), '1.15 M');
+assert.strictEqual(G.fmt(999999.9999999999), '1.00 M');
+// glowcap buffs extend, never stack
+s = G.newState(0);
+G.collectGlowcap(s, 0, () => 0); G.collectGlowcap(s, 20000, () => 0);
+assert.strictEqual(G.buffMult(s, 'prod', 25000), 7);
+assert.strictEqual(s.buffs[0].until, 50000);
+// imported buffs are canonicalised
+r2 = G.restore({ owned: {}, lifetimeEarned: 0, buffs: [{ kind: 'prod', mult: 1e-300, until: 9e15, name: 'x|y' }] }, 0);
+assert(r2.buffs.length === 1 && r2.buffs[0].mult === 7 && r2.buffs[0].until <= 45000 && r2.buffs[0].name === 'Bioluminescence');
+// tick integrates exactly across a buff ending mid-span
+s = G.newState(0); s.owned.hypha = 10; s.buffs = [{ kind: 'prod', mult: 7, until: 10000, name: 'B' }];
+G.tick(s, 20, 20000);
+assert(Math.abs(s.spores - 3 * (10 * 7 + 10)) < 1e-9 && s.buffs.length === 0);
+assert.strictEqual(G.fmt(999999.999998), '1.00 M');
+assert.strictEqual(G.restore([1, 2], 0), null);
+r2 = G.restore({ owned: { hypha: 10 }, lifetimeEarned: 0, buffs: [{ kind: 'prod', until: 1e4 }, { kind: 'prod', until: 1e4 }] }, 0);
+assert.strictEqual(G.buffMult(r2, 'prod', 1), 7);
+console.log('invariants ok');
+
+// ---- greedy bot ----
+// Buys whatever minimises (time to afford + payback). Returns timeline of milestones.
+function run(state, maxSec, stopWhen, tapsPerSec = 0) {
+  const marks = {};
+  for (let t = 0; t < maxSec; t++) {
+    const now = t * 1000;
+    G.tick(state, 1, now);
+    for (let k = 0; k < tapsPerSec; k++) G.click(state, now);
+    G.checkAchievements(state);
+    for (const e of [1e6, 1e9, 1e12, 1e15]) if (!marks[e] && state.lifetimeEarned >= e) marks[e] = t;
+    if (stopWhen(state, t)) return { t, marks };
+    for (let guard = 0; guard < 50; guard++) {
+      const rate = Math.max(G.sps(state, now), 0.5); // bot taps ~0.5/s at the very start only
+      let best = null;
+      const before = G.baseSps(state);
+      const consider = (cost, apply, label) => {
+        const c = JSON.parse(JSON.stringify(state)); apply(c);
+        const delta = G.baseSps(c) - before;
+        if (delta <= 0) return;
+        const score = Math.max(0, cost - state.spores) / rate + cost / delta;
+        if (!best || score < best.score) best = { score, cost, apply, label };
+      };
+      G.TIERS.forEach((tier, i) => { if (G.tierVisible(state, i)) consider(G.costOf(state, i, 1), x => { x.owned[tier.id]++; }, tier.id); });
+      G.availableUpgrades(state).forEach(u => consider(u.cost, x => { x.upgrades[u.id] = true; }, u.id));
+      if (!best || best.cost > state.spores) break;
+      state.spores -= best.cost; best.apply(state);
+    }
+    if (G.sps(state, now) === 0) G.click(state, now);
+  }
+  return { t: maxSec, marks };
+}
+
+const fmtT = G.fmtTime;
+s = G.newState(0);
+const TAPS = +(process.env.TAPS ?? 3);
+const first = run(s, 6 * 3600, st => G.seedsPending(st) >= 1, TAPS);
+console.log(`run 1: 1M at ${fmtT(first.marks[1e6])}, first Seed at ${fmtT(first.t)}`);
+assert(first.t > 15 * 60 && first.t < 75 * 60, 'first Seed should take 15–75 minutes');
+
+// keep going a bit for a meatier first prestige, then check run 2 is faster
+const more = run(s, 6 * 3600, st => G.seedsPending(st) >= 10, TAPS);
+console.log(`run 1: 10 Seeds at ${fmtT(first.t + more.t)}, ${Object.keys(s.achievements).length} achievements`);
+const target = s.lifetimeEarned;
+G.prestige(s, 0);
+G.buyMutation(s, 'headstart'); G.buyMutation(s, 'autotap');
+const second = run(s, 6 * 3600, st => st.runEarned >= target, TAPS);
+console.log(`run 2 (${s.seeds} seeds unspent): reached run-1 total in ${fmtT(second.t)}`);
+assert(second.t < first.t + more.t, 'prestige should speed things up');
+console.log('balance ok');

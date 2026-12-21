@@ -1,0 +1,491 @@
+// Sporeling — DOM layer. All game rules live in game.js.
+(function () {
+  'use strict';
+  const G = window.Game;
+  const SAVE_KEY = 'sporeling-save-v1';
+  const AUTOSAVE_MS = 10000;
+  const GLOW_LIFETIME_MS = 13000;
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d) => G.fmt(n, d);
+  const totalRate = now => G.sps(S, now) + (S.mutations.autotap ? G.clickValue(S, now) * G.AUTOTAP_PER_SEC : 0);
+
+  let S = loadSave() || G.newState(Date.now());
+  let buyMode = 1;
+  let lastTime = Date.now();
+  let lastSaveAt = Date.now();
+  let nextGlow = Date.now() + G.glowDelayMs(S, Math.random);
+  let glowEl = null, glowTimer = null;
+  let upgradeKey = null, achCount = -1, statsAt = 0, titleAt = 0;
+
+  // ---------- persistence ----------
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? G.restore(JSON.parse(raw), Date.now()) : null;
+    } catch (e) { return null; }
+  }
+
+  let stopped = false; // set when another tab starts writing the same save
+  function save(manual) {
+    if (stopped) return;
+    S.lastSave = Date.now();
+    lastSaveAt = S.lastSave;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+      if (manual) flashStatus('Saved.');
+    } catch (e) {
+      flashStatus('Could not save — browser storage is unavailable.');
+    }
+  }
+
+  let statusTimer = null;
+  function flashStatus(msg) {
+    $('save-status').textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { $('save-status').textContent = ''; }, 2000);
+  }
+
+  // ---------- small DOM helpers ----------
+  function setText(el, str) { if (el.textContent !== str) el.textContent = str; }
+  function setClass(el, cls, on) { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function toast(msg, cls) {
+    const t = el('div', 'toast' + (cls ? ' ' + cls : ''), msg);
+    $('toasts').appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 3500);
+    while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+  }
+
+  function floater(x, y, text) {
+    if (!S.settings.effects) return;
+    const f = el('div', 'floater', text);
+    f.style.left = x + 'px';
+    f.style.top = y + 'px';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 900);
+  }
+
+  // Modal: resolves with the value of the button used to close it ('' on Escape).
+  function modal(title, body, actions) {
+    const dlg = $('modal');
+    $('modal-title').textContent = title;
+    const bodyEl = $('modal-body');
+    bodyEl.replaceChildren(...(Array.isArray(body) ? body : [body]));
+    $('modal-actions').replaceChildren(...actions.map(a => {
+      const b = el('button', 'btn' + (a.cls ? ' ' + a.cls : ''), a.label);
+      b.value = a.value;
+      if (a.onClick) { b.type = 'button'; b.addEventListener('click', a.onClick); }
+      return b;
+    }));
+    dlg.returnValue = '';
+    return new Promise(resolve => {
+      dlg.addEventListener('close', () => resolve(dlg.returnValue), { once: true });
+      dlg.showModal();
+    });
+  }
+  const p = text => el('p', null, text);
+
+  // ---------- producers ----------
+  const prodRows = G.TIERS.map((t, i) => {
+    const b = el('button', 'prod');
+    b.type = 'button';
+    b.dataset.i = i;
+    const icon = el('span', 'icon', t.icon); icon.setAttribute('aria-hidden', 'true');
+    const name = el('span', 'name', t.name);
+    const owned = el('span', 'owned', '0');
+    const meta = el('span', 'meta');
+    const cost = el('span', 'cost');
+    meta.append(cost, el('span', null, ' · '), el('span', 'rate'));
+    b.append(icon, name, owned, meta);
+    $('producers').appendChild(b);
+    return { b, name, owned, cost, rate: meta.lastChild, icon };
+  });
+
+  $('producers').addEventListener('click', e => {
+    const b = e.target.closest('.prod');
+    if (!b || b.classList.contains('mystery')) return;
+    const n = G.buyTier(S, +b.dataset.i, buyMode);
+    if (n) render();
+  });
+
+  document.querySelector('.seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    buyMode = b.dataset.mode === 'max' ? 'max' : +b.dataset.mode;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  });
+
+  function renderProducers(now) {
+    const total = G.sps(S, now) || 1;
+    let shownMystery = false;
+    G.TIERS.forEach((t, i) => {
+      const r = prodRows[i];
+      const visible = G.tierVisible(S, i);
+      const mystery = !visible && !shownMystery;
+      if (mystery) shownMystery = true;
+      r.b.hidden = !visible && !mystery;
+      setClass(r.b, 'mystery', mystery);
+      r.b.disabled = mystery;
+      if (mystery) {
+        r.b.removeAttribute('aria-label'); r.b.title = '';
+        setText(r.name, '???'); setText(r.icon, '❔'); setText(r.owned, '');
+        setText(r.cost, fmt(t.cost)); setText(r.rate, 'Keep growing to discover');
+        setClass(r.b, 'poor', true);
+        return;
+      }
+      if (!visible) return;
+      setText(r.name, t.name); setText(r.icon, t.icon);
+      const owned = S.owned[t.id];
+      let n = buyMode === 'max' ? Math.max(1, G.maxAffordable(S, i)) : buyMode;
+      const cost = G.costOf(S, i, n);
+      const unit = G.tierUnitRate(S, i) * G.buffMult(S, 'prod', now);
+      setText(r.owned, String(owned));
+      setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost));
+      setText(r.rate, owned
+        ? `${fmt(unit)}/s each · ${fmt(unit * owned)}/s (${Math.floor(unit * owned / total * 100)}%)`
+        : `${fmt(unit)}/s each`);
+      setClass(r.b, 'poor', cost > S.spores);
+      r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores.`);
+      r.b.title = t.flavor;
+    });
+  }
+
+  // ---------- upgrades ----------
+  function card(u, price, extraCls) {
+    const b = el('button', 'card' + (extraCls ? ' ' + extraCls : ''));
+    b.type = 'button';
+    b.dataset.id = u.id;
+    b.append(el('span', 'title', u.name), el('span', 'price', price), el('span', 'desc', u.desc));
+    return b;
+  }
+
+  function renderUpgrades() {
+    const list = G.availableUpgrades(S);
+    const key = list.map(u => u.id).join();
+    const box = $('upgrades');
+    if (key !== upgradeKey) {
+      upgradeKey = key;
+      const fi = [...box.children].indexOf(document.activeElement), fid = document.activeElement?.dataset?.id;
+      box.replaceChildren(...(list.length ? list.map(u => card(u, fmt(u.cost))) : [el('div', 'empty', 'Nothing to research yet. Keep growing.')]));
+      if (fi >= 0) {
+        const next = (fid && box.querySelector(`[data-id="${fid}"]`)) || box.children[Math.min(fi, box.children.length - 1)];
+        if (next.tagName === 'BUTTON') next.focus(); else document.querySelector('[data-tab="upgrades"]').focus();
+      }
+    }
+    let affordable = 0;
+    for (const b of box.children) {
+      if (!b.dataset.id) continue;
+      const poor = G.UPGRADE_BY_ID[b.dataset.id].cost > S.spores;
+      if (!poor) affordable++;
+      setClass(b, 'poor', poor);
+    }
+    setText($('upg-badge'), affordable ? String(affordable) : '');
+  }
+
+  $('upgrades').addEventListener('click', e => {
+    const b = e.target.closest('.card');
+    if (b && G.buyUpgrade(S, b.dataset.id)) render();
+  });
+
+  // ---------- mutations ----------
+  const mutCards = G.MUTATIONS.map(m => {
+    const c = card(m, '');
+    $('mutations').appendChild(c);
+    return c;
+  });
+
+  function renderMutations() {
+    G.MUTATIONS.forEach((m, i) => {
+      const c = mutCards[i], owned = !!S.mutations[m.id];
+      let price = owned ? 'Owned' : `${m.cost} Seed${m.cost > 1 ? 's' : ''}`;
+      if (!owned && S.seeds >= m.cost) {
+        const after = { ...S, seeds: S.seeds - m.cost, mutations: { ...S.mutations, [m.id]: true } };
+        const r = G.globalMult(after) / G.globalMult(S);
+        if (Math.abs(r - 1) > 1e-9) price += ` · production ×${fmt(r)}`;
+      }
+      setText(c.querySelector('.price'), price);
+      setClass(c, 'owned', owned);
+      setClass(c, 'poor', !owned && S.seeds < m.cost);
+    });
+  }
+
+  $('mutations').addEventListener('click', e => {
+    const b = e.target.closest('.card');
+    if (!b) return;
+    const m = G.MUTATIONS.find(x => x.id === b.dataset.id);
+    if (G.buyMutation(S, m.id)) { toast(`Mutation acquired: ${m.name}`); save(); render(); }
+  });
+
+  // ---------- achievements ----------
+  function renderAchievements() {
+    const got = Object.keys(S.achievements).length;
+    if (got === achCount) return;
+    achCount = got;
+    setText($('ach-summary'), `${got} / ${G.ACHIEVEMENTS.length} unlocked · +${got}% production`);
+    $('achievements').replaceChildren(...G.ACHIEVEMENTS.map(a => {
+      const has = !!S.achievements[a.id];
+      const d = el('div', 'feat ' + (has ? 'got' : 'locked'));
+      d.append(el('b', null, has ? a.name : '???'), document.createTextNode(a.desc));
+      return d;
+    }));
+  }
+
+  // ---------- stats ----------
+  function renderStats(now) {
+    const rows = [
+      ['Spores this run', fmt(S.runEarned)],
+      ['Spores all time', fmt(S.lifetimeEarned)],
+      ['Production', fmt(totalRate(now)) + '/s'],
+      ['Production multiplier', '×' + fmt(G.globalMult(S))],
+      ['Taps', fmt(S.clicks, 0)],
+      ['Spores from taps', fmt(S.clickEarned)],
+      ['Glowcaps caught', fmt(S.glowcaps, 0)],
+      ['Producers owned', fmt(G.TIERS.reduce((a, t) => a + S.owned[t.id], 0), 0)],
+      ['Upgrades this run', String(Object.keys(S.upgrades).length)],
+      ['Sporulations', String(S.prestiges)],
+      ['Seeds (unspent / earned)', `${S.seeds} / ${S.seedsTotal}`],
+      ['This run', G.fmtTime((now - S.runStart) / 1000)],
+      ['Time played', G.fmtTime(S.playTime)],
+    ];
+    $('stats').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', null, k), el('dd', null, v)]));
+  }
+
+  // ---------- tabs ----------
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    document.querySelectorAll('.tabs button').forEach(t => {
+      const on = t === b;
+      t.setAttribute('aria-pressed', String(on));
+      $('tab-' + t.dataset.tab).hidden = !on;
+    });
+    statsAt = 0;
+    render();
+  });
+
+  // ---------- colony: tapping, buffs, prestige ----------
+  const shroom = $('shroom');
+  shroom.addEventListener('click', e => {
+    const now = Date.now();
+    const v = G.click(S, now);
+    let x = e.clientX, y = e.clientY;
+    if (!e.detail) { const r = shroom.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 3; }
+    floater(x, y, '+' + fmt(v));
+    shroom.classList.add('pop');
+    setTimeout(() => shroom.classList.remove('pop'), 60);
+    render();
+  });
+  // Holding Enter/Space must not become a free autoclicker.
+  shroom.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
+
+  function renderBuffs(now) {
+    const str = S.buffs.map(b => `${b.name} ×${b.mult} · ${Math.ceil((b.until - now) / 1000)}s`).join('|');
+    const ul = $('buffs');
+    if (ul.dataset.key === str) return;
+    ul.dataset.key = str;
+    ul.replaceChildren(...(str ? str.split('|').map(s => el('li', null, s)) : []));
+  }
+
+  function renderPrestige() {
+    const pending = G.seedsPending(S);
+    const btn = $('prestige-btn');
+    btn.disabled = pending < 1;
+    setText(btn, pending >= 1 ? `Sporulate for ${fmt(pending, 0)} Seed${pending > 1 ? 's' : ''}` : 'Sporulate');
+    const bonus = S.mutations.vigor ? 15 : 10;
+    const have = S.seeds ? `You have ${fmt(S.seeds, 0)} Seed${S.seeds > 1 ? 's' : ''} (+${fmt(S.seeds * bonus, 0)}% production). ` : '';
+    setText($('prestige-info'), pending >= 1
+      ? `${have}Next Seed at ${fmt(G.nextSeedAt(S))} lifetime spores.`
+      : `${have}Earn ${fmt(G.nextSeedAt(S) - S.lifetimeEarned)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed.`);
+  }
+
+  $('prestige-btn').addEventListener('click', async () => {
+    const pending = G.seedsPending(S);
+    if (pending < 1) return;
+    const bonus = S.mutations.vigor ? 15 : 10;
+    const ans = await modal('Sporulate?', [
+      p(`Release your colony into the wind. You will gain ${fmt(pending, 0)} Seed${pending > 1 ? 's' : ''} (+${fmt(pending * bonus, 0)}% production while unspent).`),
+      p(`Spores, producers and upgrades reset${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.`),
+    ], [{ label: 'Not yet', value: 'no' }, { label: 'Sporulate', value: 'yes', cls: 'prestige-btn' }]);
+    if (ans !== 'yes') return;
+    const gain = G.prestige(S, Date.now());
+    if (gain) {
+      upgradeKey = null;
+      toast(`Sporulated! +${fmt(gain, 0)} Seeds. Visit Mutations to spend them.`);
+      checkAch();
+      save();
+      render();
+      shroom.focus();
+    }
+  });
+
+  // ---------- glowcaps ----------
+  const GLOW_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40 55 Q39 80 35 92 Q50 98 65 92 Q61 80 60 55Z" fill="#e8fff9"/><path d="M8 58 Q10 14 50 12 Q90 14 92 58 Q50 66 8 58Z" fill="#7ff7e0" stroke="#1fb79a" stroke-width="3"/><circle cx="34" cy="36" r="6" fill="#fff"/><circle cx="62" cy="28" r="4" fill="#fff"/><circle cx="70" cy="44" r="5" fill="#fff"/></svg>';
+
+  function spawnGlowcap() {
+    const b = el('button', 'glowcap');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Catch the glowcap');
+    b.innerHTML = GLOW_SVG;
+    b.style.left = Math.round(40 + Math.random() * Math.max(0, innerWidth - 144)) + 'px';
+    b.style.top = Math.round(80 + Math.random() * Math.max(0, innerHeight - 184)) + 'px';
+    b.addEventListener('click', () => {
+      const msg = G.collectGlowcap(S, Date.now(), Math.random);
+      toast(msg, 'glow');
+      const r = b.getBoundingClientRect();
+      floater(r.left + r.width / 2, r.top, '✨');
+      const hadFocus = document.activeElement === b;
+      removeGlowcap(false);
+      if (hadFocus) shroom.focus();
+      checkAch();
+      render();
+    });
+    $('glow-layer').appendChild(b);
+    glowEl = b;
+    toast('A glowcap appeared! Click it or press G.', 'glow');
+    glowTimer = setTimeout(() => removeGlowcap(true), GLOW_LIFETIME_MS);
+  }
+
+  function removeGlowcap(fade) {
+    clearTimeout(glowTimer);
+    const b = glowEl;
+    glowEl = null;
+    nextGlow = Date.now() + G.glowDelayMs(S, Math.random);
+    if (!b) return;
+    if (fade) { b.classList.add('leaving'); b.disabled = true; setTimeout(() => b.remove(), 1000); } else b.remove();
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'g' || e.key === 'G') && glowEl && !glowEl.disabled && !$('modal').open && !e.target.closest('input,textarea')) glowEl.click();
+  });
+
+  // ---------- options ----------
+  const sci = $('opt-sci'), fx = $('opt-effects');
+  function applySettings() {
+    G.setNotation(S.settings.notation);
+    sci.checked = S.settings.notation === 'sci';
+    fx.checked = S.settings.effects;
+    document.body.classList.toggle('no-effects', !S.settings.effects);
+  }
+  sci.addEventListener('change', () => { S.settings.notation = sci.checked ? 'sci' : 'suffix'; applySettings(); refreshAll(); });
+  fx.addEventListener('change', () => { S.settings.effects = fx.checked; applySettings(); });
+  $('opt-save').addEventListener('click', () => save(true));
+
+  const encode = () => btoa(JSON.stringify(S));
+  $('opt-export').addEventListener('click', () => {
+    save();
+    const ta = el('textarea'); ta.readOnly = true; ta.value = encode();
+    ta.setAttribute('aria-label', 'Save data');
+    modal('Export save', [p('Copy this text somewhere safe.'), ta], [
+      { label: 'Copy', value: '', onClick: async e => {
+        ta.select();
+        try { await navigator.clipboard.writeText(ta.value); e.target.textContent = 'Copied!'; }
+        catch (err) { document.execCommand && document.execCommand('copy'); e.target.textContent = 'Copied!'; }
+      } },
+      { label: 'Close', value: 'close' },
+    ]);
+    setTimeout(() => ta.select(), 0);
+  });
+
+  $('opt-import').addEventListener('click', async () => {
+    const ta = el('textarea'); ta.setAttribute('aria-label', 'Paste save data'); ta.placeholder = 'Paste your save here';
+    const ans = await modal('Import save', [p('This replaces your current progress.'), ta],
+      [{ label: 'Cancel', value: 'no' }, { label: 'Import', value: 'yes', cls: 'danger' }]);
+    if (ans !== 'yes') return;
+    let next = null;
+    try { next = G.restore(JSON.parse(atob(ta.value.trim())), Date.now()); } catch (e) { next = null; }
+    if (!next) { toast('That save could not be read.'); return; }
+    next.lastSave = Date.now(); // no offline gains from an imported timestamp
+    replaceState(next);
+    toast('Save imported.');
+  });
+
+  $('opt-reset').addEventListener('click', async () => {
+    const ans = await modal('Hard reset?', [p('Everything — Seeds, mutations, feats — will be erased. This cannot be undone.')],
+      [{ label: 'Cancel', value: 'no' }, { label: 'Erase everything', value: 'yes', cls: 'danger' }]);
+    if (ans !== 'yes') return;
+    replaceState(G.newState(Date.now()));
+    toast('A fresh spore lands on new ground.');
+  });
+
+  function replaceState(next) {
+    S = next;
+    removeGlowcap(false);
+    lastTime = Date.now();
+    applySettings();
+    save();
+    refreshAll();
+  }
+
+  function refreshAll() { upgradeKey = null; achCount = -1; statsAt = 0; render(); }
+
+  // ---------- loop ----------
+  function checkAch() {
+    for (const a of G.checkAchievements(S)) toast(`Feat unlocked: ${a.name} (+1% production)`);
+  }
+
+  function render() {
+    const now = Date.now();
+    setText($('spores'), fmt(Math.floor(S.spores)));
+    setText($('sps'), `${fmt(totalRate(now))} per second`);
+    setText($('tap-value'), `+${fmt(G.clickValue(S, now))} per tap`);
+    renderBuffs(now);
+    renderProducers(now);
+    renderUpgrades();
+    renderPrestige();
+    if (!$('tab-mutations').hidden) renderMutations();
+    if (!$('tab-achievements').hidden) renderAchievements();
+    if (!$('tab-stats').hidden && now - statsAt > 1000) { statsAt = now; renderStats(now); }
+  }
+
+  function step() {
+    const now = Date.now();
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    // A gap this long is sleep or a frozen tab, not background throttling (≤ ~60s): treat it as time away.
+    if (dt > 300) welcomeBack(G.applyOffline(S, dt), dt);
+    else G.tick(S, dt, now);
+    checkAch();
+    if (!glowEl && now >= nextGlow && !document.hidden && !$('modal').open) spawnGlowcap();
+    if (now - lastSaveAt >= AUTOSAVE_MS) save();
+    if (now - titleAt > 1000) { titleAt = now; document.title = `${fmt(Math.floor(S.spores))} spores · Sporeling`; }
+    if (!document.hidden) render();
+  }
+
+  // ---------- boot ----------
+  applySettings();
+  function welcomeBack(off, away) {
+    if (!(off.gain > 0) || $('modal').open) return;
+    const rate = S.mutations.dormancy ? '' : ' (offline growth runs at 50% speed)';
+    const capped = off.seconds < away ? ` Only the first ${G.fmtTime(off.seconds)} counted.` : '';
+    modal('Welcome back', [p(`You were away for ${G.fmtTime(away)}. Your colony grew ${fmt(off.gain)} spores${rate}.${capped}`)],
+      [{ label: 'Lovely', value: 'ok' }]);
+  }
+
+  const away = (Date.now() - S.lastSave) / 1000;
+  const off = G.applyOffline(S, away);
+  lastTime = Date.now();
+  checkAch();
+  render();
+  welcomeBack(off, away);
+  save();
+  // If Sporeling is opened in another tab, that tab owns the save; this one stops writing.
+  addEventListener('storage', e => {
+    if (e.key !== SAVE_KEY || stopped) return;
+    stopped = true;
+    const show = () => modal('Open in another tab', [p('Sporeling is running in another tab. Reload here to continue with the latest progress.')],
+      [{ label: 'Reload', value: 'r' }]).then(() => location.reload());
+    // close() fires 'close' asynchronously; open the new modal only after it, or that event would resolve it.
+    const dlg = $('modal');
+    if (dlg.open) { dlg.addEventListener('close', show, { once: true }); dlg.close(); } else show();
+  });
+  setInterval(step, 100);
+  addEventListener('pagehide', () => save());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+})();

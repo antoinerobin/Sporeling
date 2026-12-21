@@ -1,0 +1,372 @@
+// Sporeling — pure game logic. No DOM access here; loadable in browser and Node.
+(function (root) {
+  'use strict';
+
+  const TIERS = [
+    { id: 'hypha',     name: 'Hypha',           icon: '🌱', cost: 12,     rate: 0.3,   flavor: 'A single thread of fungus, quietly digesting.' },
+    { id: 'puffball',  name: 'Puffball',        icon: '⚪', cost: 130,    rate: 2.4,   flavor: 'Squeeze gently. Spores everywhere.' },
+    { id: 'toadstool', name: 'Toadstool',       icon: '🍄', cost: 1500,   rate: 18,     flavor: 'Red cap, white dots, serious output.' },
+    { id: 'mat',       name: 'Mycelial Mat',    icon: '🕸️', cost: 1.8e4,  rate: 120,    flavor: 'A carpet of threads beneath the forest floor.' },
+    { id: 'ring',      name: 'Fairy Ring',      icon: '💫', cost: 2.2e5,  rate: 760,   flavor: 'A perfect circle of caps. Nobody knows why.' },
+    { id: 'lichen',    name: 'Lichen Colony',   icon: '🌿', cost: 2.8e6,  rate: 4800,  flavor: 'Fungus and algae, splitting rent on a rock.' },
+    { id: 'grove',     name: 'Fungal Grove',    icon: '🌳', cost: 3.6e7,  rate: 3e4,   flavor: 'Trees? No. Very tall mushrooms.' },
+    { id: 'mind',      name: 'Hive Mind',       icon: '🧠', cost: 5e8,    rate: 2e5,   flavor: 'The network has started to think.' },
+    { id: 'bloom',     name: 'Planetary Bloom', icon: '🌍', cost: 8e9,    rate: 1.4e6,   flavor: 'Continents turn soft and spongy.' },
+    { id: 'cosmic',    name: 'Cosmic Spore',    icon: '🌌', cost: 1.4e11, rate: 1e7,   flavor: 'Drifting between stars, seeding new worlds.' },
+  ];
+
+  const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
+  let notation = 'suffix';
+  function setNotation(n) { notation = n === 'sci' ? 'sci' : 'suffix'; }
+
+  // Truncate with a tiny relative epsilon so float noise (0.8999999…) doesn't drop a digit.
+  const trunc = (x, p) => Math.floor(x * p * (1 + 1e-12)) / p;
+  const fmtSci = (m, e) => { let t = trunc(m, 100); if (t >= 10) { t = trunc(t / 10, 100); e++; } return t.toFixed(2) + 'e' + e; };
+
+  const SEED_BASE = 2e7;          // lifetime spores for the first Seed
+  const SEED_EXP = 0.3;           // seeds = (lifetime/base)^0.3 — 0.5 ran away after ~7 prestiges
+  const OFFLINE_MIN_SECONDS = 30;
+  const AUTOTAP_PER_SEC = 2;
+
+  // ---------- Upgrades ----------
+  const UPGRADES = [];
+  const TIER_STEPS = [ // [owned needed, cost × base cost, adjective]
+    [1, 10, 'Moist'], [5, 25, 'Branching'], [25, 300, 'Dense'], [50, 1e4, 'Deep-rooted'],
+    [100, 1e7, 'Ancient'], [150, 1e10, 'Mythic'], [200, 1e13, 'Eternal'],
+  ];
+  TIERS.forEach((t, i) => TIER_STEPS.forEach(([need, mult, adj], k) => UPGRADES.push({
+    id: `t${i}u${k}`, kind: 'tier', tier: i, need, cost: t.cost * mult,
+    name: `${adj} ${t.name}`, desc: `${t.name} production ×2.`,
+  })));
+  [['Firm Tap', 100], ['Calloused Fingers', 2000], ['Spore Slap', 5e4], ['Thunder Palm', 5e6], ['Mycokinesis', 5e8]]
+    .forEach(([name, cost], k) => UPGRADES.push(k < 2
+      ? { id: `c${k}`, kind: 'click', cost, name, desc: 'Tap power ×2.' }
+      : { id: `c${k}`, kind: 'clickSps', cost, name, desc: 'Each tap also yields +1% of your spores/sec.' }));
+  [['Symbiotic Touch', 1e5], ['Shared Hunger', 1e7], ['Root Handshake', 1e9], ['One With the Mat', 1e11], ['Total Communion', 1e13]]
+    .forEach(([name, cost], k) => UPGRADES.push({ id: `s${k}`, kind: 'clickSps', cost, name, desc: 'Each tap also yields +1% of your spores/sec.' }));
+  [['Leaf Litter', 5e4], ['Rich Compost', 5e6], ['Rainy Season', 5e8], ['Nutrient Web', 5e10],
+   ['Old Growth', 5e12], ['Primordial Ooze', 5e14], ['Starfall Soil', 5e16]]
+    .forEach(([name, cost], k) => UPGRADES.push({ id: `g${k}`, kind: 'global', cost, name, desc: 'All production ×1.5.' }));
+  UPGRADES.push({ id: 'glow0', kind: 'glowRate', cost: 1e6, name: 'Glow Bait', desc: 'Glowcaps appear 30% more often.' });
+  UPGRADES.push({ id: 'glow1', kind: 'glowTime', cost: 1e8, name: 'Lingering Light', desc: 'Glowcap effects last 50% longer.' });
+  const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
+  const KEEP_ON_MEMORY = new Set(['click', 'clickSps']);
+
+  // ---------- Mutations (prestige shop, paid in Seeds) ----------
+  const MUTATIONS = [
+    { id: 'headstart',  name: 'Spore Bank',       cost: 1,  desc: 'Start every run with 10 Hyphae and 5 Puffballs.' },
+    { id: 'dormancy',   name: 'Dormancy',         cost: 2,  desc: 'Offline gains at 100% (from 50%), up to 72h (from 24h).' },
+    { id: 'autotap',    name: 'Twitching Cap',    cost: 3,  desc: 'The mushroom taps itself twice per second.' },
+    { id: 'glowlure',   name: 'Glowlure',         cost: 5,  desc: 'Glowcaps appear twice as often.' },
+    { id: 'memory',     name: 'Muscle Memory',    cost: 8,  desc: 'Keep tap upgrades when you sporulate.' },
+    { id: 'thrift',     name: 'Efficient Growth', cost: 20, desc: 'Producer price growth 1.15 → 1.14.' },
+    { id: 'vigor',      name: 'Spore Vigor',      cost: 40, desc: 'Each unspent Seed gives +15% production (from +10%).' },
+    { id: 'hyperbloom', name: 'Hyperbloom',       cost: 100, desc: 'All production ×3.' },
+  ];
+  const MUTATION_BY_ID = Object.fromEntries(MUTATIONS.map(m => [m.id, m]));
+
+  // ---------- Achievements (+1% production each, kept forever) ----------
+  const ACHIEVEMENTS = [];
+  const ach = (id, name, desc, test) => ACHIEVEMENTS.push({ id, name, test, get desc() { return typeof desc === 'function' ? desc() : desc; } });
+  [[100, 'First Spores'], [1e4, 'Damp Patch'], [1e6, 'Mold Problem'], [1e9, 'Infestation'], [1e12, 'Fungal Empire'],
+   [1e15, 'Spore Planet'], [1e18, 'Galactic Rot'], [1e21, 'Universal Mildew']]
+    .forEach(([n, name]) => ach(`e${n}`, name, () => `Earn ${fmt(n)} spores in total.`, s => s.lifetimeEarned >= n));
+  [[1, 'Poke'], [100, 'Tapper'], [1000, 'Drummer'], [1e4, 'Woodpecker']]
+    .forEach(([n, name]) => ach(`k${n}`, name, () => `Tap the mushroom ${n > 1 ? fmt(n) + ' times' : 'once'}.`, s => s.clicks >= n));
+  [[10, 'Trickle'], [1e3, 'Stream'], [1e6, 'River'], [1e9, 'Flood'], [1e12, 'Deluge']]
+    .forEach(([n, name]) => ach(`r${n}`, name, () => `Reach ${fmt(n)} spores/sec (before boosts).`, s => baseSps(s) >= n));
+  TIERS.forEach(t => [[1, 'First'], [50, 'Field of'], [100, 'Kingdom of']].forEach(([n, pre]) =>
+    ach(`o${t.id}${n}`, `${pre} ${t.name}`, `Own ${n} ${t.name}.`, s => s.owned[t.id] >= n)));
+  [[1, 'Sporulation'], [5, 'Life Cycle'], [25, 'Eternal Return']]
+    .forEach(([n, name]) => ach(`p${n}`, name, `Sporulate ${n} time${n > 1 ? 's' : ''}.`, s => s.prestiges >= n));
+  [[1, 'Shiny!'], [10, 'Glow Hunter'], [50, 'Lamplighter']]
+    .forEach(([n, name]) => ach(`l${n}`, name, `Catch ${n} glowcap${n > 1 ? 's' : ''}.`, s => s.glowcaps >= n));
+
+  // ---------- State ----------
+  function newState(now) {
+    return {
+      version: 1,
+      spores: 0, runEarned: 0, lifetimeEarned: 0,
+      clicks: 0, clickEarned: 0, glowcaps: 0,
+      owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
+      upgrades: {}, mutations: {}, achievements: {},
+      seeds: 0, seedsTotal: 0, prestiges: 0,
+      buffs: [],
+      playTime: 0, startTime: now, runStart: now, lastSave: now,
+      settings: { notation: 'suffix', effects: true },
+    };
+  }
+
+  // Merge a parsed save onto a fresh state; drop anything malformed.
+  function restore(data, now) {
+    const s = newState(now);
+    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.owned !== 'object' || typeof data.lifetimeEarned !== 'number') return null;
+    const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
+    for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps',
+      'seeds', 'seedsTotal', 'prestiges', 'playTime']) s[k] = num(data[k]);
+    for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
+    if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
+    const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
+    s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
+    s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID);
+    s.achievements = flags(data.achievements, k => ACHIEVEMENTS.some(a => a.id === k));
+    // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
+    if (Array.isArray(data.buffs)) for (const b of data.buffs) {
+      if (b && (b.kind === 'prod' || b.kind === 'click') && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * 1.5));
+    }
+    if (data.settings) {
+      if (data.settings.notation === 'sci') s.settings.notation = 'sci';
+      s.settings.effects = data.settings.effects !== false;
+    }
+    return s;
+  }
+
+  // ---------- Derived values ----------
+  const growth = s => (s.mutations.thrift ? 1.14 : 1.15);
+  const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10);
+  const countKind = (s, pred) => { let n = 0; for (const id in s.upgrades) if (pred(UPGRADE_BY_ID[id])) n++; return n; };
+
+  function buffMult(s, kind, now) {
+    let m = 1;
+    for (const b of s.buffs) if (b.kind === kind && b.until > now) m *= b.mult;
+    return m;
+  }
+
+  function globalMult(s) {
+    let m = (1 + seedBonus(s) * s.seeds) * (1 + 0.01 * Object.keys(s.achievements).length);
+    m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
+    if (s.mutations.hyperbloom) m *= 3;
+    return m;
+  }
+
+  // Production of one unit of tier i, before buffs.
+  function tierUnitRate(s, i) {
+    return TIERS[i].rate * Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i)) * globalMult(s);
+  }
+
+  function baseSps(s) {
+    let total = 0;
+    TIERS.forEach((t, i) => { if (s.owned[t.id]) total += s.owned[t.id] * tierUnitRate(s, i); });
+    return total;
+  }
+
+  const sps = (s, now) => baseSps(s) * buffMult(s, 'prod', now);
+
+  function clickValue(s, now) {
+    const flat = Math.pow(2, countKind(s, u => u.kind === 'click'));
+    const frac = 0.01 * countKind(s, u => u.kind === 'clickSps');
+    return (flat + frac * sps(s, now)) * buffMult(s, 'click', now);
+  }
+
+  // ---------- Buying ----------
+  function costOf(s, i, n) {
+    const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
+    return base * (Math.pow(r, n) - 1) / (r - 1);
+  }
+
+  function maxAffordable(s, i) {
+    const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
+    if (s.spores < base) return 0;
+    let n = Math.floor(Math.log(s.spores * (r - 1) / base + 1) / Math.log(r));
+    while (n > 0 && costOf(s, i, n) > s.spores) n--; // float guard
+    return n;
+  }
+
+  // mode: 1 | 10 | 100 | 'max'. Returns units bought.
+  function buyTier(s, i, mode) {
+    const n = mode === 'max' ? maxAffordable(s, i) : mode;
+    if (n < 1) return 0;
+    const cost = costOf(s, i, n);
+    if (cost > s.spores) return 0;
+    s.spores -= cost;
+    s.owned[TIERS[i].id] += n;
+    return n;
+  }
+
+  function tierVisible(s, i) {
+    return i === 0 || s.owned[TIERS[i].id] > 0 || s.owned[TIERS[i - 1].id] > 0 || s.runEarned >= TIERS[i].cost * 0.5;
+  }
+
+  function upgradeUnlocked(s, u) {
+    if (s.upgrades[u.id]) return false;
+    if (u.kind === 'tier') return s.owned[TIERS[u.tier].id] >= u.need;
+    return s.runEarned >= u.cost * 0.25;
+  }
+
+  const availableUpgrades = s => UPGRADES.filter(u => upgradeUnlocked(s, u)).sort((a, b) => a.cost - b.cost);
+
+  function buyUpgrade(s, id) {
+    const u = UPGRADE_BY_ID[id];
+    if (!u || !upgradeUnlocked(s, u) || s.spores < u.cost) return false;
+    s.spores -= u.cost;
+    s.upgrades[id] = true;
+    return true;
+  }
+
+  function buyMutation(s, id) {
+    const m = MUTATION_BY_ID[id];
+    if (!m || s.mutations[id] || s.seeds < m.cost) return false;
+    s.seeds -= m.cost;
+    s.mutations[id] = true;
+    if (id === 'headstart') { s.owned.hypha = Math.max(s.owned.hypha, 10); s.owned.puffball = Math.max(s.owned.puffball, 5); }
+    return true;
+  }
+
+  // ---------- Earning ----------
+  function earn(s, x) {
+    if (!(x > 0) || !isFinite(x)) return;
+    s.spores += x; s.runEarned += x; s.lifetimeEarned += x;
+  }
+
+  function click(s, now) {
+    const v = clickValue(s, now);
+    earn(s, v);
+    s.clicks++; s.clickEarned += v;
+    return v;
+  }
+
+  // Advances dt seconds ending at `now` (epoch ms), splitting at buff expiries so a long
+  // gap never applies a short buff to the whole span.
+  function tick(s, dt, now) {
+    if (!(dt > 0)) return;
+    s.playTime += dt;
+    let t = now - dt * 1000;
+    while (dt > 1e-9) {
+      s.buffs = s.buffs.filter(b => b.until > t);
+      const nextEnd = s.buffs.reduce((m, b) => Math.min(m, b.until), Infinity);
+      const span = Math.min(dt, (nextEnd - t) / 1000);
+      let rate = sps(s, t);
+      if (s.mutations.autotap) rate += clickValue(s, t) * AUTOTAP_PER_SEC;
+      earn(s, rate * span);
+      t += span * 1000; dt -= span;
+    }
+    s.buffs = s.buffs.filter(b => b.until > now);
+  }
+
+  // Grants gains for time away. Returns { gain, seconds } (seconds = credited, after cap).
+  function applyOffline(s, seconds) {
+    if (seconds < OFFLINE_MIN_SECONDS) return { gain: 0, seconds: 0 };
+    const cap = s.mutations.dormancy ? 72 * 3600 : 24 * 3600;
+    const eff = s.mutations.dormancy ? 1 : 0.5;
+    const credited = Math.min(seconds, cap);
+    let rate = baseSps(s);
+    if (s.mutations.autotap) rate += (Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s)) * AUTOTAP_PER_SEC;
+    const gain = rate * credited * eff;
+    earn(s, gain);
+    s.playTime += credited;
+    return { gain, seconds: credited };
+  }
+
+  // ---------- Glowcaps ----------
+  function glowDelayMs(s, rng) {
+    let sec = 60 + rng() * 120;
+    if (s.upgrades.glow0) sec /= 1.3;
+    if (s.mutations.glowlure) sec /= 2;
+    return sec * 1000;
+  }
+
+  const BUFFS = {
+    prod: { kind: 'prod', mult: 7, name: 'Bioluminescence', ms: 30000 },
+    click: { kind: 'click', mult: 50, name: 'Spore Storm', ms: 12000 },
+  };
+
+  // A second catch of the same effect extends it instead of stacking multiplicatively.
+  function addBuff(s, kind, until) {
+    const live = s.buffs.find(b => b.kind === kind);
+    if (live) live.until = Math.max(live.until, until);
+    else s.buffs.push({ kind, mult: BUFFS[kind].mult, name: BUFFS[kind].name, until });
+  }
+
+  function collectGlowcap(s, now, rng) {
+    s.glowcaps++;
+    const durMult = s.upgrades.glow1 ? 1.5 : 1;
+    const roll = rng();
+    if (roll < 0.5) {
+      const ms = BUFFS.prod.ms * durMult;
+      addBuff(s, 'prod', now + ms);
+      return `Bioluminescence! Production ×7 for ${Math.round(ms / 1000)}s`;
+    }
+    if (roll < 0.9) {
+      const gain = Math.max(13, Math.min(s.spores * 0.15, baseSps(s) * 900));
+      earn(s, gain);
+      return `Windfall! +${fmt(gain)} spores`;
+    }
+    const ms = BUFFS.click.ms * durMult;
+    addBuff(s, 'click', now + ms);
+    return `Spore Storm! Taps ×50 for ${Math.round(ms / 1000)}s`;
+  }
+
+  // ---------- Prestige ----------
+  const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.lifetimeEarned / SEED_BASE, SEED_EXP) + 1e-9) - s.seedsTotal);
+
+  // Lifetime spores needed for the next Seed beyond those already pending.
+  function nextSeedAt(s) {
+    const have = s.seedsTotal + seedsPending(s);
+    return Math.pow(have + 1, 1 / SEED_EXP) * SEED_BASE;
+  }
+
+  function prestige(s, now) {
+    const gain = seedsPending(s);
+    if (gain < 1) return 0;
+    s.seeds += gain; s.seedsTotal += gain; s.prestiges++;
+    s.spores = 0; s.runEarned = 0; s.buffs = []; s.runStart = now;
+    for (const t of TIERS) s.owned[t.id] = 0;
+    const keep = {};
+    if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
+    s.upgrades = keep;
+    if (s.mutations.headstart) { s.owned.hypha = 10; s.owned.puffball = 5; }
+    return gain;
+  }
+
+  function checkAchievements(s) {
+    const fresh = [];
+    for (const a of ACHIEVEMENTS) if (!s.achievements[a.id] && a.test(s)) { s.achievements[a.id] = true; fresh.push(a); }
+    return fresh;
+  }
+
+  // ---------- Formatting ----------
+  // Truncates (never rounds up) so 999.999 never shows as "1000.00".
+  function fmt(n, small = 2) {
+    if (!isFinite(n)) return n > 0 ? '∞' : '—';
+    if (n < 0) return '-' + fmt(-n, small);
+    if (n < 1000) {
+      if (n >= 100 || small === 0 || Number.isInteger(n)) return String(Math.floor(n));
+      const p = Math.pow(10, small);
+      return String(trunc(n, p));
+    }
+    n *= 1 + 1e-12; // absorb float noise before picking the exponent
+    const e = Math.floor(Math.log10(n));
+    if (notation === 'sci' || e >= SUFFIXES.length * 3) {
+      let m = n / Math.pow(10, e);
+      if (m >= 10) return fmtSci(m / 10, e + 1);
+      if (m < 1) return fmtSci(m * 10, e - 1);
+      return fmtSci(m, e);
+    }
+    let idx = Math.floor(e / 3), m = n / Math.pow(1000, idx);
+    if (m >= 1000) { idx++; m /= 1000; }
+    if (m < 1) { idx--; m *= 1000; } // log10 rounded up, e.g. 999999.9999999999
+    let t = trunc(m, 100);
+    if (t >= 1000) { idx++; t = trunc(t / 1000, 100); }
+    return t.toFixed(2) + ' ' + SUFFIXES[idx];
+  }
+
+  function fmtTime(sec) {
+    sec = Math.floor(sec);
+    const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    if (d) return `${d}d ${h}h`;
+    if (h) return `${h}h ${m}m`;
+    if (m) return `${m}m ${x}s`;
+    return `${x}s`;
+  }
+
+  const Game = {
+    TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
+    newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
+    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, buyUpgrade, buyMutation,
+    earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
+    seedsPending, nextSeedAt, prestige, checkAchievements,
+    fmt, fmtTime, setNotation,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Game;
+  else root.Game = Game;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -3,6 +3,14 @@
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
+    { version: '0.0.3', date: '2026-12-21', notes: [
+      'Three new producers past Cosmic Spore: Nebula Mycelium, Void Truffle and Spore Singularity.',
+      'Synergy upgrades: each producer gets +1% per unit of the producer four tiers above it.',
+      'Rare glowcap effects: Spontaneous Growth (free producers), Bargain Bloom (half-price upgrades) and Glow Chain (another glowcap right away).',
+      'The tab title shows ✨ Glowcap! while one is out.',
+      'Welcome back now lists the feats you unlocked and the Seeds you can sporulate for.',
+      'A production chart in Stats.',
+    ] },
     { version: '0.0.2', date: '2026-12-21', notes: [
       '9 hidden feats to discover. Their names and conditions stay secret until you unlock them.',
       'Feats are grouped by category, with a count for each group.',

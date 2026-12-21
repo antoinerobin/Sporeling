@@ -46,6 +46,8 @@ base cost × r^k × (r^n − 1) / (r − 1)        r = 1.15
 
 The buy buttons at the top of the column switch between ×1, ×10, ×100 and Max (as many as you can afford).
 
+Each producer shows what the next purchase adds, for example "+3.60/s (+12.5%)", counting synergies. The producer with the most production gained per spore for one more unit is marked **★ best value**.
+
 A producer appears once you own the previous one or have earned half its base cost this run. The next undiscovered producer shows as **???** with its price.
 
 ## Upgrades

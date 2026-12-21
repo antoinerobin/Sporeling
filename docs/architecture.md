@@ -74,7 +74,7 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | --- | --- |
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
 | Derived values | `growth`, `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `buffMult` |
-| Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible` |
+| Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `buyMutation(s, id)` |
 | Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |

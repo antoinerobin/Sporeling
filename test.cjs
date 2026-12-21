@@ -158,3 +158,14 @@ console.log('balance ok');
   assert(back.lastDay === t.lastDay && back.dayStreak === 2 && back.lastGain === 1 && back.burstTaps === 0);
   console.log('hidden feats ok');
 }
+
+// production gain + best value
+{
+  const s = G.newState(0); s.owned.hypha = 1;
+  assert(Math.abs(G.purchaseGain(s, 0, 2) - 2 * G.tierUnitRate(s, 0)) < 1e-12 && s.owned.hypha === 1);
+  s.owned.hypha = 25; s.owned.ring = 10; s.upgrades.y0 = true; // Fairy Rings also boost Hyphae
+  assert(G.purchaseGain(s, 4, 1) > G.tierUnitRate(s, 4));
+  const t = G.newState(0); t.owned.hypha = 20; t.owned.puffball = 1;
+  assert.strictEqual(G.bestValueTier(t), 1); // Hyphae are pricey at 20 owned
+  console.log('production gain ok');
+}

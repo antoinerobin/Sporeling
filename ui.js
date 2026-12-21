@@ -139,7 +139,8 @@
   });
 
   function renderProducers(now) {
-    const total = G.sps(S, now) || 1, rate = totalRate(now);
+    const total = G.sps(S, now) || 1, rate = totalRate(now), base = G.baseSps(S);
+    const best = G.TIERS.filter((t, i) => G.tierVisible(S, i)).length > 1 ? G.bestValueTier(S) : -1;
     let shownMystery = false;
     G.TIERS.forEach((t, i) => {
       const r = prodRows[i];
@@ -164,11 +165,12 @@
       const unit = G.tierUnitRate(S, i) * G.buffMult(S, 'prod', now);
       setText(r.owned, String(owned));
       setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost) + eta(cost, rate));
-      setText(r.rate, owned
-        ? `${fmt(unit)}/s each · ${fmt(unit * owned)}/s (${Math.floor(unit * owned / total * 100)}%)`
-        : `${fmt(unit)}/s each`);
+      const gain = G.purchaseGain(S, i, n);
+      const gainText = `+${fmt(gain * G.buffMult(S, 'prod', now))}/s` + (base > 0 ? ` (+${fmt(gain / base * 100, 1)}%)` : '');
+      setText(r.rate, owned ? `${gainText} · ${fmt(unit * owned)}/s now (${Math.floor(unit * owned / total * 100)}%)` : gainText);
       setClass(r.b, 'poor', cost > S.spores);
-      r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores.`);
+      setClass(r.b, 'best', i === best);
+      r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores, ${gainText}.${i === best ? ' Best value.' : ''}`);
       r.b.title = t.flavor;
     });
   }

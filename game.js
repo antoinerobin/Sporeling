@@ -223,6 +223,26 @@
     return n;
   }
 
+  // Base spores/sec gained by buying n more of tier i (synergies included, feats it might unlock not).
+  function purchaseGain(s, i, n) {
+    const before = baseSps(s);
+    s.owned[TIERS[i].id] += n;
+    const after = baseSps(s);
+    s.owned[TIERS[i].id] -= n;
+    return after - before;
+  }
+
+  // Visible tier with the most production gained per spore for one more unit, or -1.
+  function bestValueTier(s) {
+    let best = -1, bestRatio = 0;
+    TIERS.forEach((t, i) => {
+      if (!tierVisible(s, i)) return;
+      const r = purchaseGain(s, i, 1) / costOf(s, i, 1);
+      if (r > bestRatio) { best = i; bestRatio = r; }
+    });
+    return best;
+  }
+
   function tierVisible(s, i) {
     return i === 0 || s.owned[TIERS[i].id] > 0 || s.owned[TIERS[i - 1].id] > 0 || s.runEarned >= TIERS[i].cost * 0.5;
   }
@@ -439,7 +459,7 @@
     VERSION, RELEASES,
     TIERS, UPGRADES, UPGRADE_BY_ID, MUTATIONS, ACHIEVEMENTS, SAVE_VERSION, SEED_BASE, SEED_EXP, AUTOTAP_PER_SEC,
     newState, restore, growth, globalMult, tierUnitRate, baseSps, sps, clickValue, buffMult,
-    costOf, maxAffordable, buyTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
+    costOf, maxAffordable, buyTier, purchaseGain, bestValueTier, tierVisible, upgradeUnlocked, availableUpgrades, upgradeCost, buyUpgrade, buyAllUpgrades, buyMutation,
     earn, click, tick, applyOffline, glowDelayMs, collectGlowcap,
     seedsPending, nextSeedAt, prestige, markDay, sampleHistory, checkAchievements,
     fmt, fmtTime, setNotation,

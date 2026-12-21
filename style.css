@@ -108,6 +108,8 @@ h2 { font-size: 16px; letter-spacing: .02em; }
 .prod.poor .cost { color: var(--danger); }
 .prod:not(.poor):hover { border-color: var(--accent); }
 .prod.mystery { cursor: default; opacity: .4; }
+.prod.best { border-color: var(--spore); }
+.prod.best .name::after { content: ' ★ best value'; color: var(--spore); font-size: 12px; font-weight: 400; }
 
 /* ----- tabs ----- */
 .tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); margin: -4px -4px 12px; }

@@ -17,6 +17,9 @@
     { id: 'mind',      name: 'Hive Mind',       icon: '🧠', cost: 5e8,    rate: 2e5,   flavor: 'The network has started to think.' },
     { id: 'bloom',     name: 'Planetary Bloom', icon: '🌍', cost: 8e9,    rate: 1.4e6,   flavor: 'Continents turn soft and spongy.' },
     { id: 'cosmic',    name: 'Cosmic Spore',    icon: '🌌', cost: 1.4e11, rate: 1e7,   flavor: 'Drifting between stars, seeding new worlds.' },
+    { id: 'nebula',    name: 'Nebula Mycelium', icon: '🌠', cost: 2.4e12, rate: 7e7,   flavor: 'Threads strung between stars, glowing faintly.' },
+    { id: 'void',      name: 'Void Truffle',    icon: '🕳️', cost: 4.2e13, rate: 5e8,   flavor: 'Grows in the dark between galaxies. Tastes of nothing.' },
+    { id: 'singular',  name: 'Spore Singularity', icon: '🌀', cost: 7.5e14, rate: 3.6e9, flavor: 'Every spore that ever was, folded into a point.' },
   ];
 
   const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];

@@ -31,8 +31,8 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 
 | Export | Contents |
 | --- | --- |
-| `TIERS` | The 10 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
-| `UPGRADES` / `UPGRADE_BY_ID` | All 89 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need` |
+| `TIERS` | The 13 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
+| `UPGRADES` / `UPGRADE_BY_ID` | All 110 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need` |
 | `MUTATIONS` | The 8 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
 | `ACHIEVEMENTS` | The 62 feats (9 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |

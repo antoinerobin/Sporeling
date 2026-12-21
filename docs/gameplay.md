@@ -34,6 +34,9 @@ A tap is worth `2^(tap power upgrades)` spores, plus 1% of your current spores p
 | 8 | 🧠 Hive Mind | 500.00 M | 200.00 K |
 | 9 | 🌍 Planetary Bloom | 8.00 B | 1.40 M |
 | 10 | 🌌 Cosmic Spore | 140.00 B | 10.00 M |
+| 11 | 🌠 Nebula Mycelium | 2.40 T | 70.00 M |
+| 12 | 🕳️ Void Truffle | 42.00 T | 500.00 M |
+| 13 | 🌀 Spore Singularity | 750.00 T | 3.60 B |
 
 Each one you own makes the next more expensive by ×1.15 (×1.14 with the *Efficient Growth* mutation). Buying `n` at once when you already own `k` costs:
 
@@ -49,7 +52,7 @@ A producer appears once you own the previous one or have earned half its base co
 
 Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
 
-**Producer upgrades** (70): each producer has seven, each doubling that producer's output. They unlock at owned counts:
+**Producer upgrades** (91): each producer has seven, each doubling that producer's output. They unlock at owned counts:
 
 | Unlocks at | Prefix | Price (× the producer's base cost) |
 | --- | --- | --- |
@@ -128,14 +131,14 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 ## Feats
 
-There are 53 feats, plus 9 hidden ones. Each one adds +1% production and is kept forever.
+There are 62 feats, plus 9 hidden ones. Each one adds +1% production and is kept forever.
 
 | Group | Feats |
 | --- | --- |
 | Lifetime spores | 100, 10 K, 1 M, 1 B, 1 T, 1 Qa, 1 Qi, 1 Sx (First Spores … Universal Mildew) |
 | Taps | 1, 100, 1 K, 10 K (Poke, Tapper, Drummer, Woodpecker) |
 | Spores per second, before temporary boosts | 10, 1 K, 1 M, 1 B, 1 T (Trickle … Deluge) |
-| Producers owned | 1, 50 and 100 of each producer (30 feats) |
+| Producers owned | 1, 50 and 100 of each producer (39 feats) |
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 

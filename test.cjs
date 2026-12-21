@@ -101,3 +101,17 @@ const second = run(s, 6 * 3600, st => st.runEarned >= target, TAPS);
 console.log(`run 2 (${s.seeds} seeds unspent): reached run-1 total in ${fmtT(second.t)}`);
 assert(second.t < first.t + more.t, 'prestige should speed things up');
 console.log('balance ok');
+
+// Hidden feats
+{
+  const s = G.newState(0);
+  const hid = id => G.ACHIEVEMENTS.find(a => a.id === id);
+  assert.strictEqual(G.ACHIEVEMENTS.filter(a => a.hidden).length, 5);
+  s.owned.hypha = 42; assert(hid('hAnswer').test(s)); s.owned.hypha = 43; assert(!hid('hAnswer').test(s));
+  s.runEarned = 1e6; s.spores = 5; assert(hid('hHands').test(s)); assert(hid('hBroke').test(s));
+  G.click(s, 0); assert(!hid('hHands').test(s));
+  s.lifetimeEarned = 1e9; G.prestige(s, 0); assert.strictEqual(s.runClicks, 0);
+  assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 7);
+  s.glowMissed = 1; assert(hid('hMiss').test(s));
+  console.log('hidden feats ok');
+}

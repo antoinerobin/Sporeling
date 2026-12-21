@@ -71,7 +71,7 @@
 
   // ---------- Achievements (+1% production each, kept forever) ----------
   const ACHIEVEMENTS = [];
-  const ach = (id, name, desc, test) => ACHIEVEMENTS.push({ id, name, test, get desc() { return typeof desc === 'function' ? desc() : desc; } });
+  const ach = (id, name, desc, test, hidden = false) => ACHIEVEMENTS.push({ id, name, test, hidden, get desc() { return typeof desc === 'function' ? desc() : desc; } });
   [[100, 'First Spores'], [1e4, 'Damp Patch'], [1e6, 'Mold Problem'], [1e9, 'Infestation'], [1e12, 'Fungal Empire'],
    [1e15, 'Spore Planet'], [1e18, 'Galactic Rot'], [1e21, 'Universal Mildew']]
     .forEach(([n, name]) => ach(`e${n}`, name, () => `Earn ${fmt(n)} spores in total.`, s => s.lifetimeEarned >= n));
@@ -85,13 +85,19 @@
     .forEach(([n, name]) => ach(`p${n}`, name, `Sporulate ${n} time${n > 1 ? 's' : ''}.`, s => s.prestiges >= n));
   [[1, 'Shiny!'], [10, 'Glow Hunter'], [50, 'Lamplighter']]
     .forEach(([n, name]) => ach(`l${n}`, name, `Catch ${n} glowcap${n > 1 ? 's' : ''}.`, s => s.glowcaps >= n));
+  // Hidden feats: name and condition stay secret until unlocked.
+  ach('hAnswer', 'The Answer', 'Own exactly 42 Hyphae.', s => s.owned.hypha === 42, true);
+  ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new Date().getHours() === 3, true);
+  ach('hHands', 'Hands Off', () => `Earn ${fmt(1e6)} spores in one run without tapping.`, s => s.runEarned >= 1e6 && s.runClicks === 0, true);
+  ach('hBroke', 'Spent Spores', () => `Drop below 10 spores after earning ${fmt(1e6)} this run.`, s => s.spores < 10 && s.runEarned >= 1e6, true);
+  ach('hMiss', 'Let It Glow', 'Let a glowcap fade away.', s => s.glowMissed >= 1, true);
 
   // ---------- State ----------
   function newState(now) {
     return {
       version: 1,
       spores: 0, runEarned: 0, lifetimeEarned: 0,
-      clicks: 0, clickEarned: 0, glowcaps: 0,
+      clicks: 0, runClicks: 0, clickEarned: 0, glowcaps: 0, glowMissed: 0,
       owned: Object.fromEntries(TIERS.map(t => [t.id, 0])),
       upgrades: {}, mutations: {}, achievements: {},
       seeds: 0, seedsTotal: 0, prestiges: 0,
@@ -106,8 +112,9 @@
     const s = newState(now);
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.owned !== 'object' || typeof data.lifetimeEarned !== 'number') return null;
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
-    for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps',
+    for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
       'seeds', 'seedsTotal', 'prestiges', 'playTime']) s[k] = num(data[k]);
+    s.runClicks = num(data.runClicks ?? data.clicks); // older saves: assume this run was tapped
     for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
     if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
     const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
@@ -225,7 +232,7 @@
   function click(s, now) {
     const v = clickValue(s, now);
     earn(s, v);
-    s.clicks++; s.clickEarned += v;
+    s.clicks++; s.runClicks++; s.clickEarned += v;
     return v;
   }
 
@@ -313,7 +320,7 @@
     const gain = seedsPending(s);
     if (gain < 1) return 0;
     s.seeds += gain; s.seedsTotal += gain; s.prestiges++;
-    s.spores = 0; s.runEarned = 0; s.buffs = []; s.runStart = now;
+    s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now;
     for (const t of TIERS) s.owned[t.id] = 0;
     const keep = {};
     if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;

@@ -34,7 +34,7 @@ The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `
 | `TIERS` | The 10 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
 | `UPGRADES` / `UPGRADE_BY_ID` | All 89 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need` |
 | `MUTATIONS` | The 8 mutations: `id`, `name`, `cost` (in Seeds), `desc` |
-| `ACHIEVEMENTS` | The 53 feats: `id`, `name`, `desc`, `test(state)` |
+| `ACHIEVEMENTS` | The 58 feats (5 hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
@@ -145,7 +145,7 @@ Re-run it after any change to numbers in `game.js`.
 - **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets seven producer upgrades, three feats and a row in the UI.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS`, then check `s.mutations.<id>` wherever its effect applies.
-- **Add a feat.** Call `ach(id, name, desc, test)` in `game.js`.
+- **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `game.js`.
 - **Release a version.** Add an entry at the top of `releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `ui.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 
 Saves only store ids, so additions are backward compatible. Removing or renaming an id silently drops it from existing saves.

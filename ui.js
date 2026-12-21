@@ -111,7 +111,7 @@
     const b = e.target.closest('.prod');
     if (!b || b.classList.contains('mystery')) return;
     const n = G.buyTier(S, +b.dataset.i, buyMode);
-    if (n) render();
+    if (n) { checkAch(); render(); }
   });
 
   document.querySelector('.seg').addEventListener('click', e => {
@@ -191,7 +191,7 @@
 
   $('upgrades').addEventListener('click', e => {
     const b = e.target.closest('.card');
-    if (b && G.buyUpgrade(S, b.dataset.id)) render();
+    if (b && G.buyUpgrade(S, b.dataset.id)) { checkAch(); render(); }
   });
 
   // ---------- mutations ----------
@@ -232,7 +232,7 @@
     $('achievements').replaceChildren(...G.ACHIEVEMENTS.map(a => {
       const has = !!S.achievements[a.id];
       const d = el('div', 'feat ' + (has ? 'got' : 'locked'));
-      d.append(el('b', null, has ? a.name : '???'), document.createTextNode(a.desc));
+      d.append(el('b', null, has ? a.name : '???'), document.createTextNode(has || !a.hidden ? a.desc : 'A hidden feat.'));
       return d;
     }));
   }
@@ -358,7 +358,7 @@
     glowEl = null;
     nextGlow = Date.now() + G.glowDelayMs(S, Math.random);
     if (!b) return;
-    if (fade) { b.classList.add('leaving'); b.disabled = true; setTimeout(() => b.remove(), 1000); } else b.remove();
+    if (fade) { S.glowMissed++; b.classList.add('leaving'); b.disabled = true; setTimeout(() => b.remove(), 1000); } else b.remove();
   }
 
   document.addEventListener('keydown', e => {
@@ -445,7 +445,7 @@
 
   // ---------- loop ----------
   function checkAch() {
-    for (const a of G.checkAchievements(S)) toast(`Feat unlocked: ${a.name} (+1% production)`);
+    for (const a of G.checkAchievements(S)) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+1% production)`);
   }
 
   function render() {

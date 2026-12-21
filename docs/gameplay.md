@@ -128,7 +128,7 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 ## Feats
 
-There are 53 feats. Each one adds +1% production and is kept forever.
+There are 53 feats, plus 5 hidden ones. Each one adds +1% production and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -139,7 +139,7 @@ There are 53 feats. Each one adds +1% production and is kept forever.
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 
-Locked feats show their condition but hide their name.
+Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
 
 ## Production formula
 

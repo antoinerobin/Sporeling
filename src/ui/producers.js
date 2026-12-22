@@ -8,6 +8,7 @@ import { render } from './render.js';
 
 const fmt = G.fmt;
 let buyMode = 1;
+export const getBuyMode = () => buyMode; // the producer autobuyer buys in this amount
 let rows = [];
 
 export function initProducers() {
@@ -22,14 +23,25 @@ export function initProducers() {
     const cost = el('span', 'cost');
     meta.append(cost, el('span', null, ' · '), el('span', 'rate'));
     b.append(icon, name, owned, meta);
-    $('producers').appendChild(b);
-    return { b, name, owned, cost, rate: meta.lastChild, icon };
+    const auto = el('button', 'auto-tog', 'Auto');
+    auto.type = 'button'; auto.dataset.id = t.id;
+    auto.setAttribute('aria-label', `Autobuy ${t.name}`); auto.title = 'Buy whenever affordable, in the amount picked above';
+    const row = el('div', 'prow');
+    row.append(b, auto);
+    $('producers').appendChild(row);
+    return { row, b, name, owned, cost, rate: meta.lastChild, icon, auto };
   });
 
   $('producers').addEventListener('click', e => {
     const b = e.target.closest('.prod');
     if (!b || b.classList.contains('mystery')) return;
     if (G.buyTier(S, +b.dataset.i, buyMode)) { checkAch(); render(); }
+  });
+  $('producers').addEventListener('click', e => {
+    const id = e.target.closest('.auto-tog')?.dataset.id;
+    if (!id) return;
+    if (S.auto.tiers[id]) delete S.auto.tiers[id]; else S.auto.tiers[id] = true;
+    render();
   });
 
   document.querySelector('.seg').addEventListener('click', e => {
@@ -45,12 +57,15 @@ export function renderProducers(now) {
   const total = G.sps(S, now) || 1, rate = G.totalRate(S, now), base = G.baseSps(S);
   const best = G.TIERS.filter((t, i) => G.tierVisible(S, i)).length > 1 ? G.bestValueTier(S) : -1;
   let shownMystery = false;
+  const autoOn = G.autoUnlocked(S, 'producers');
   G.TIERS.forEach((t, i) => {
     const r = rows[i];
     const visible = G.tierVisible(S, i);
     const mystery = !visible && !shownMystery; // the next undiscovered producer shows as ???
     if (mystery) shownMystery = true;
-    r.b.hidden = !visible && !mystery;
+    r.row.hidden = !visible && !mystery;
+    r.auto.hidden = !autoOn || !visible;
+    r.auto.setAttribute('aria-pressed', String(!!S.auto.tiers[t.id]));
     setClass(r.b, 'mystery', mystery);
     r.b.disabled = mystery;
     if (mystery) {

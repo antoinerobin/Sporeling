@@ -2,11 +2,18 @@
 
 const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
 let notation = 'suffix';
-export function setNotation(n) { notation = n === 'sci' ? 'sci' : 'suffix'; }
+export function setNotation(n) { notation = n === 'sci' || n === 'eng' ? n : 'suffix'; }
 
 // Truncate with a tiny relative epsilon so float noise (0.8999999…) doesn't drop a digit.
 const trunc = (x, p) => Math.floor(x * p * (1 + 1e-12)) / p;
 const fmtSci = (m, e) => { let t = trunc(m, 100); if (t >= 10) { t = trunc(t / 10, 100); e++; } return t.toFixed(2) + 'e' + e; };
+// Engineering: exponent a multiple of 3 (12.34e15), stepping down or up when log10 rounded the wrong way.
+function fmtEng(n, e) {
+  if (n / Math.pow(10, e) < 1) e -= 3;
+  let t = trunc(n / Math.pow(10, e), 100);
+  if (t >= 1000) { e += 3; t = trunc(t / 1000, 100); }
+  return t.toFixed(2) + 'e' + e;
+}
 
 export function fmt(n, small = 2) {
   if (!isFinite(n)) return n > 0 ? '∞' : '—';
@@ -18,6 +25,7 @@ export function fmt(n, small = 2) {
   }
   n *= 1 + 1e-12; // absorb float noise before picking the exponent
   const e = Math.floor(Math.log10(n));
+  if (notation === 'eng') return fmtEng(n, e - e % 3);
   if (notation === 'sci' || e >= SUFFIXES.length * 3) {
     const m = n / Math.pow(10, e);
     if (m >= 10) return fmtSci(m / 10, e + 1);

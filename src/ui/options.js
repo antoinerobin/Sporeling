@@ -9,15 +9,17 @@ import { save, backup, readBackup } from './save.js';
 import { removeGlowcap } from './glowcaps.js';
 import { resetClock } from './loop.js';
 import { refreshAll } from './render.js';
+import { syncAutoSporulate } from './prestige.js';
 
 const fmt = G.fmt;
 
 export function applySettings() {
   G.setNotation(S.settings.notation);
-  $('opt-sci').checked = S.settings.notation === 'sci';
+  $('opt-notation').value = S.settings.notation;
   $('opt-effects').checked = S.settings.effects;
   $('opt-sound').checked = S.settings.sound;
   document.body.classList.toggle('no-effects', !S.settings.effects);
+  syncAutoSporulate();
 }
 
 // Swaps in another state (import, backup, hard reset). The caller has already backed up the current one.
@@ -31,8 +33,8 @@ function replaceState(next) {
 }
 
 export function initOptions() {
-  const sci = $('opt-sci'), fx = $('opt-effects'), snd = $('opt-sound');
-  sci.addEventListener('change', () => { S.settings.notation = sci.checked ? 'sci' : 'suffix'; applySettings(); refreshAll(); });
+  const notation = $('opt-notation'), fx = $('opt-effects'), snd = $('opt-sound');
+  notation.addEventListener('change', () => { S.settings.notation = notation.value; applySettings(); refreshAll(); });
   fx.addEventListener('change', () => { S.settings.effects = fx.checked; applySettings(); });
   snd.addEventListener('change', () => { S.settings.sound = snd.checked; play('pop'); });
   $('opt-save').addEventListener('click', () => save(true));

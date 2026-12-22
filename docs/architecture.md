@@ -28,7 +28,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | File | Contents |
 | --- | --- |
 | `releases.js` | `RELEASES` (release notes, newest first: `version`, `date`, `notes`) and `VERSION` (the first entry's) |
-| `format.js` | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
+| `format.js` | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci' \| 'eng')` |
 | `tiers.js` | `TIERS`: the producers |
 | `buffs.js` | `BUFFS` (glowcap effects), `buffMult`, `addBuff`, `buffDurMult` |
 | `upgrades.js` | `UPGRADES`, `UPGRADE_BY_ID`, and unlocking and buying them |
@@ -40,6 +40,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `prestige.js` | Seeds and sporulating |
 | `void.js` | The second prestige layer |
 | `challenges.js` | Challenge runs and their reward mutations |
+| `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-sporulate |
 | `stats.js` | The production history and the day streak |
 | `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
 | `state.js` | `newState`, `restore` (loading a save) and save migrations |
@@ -82,12 +83,14 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
 | `roots` | *Deep Roots* level (the repeatable mutation is not in `mutations`) |
 | `voidSpores` / `voids` | Spores of the Void / returns to the Void |
+| `voidStart`, `bestVoid`, `bareVoid` | Start of this Void cycle (epoch ms), fastest cycle in seconds (0 = none yet), whether a return to the Void happened with no mutations bought; for the Void feats |
+| `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
 | `challenge` | Id of the active challenge, `''` if none. Every new run clears it; `startChallenge` sets it after |
 | `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `upgradeUnlocked`, `upgradeCost`) |
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
-| `settings` | `{ notation: 'suffix' \| 'sci', effects: boolean, sound: boolean }` |
+| `settings` | `{ notation: 'suffix' \| 'sci' \| 'eng', effects: boolean, sound: boolean }` |
 | `version` | Save format version (`SAVE_VERSION`) |
 
 ### Functions
@@ -105,9 +108,10 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
 | The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` |
 | Challenges | `challengesUnlocked`, `startChallenge(s, id, now)` (sporulates into it; returns the Seeds gained, or -1), `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
+| Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate')` (needs 1, 2 or 3 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a challenge) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
-| Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
+| Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci' \| 'eng')` |
 
 A few behaviours worth knowing:
 
@@ -126,7 +130,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `modal.js`, `toast.js`, `sound.js`, `analytics.js` | The shared dialog, toasts and floaters, the WebAudio synth, GoatCounter events |
 | `save.js` | localStorage save, backup slot, autosave, handing over to a newer tab |
 | `colony.js`, `producers.js`, `upgrades.js`, `mutations.js`, `feats.js`, `stats.js`, `options.js` | One per panel or tab |
-| `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations |
+| `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations; the auto-sporulate controls and `sporulate(auto)` |
 | `challenges.js` | The challenge list (Mutations tab), the active challenge under the mushroom, completion toasts |
 | `glowcaps.js`, `keys.js`, `release-notes.js`, `tabs.js` | Glowcaps on screen, keyboard shortcuts, release notes, tab switching |
 | `offline.js` | Time away and the *Welcome back* dialog |
@@ -136,10 +140,11 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 **Loop.** `setInterval(step, 100)` in `loop.js`. Each step:
 
 1. Measures the real time since the last step (`dt`). If `dt` is over 300 seconds, the computer slept or the tab was frozen, so it's credited through `applyOffline` and a *Welcome back* dialog. Otherwise `tick` runs normally. Background tabs, which browsers throttle to about one step per minute, stay under that threshold and keep full speed.
-2. Completes the active challenge if its goal is reached, then checks feats, with a toast for each.
-3. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
-4. Autosaves every 10 seconds and updates the page title once a second.
-5. Re-renders the page if it's visible.
+2. Runs the autobuyers (`autoBuy`, in the producer buy amount picked in the UI) and auto-sporulates if its rule is met.
+3. Completes the active challenge if its goal is reached, then checks feats, with a toast for each.
+4. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
+5. Autosaves every 10 seconds and updates the page title once a second.
+6. Re-renders the page if it's visible.
 
 When the tab becomes visible again, `step` also runs right away instead of waiting for the throttled interval, so the counter and any time-away gain show up at once.
 

@@ -13,6 +13,7 @@ export * from './glowcaps.js';
 export * from './prestige.js';
 export * from './void.js';
 export * from './challenges.js';
+export * from './auto.js';
 export * from './stats.js';
 export * from './achievements.js';
 export * from './state.js';

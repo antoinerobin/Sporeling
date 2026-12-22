@@ -8,7 +8,7 @@ const KEYS = [['Enter / Space', 'Tap the mushroom (when it has focus)'], ['G', '
 
 export function initKeys() {
   document.addEventListener('keydown', e => {
-    if (modalOpen() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+    if (modalOpen() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
     if (e.key === 'g' || e.key === 'G') catchGlowcap();
     if (e.key >= '1' && e.key <= '4') document.querySelectorAll('.seg button')[e.key - 1].click(); // buy ×1 / ×10 / ×100 / Max
     if (e.key === '?') showKeys();

@@ -7,6 +7,8 @@ import { checkChallenge } from './challenges.js';
 import { maybeSpawnGlowcap, glowcapOut } from './glowcaps.js';
 import { timeAway } from './offline.js';
 import { render } from './render.js';
+import { getBuyMode } from './producers.js';
+import { sporulate } from './prestige.js';
 
 let lastTime = Date.now(), titleAt = 0;
 export const resetClock = () => { lastTime = Date.now(); };
@@ -18,6 +20,8 @@ function step() {
   // A gap this long is sleep or a frozen tab, not background throttling (≤ ~60s): treat it as time away.
   if (dt > 300) timeAway(dt);
   else G.tick(S, dt, now);
+  if (G.autoBuy(S, getBuyMode(), now)) checkAch();
+  if (G.autoSporulateDue(S, now)) sporulate(true);
   G.markDay(S, new Date(now));
   G.sampleHistory(S, now);
   checkChallenge();

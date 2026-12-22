@@ -7,6 +7,7 @@ import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { RUNS_MAX } from './prestige.js';
 import { HISTORY_MAX } from './stats.js';
 import { CHALLENGE_BY_ID } from './challenges.js';
+import { SEEDS_X, MINUTES, clamp } from './auto.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
 export const SAVE_VERSION = 3;
@@ -25,6 +26,9 @@ export function newState(now) {
     upgrades: {}, mutations: {}, achievements: {},
     seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0, roots: 0,
     voidSpores: 0, voids: 0, // second prestige layer
+    voidStart: now, bestVoid: 0, bareVoid: false, // this Void cycle's start, fastest cycle (sec), a Void with no mutations
+    auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30 }, // automation toggles (src/game/auto.js)
+    autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
     challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
     lastDay: '', dayStreak: 0,
@@ -48,8 +52,10 @@ export function restore(data, now) {
   if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
   if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
   s.runClicks = num(data.runClicks);
+  s.bestVoid = num(data.bestVoid);
+  s.bareVoid = data.bareVoid === true;
   s.roots = Math.floor(num(data.roots));
-  for (const k of ['startTime', 'runStart', 'lastSave']) if (num(data[k])) s[k] = data[k];
+  for (const k of ['startTime', 'runStart', 'lastSave', 'voidStart']) if (num(data[k])) s[k] = data[k];
   if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
   const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
   s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
@@ -61,8 +67,16 @@ export function restore(data, now) {
   if (Array.isArray(data.buffs)) for (const b of data.buffs) {
     if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * buffDurMult(s)));
   }
+  const a = data.auto;
+  if (a && typeof a === 'object') {
+    s.auto.tiers = flags(a.tiers, k => k in s.owned);
+    s.auto.upgrades = a.upgrades === true;
+    if (a.sporulate === 'seeds' || a.sporulate === 'time') s.auto.sporulate = a.sporulate;
+    if (num(a.seedsX)) s.auto.seedsX = clamp(a.seedsX, SEEDS_X);
+    if (num(a.minutes)) s.auto.minutes = clamp(a.minutes, MINUTES);
+  }
   if (data.settings) {
-    if (data.settings.notation === 'sci') s.settings.notation = 'sci';
+    if (data.settings.notation === 'sci' || data.settings.notation === 'eng') s.settings.notation = data.settings.notation;
     s.settings.effects = data.settings.effects !== false;
     s.settings.sound = data.settings.sound === true;
   }

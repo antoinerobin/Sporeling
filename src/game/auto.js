@@ -1,0 +1,37 @@
+// Automation, unlocked by Spores of the Void: producer autobuyer, upgrade autobuyer, auto-sporulate.
+import { TIERS } from './tiers.js';
+import { buyTier } from './producers.js';
+import { buyAllUpgrades } from './upgrades.js';
+import { seedsPending } from './prestige.js';
+
+export const AUTO_UNLOCK = { producers: 1, upgrades: 2, sporulate: 3 }; // Spores of the Void needed
+export const AUTO_NAMES = { producers: 'Producer autobuyer', upgrades: 'Upgrade autobuyer', sporulate: 'Auto-sporulate' };
+export const autoUnlocked = (s, k) => s.voidSpores >= AUTO_UNLOCK[k];
+export const UPGRADE_AUTO_MS = 3000;
+export const SEEDS_X = [0.1, 1000]; // allowed range of the auto-sporulate multiple
+export const MINUTES = [1, 10000];  // allowed range of the auto-sporulate run length
+
+// Buys each toggled producer once in `mode` (1 | 10 | 100 | 'max'), most expensive first, and every few seconds
+// every affordable upgrade if that is on. Returns true if anything was bought.
+export function autoBuy(s, mode, now) {
+  let any = false;
+  if (autoUnlocked(s, 'producers')) {
+    for (let i = TIERS.length - 1; i >= 0; i--) if (s.auto.tiers[TIERS[i].id] && buyTier(s, i, mode)) any = true;
+  }
+  if (autoUnlocked(s, 'upgrades') && s.auto.upgrades && !(now - s.autoUpgradeAt < UPGRADE_AUTO_MS)) {
+    s.autoUpgradeAt = now;
+    if (buyAllUpgrades(s)) any = true;
+  }
+  return any;
+}
+
+// Whether auto-sporulate should fire now. Never during a challenge, which sporulating would end unfinished.
+export function autoSporulateDue(s, now) {
+  const a = s.auto, pending = seedsPending(s);
+  if (!autoUnlocked(s, 'sporulate') || s.challenge || pending < 1) return false;
+  if (a.sporulate === 'seeds') return pending >= a.seedsX * Math.max(1, s.seedsTotal);
+  if (a.sporulate === 'time') return now - s.runStart >= a.minutes * 60000;
+  return false;
+}
+
+export const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));

@@ -79,6 +79,14 @@
       <div class="prestige">
         <button id="prestige-btn" type="button" class="btn prestige-btn" disabled>Sporulate</button>
         <div id="prestige-info" class="muted small"></div>
+        <div id="auto-spor" class="auto-spor small" hidden>
+          <label>Auto-sporulate <select id="auto-spor-mode">
+            <option value="off">Off</option>
+            <option value="seeds">when Seeds reach ×N of Seeds earned</option>
+            <option value="time">when the run lasts N minutes</option>
+          </select></label>
+          <label id="auto-spor-n-box">N <input type="number" id="auto-spor-n" inputmode="decimal"></label>
+        </div>
       </div>
       <div class="prestige" id="void-box" hidden>
         <button id="void-btn" type="button" class="btn void-btn" disabled>Return to the Void</button>
@@ -108,7 +116,10 @@
         <button type="button" data-tab="options" aria-controls="tab-options" aria-pressed="false">Options</button>
       </div>
       <div class="tabpanel" id="tab-upgrades">
-        <button type="button" class="btn buy-all" id="buy-all" hidden>Buy all</button>
+        <div class="upg-head">
+          <button type="button" class="btn buy-all" id="buy-all" hidden>Buy all</button>
+          <label class="check small" id="auto-upg-box" hidden><input type="checkbox" id="auto-upg"> Autobuy every 3 seconds</label>
+        </div>
         <div id="upgrades" class="cards"></div>
       </div>
       <div class="tabpanel" id="tab-mutations" hidden>
@@ -130,7 +141,11 @@
           <button type="button" class="btn" id="opt-export">Export save</button>
           <button type="button" class="btn" id="opt-import">Import save</button>
           <button type="button" class="btn" id="opt-backup">Restore backup</button>
-          <label class="check"><input type="checkbox" id="opt-sci"> Scientific notation</label>
+          <label class="check">Numbers <select id="opt-notation">
+            <option value="suffix">Suffixes (1.23 M)</option>
+            <option value="sci">Scientific (1.23e6)</option>
+            <option value="eng">Engineering (12.34e15)</option>
+          </select></label>
           <label class="check"><input type="checkbox" id="opt-effects" checked> Visual effects</label>
           <label class="check"><input type="checkbox" id="opt-sound"> Sound</label>
           <button type="button" class="btn danger" id="opt-reset">Hard reset</button>

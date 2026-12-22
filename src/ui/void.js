@@ -23,10 +23,12 @@ export function initVoid() {
       p('Your Seeds (spent and unspent), mutations and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.'),
     ], [{ label: 'Not yet', value: 'no' }, { label: 'Return to the Void', value: 'yes', cls: 'danger' }]);
     if (ans !== 'yes') return;
+    const before = S.voidSpores;
     const gain = G.goVoid(S, Date.now());
     if (!gain) return;
     track('void');
     toast(`Into the Void: +${voidName(gain)}. Production ×${fmt(Math.pow(2, S.voidSpores))}.`);
+    for (const [k, need] of Object.entries(G.AUTO_UNLOCK)) if (before < need && S.voidSpores >= need) toast(`Unlocked: ${G.AUTO_NAMES[k]}.`);
     checkAch(); save(); refreshAll();
     focusShroom();
   });

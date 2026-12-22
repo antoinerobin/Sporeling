@@ -9,6 +9,7 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 - [Sporulating and Seeds](#sporulating-and-seeds)
 - [Mutations](#mutations)
 - [The Void](#the-void)
+- [Automation](#automation)
 - [Challenges](#challenges)
 - [Feats](#feats)
 - [Production formula](#production-formula)
@@ -168,6 +169,18 @@ You get the difference between that and the Spores of the Void you have, so the 
 
 In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 15 hours of play; the next cycle, to 10 K Seeds, about 4 hours.
 
+## Automation
+
+Spores of the Void unlock automation, kept forever:
+
+| Spores of the Void | Unlocks | How it works |
+| --- | --- | --- |
+| 1 | **Producer autobuyer** | An *Auto* toggle next to each producer. Ten times a second, each toggled producer is bought in the amount picked above the list (×1, ×10, ×100 or Max), most expensive first, whenever you can afford it. |
+| 2 | **Upgrade autobuyer** | *Autobuy every 3 seconds*, next to *Buy all* in the Upgrades tab: runs *Buy all* every 3 seconds. Off by default, so you can still wait for *Bargain Bloom*. |
+| 3 | **Auto-sporulate** | Under Sporulate. Either when the Seeds you would get reach N × the Seeds earned so far (N = 1 is the "double your Seeds" rule the Sporulate pulse uses), or once the run has lasted N minutes. It never fires during a challenge, which sporulating would end unfinished. |
+
+Automation runs only while the game is open; offline progress is unchanged. The run history in *Stats* shows whether your auto-sporulate rule pays off.
+
 ## Challenges
 
 After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting one sporulates (for your pending Seeds, if any) into a run with a handicap. Earn the goal in spores during that run and the challenge is complete: the handicap lifts, the run goes on, and you unlock a mutation Seeds can't buy.
@@ -185,7 +198,7 @@ After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting o
 
 ## Feats
 
-There are 65 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 69 feats, plus 10 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -196,6 +209,7 @@ There are 65 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
+| The Void | 1, 3 and 5 Spores of the Void (Into the Dark, Hollow Echo, Abyssal), and a Void cycle under 2 hours (Quick Return). A cycle runs from one return to the Void to the next; the first one starts with the game |
 
 The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
 
@@ -253,4 +267,4 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
 | Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
-*Options* also has scientific notation and a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.
+*Options* also picks how big numbers show: suffixes (1.23 M), scientific (1.23e6) or engineering (12.34e15, exponents in steps of 3). It has a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.

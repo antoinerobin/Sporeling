@@ -14,6 +14,7 @@ export function initUpgrades() {
   $('buy-all').addEventListener('click', () => {
     if (G.buyAllUpgrades(S)) { checkAch(); render(); }
   });
+  $('auto-upg').addEventListener('change', e => { S.auto.upgrades = e.target.checked; });
   $('upgrades').addEventListener('click', e => {
     const b = e.target.closest('.card');
     if (b && G.buyUpgrade(S, b.dataset.id)) { checkAch(); render(); }
@@ -45,5 +46,7 @@ export function renderUpgrades(now) {
   }
   setText($('upg-badge'), affordable ? String(affordable) : '');
   $('buy-all').hidden = !list.length;
+  $('auto-upg-box').hidden = !G.autoUnlocked(S, 'upgrades');
+  $('auto-upg').checked = S.auto.upgrades;
   $('buy-all').disabled = !affordable;
 }

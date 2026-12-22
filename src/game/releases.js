@@ -2,6 +2,11 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.3.0', date: '2026-12-22', notes: [
+    'Automation, unlocked by Spores of the Void: an Auto toggle on each producer (1st), an upgrade autobuyer every 3 seconds (2nd), and auto-sporulate when Seeds reach ×N of those earned or after N minutes (3rd). Auto-sporulate never ends a challenge.',
+    'Five Void feats, one of them hidden: 1, 3 and 5 Spores of the Void, and a Void cycle under 2 hours.',
+    'Engineering notation (12.34e15) in Options, next to suffixes and scientific.',
+  ] },
   { version: '0.2.1', date: '2026-12-22', notes: [
     'A Feedback link at the top right opens a GitHub issue: bug reports and balance notes are welcome.',
     'Sharing the game link now shows a preview image and description.',

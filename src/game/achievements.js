@@ -25,6 +25,10 @@ TIERS.forEach(t => [[1, 'First'], [50, 'Field of'], [100, 'Kingdom of']].forEach
 const mutationsOwned = s => MUTATIONS.filter(m => mutationOwned(s, m)).length;
 [[1, 'mOne', 'Mutant', 'Own a mutation.'], [Math.ceil(MUTATIONS.length / 2), 'mHalf', 'Halfway Strange', null], [MUTATIONS.length, 'mAll', 'Fully Mutated', 'Own every mutation.']]
   .forEach(([n, id, name, desc]) => ach(id, name, desc || `Own ${n} mutations.`, s => mutationsOwned(s) >= n));
+[[1, 'Into the Dark'], [3, 'Hollow Echo'], [5, 'Abyssal']]
+  .forEach(([n, name]) => ach(`v${n}`, name, `Earn ${n} Spore${n > 1 ? 's' : ''} of the Void.`, s => s.voidSpores >= n));
+ach('vFast', 'Quick Return', 'Complete a Void cycle in under 2 hours.', s => s.bestVoid > 0 && s.bestVoid < 7200);
+ach('vBare', 'Empty-Handed', 'Return to the Void with no mutations bought.', s => s.bareVoid, true);
 // Hidden feats: name and condition stay secret until unlocked.
 ach('hAnswer', 'The Answer', 'Own exactly 42 Hyphae.', s => s.owned.hypha === 42, true);
 ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new Date().getHours() === 3, true);

@@ -442,6 +442,7 @@
     const gain = G.goVoid(S, Date.now());
     if (!gain) return;
     upgradeKey = null; achCount = -1;
+    track('void');
     toast(`Into the Void: +${voidName(gain)}. Production ×${fmt(Math.pow(2, S.voidSpores))}.`);
     checkAch(); save(); render();
     shroom.focus();
@@ -459,6 +460,7 @@
     const gain = G.prestige(S, Date.now());
     if (gain) {
       upgradeKey = null;
+      track('sporulate');
       toast(`Sporulated! +${fmt(gain, 0)} Seeds. Visit Mutations to spend them.`);
       checkAch();
       save();
@@ -620,8 +622,12 @@
   function refreshAll() { upgradeKey = null; achCount = -1; statsAt = 0; render(); }
 
   // ---------- loop ----------
+  // Anonymous milestone counts (GoatCounter, loaded async in index.html; a no-op if blocked or not loaded yet).
+  const track = name => window.goatcounter?.count?.({ path: name, event: true });
+
   function checkAch() {
     const fresh = G.checkAchievements(S);
+    for (const a of fresh) track(`feat-${a.id}`);
     if (fresh.length) play('jingle');
     for (const a of fresh) toast(`${a.hidden ? 'Hidden feat' : 'Feat'} unlocked: ${a.name} (+${fmt(G.featBonus(S) * 100, 0)}% production)`);
   }

@@ -114,6 +114,8 @@ When the tab becomes visible again, `step` also runs right away instead of waiti
 
 **Multiple tabs.** Each tab listens for the `storage` event. When another tab writes the save, this tab stops saving and shows *Open in another tab* with a Reload button. The newest tab always wins.
 
+**Analytics.** `index.html` loads GoatCounter (sporeling.goatcounter.com), which counts page views without cookies. `track(name)` sends an event for each sporulation (`sporulate`), each return to the Void (`void`) and each feat unlocked (`feat-<id>`), so the dashboard shows how far players get. It does nothing if the script is blocked or hasn't loaded. GoatCounter ignores `localhost`, so local play isn't counted.
+
 **Dialogs.** One `<dialog>` element is reused through `modal(title, body, actions)`, which returns a promise resolving to the value of the button that closed it (`''` on Escape).
 
 **Accessibility.**

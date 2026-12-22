@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sporeling</title>
   <meta name="description" content="An idle game about growing a fungal colony.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sporeling — grow a fungal colony">
+  <meta property="og:description" content="A free idle game in your browser. No install, no ads, saves locally.">
+  <meta property="og:image" content="https://antoinerobin.github.io/Sporeling/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sporeling: a red mushroom, a spore counter and a list of fungal producers.">
+  <meta property="og:url" content="https://antoinerobin.github.io/Sporeling/">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
   <link rel="stylesheet" href="src/styles/base.css">
   <link rel="stylesheet" href="src/styles/layout.css">
@@ -23,7 +32,7 @@
 <body>
   <header class="topbar">
     <h1>Sporeling <button type="button" id="version-btn" class="version-btn" aria-label="Release notes"></button></h1>
-    <span><span id="save-status" class="muted" role="status"></span> <button type="button" id="keys-btn" class="version-btn" aria-keyshortcuts="?" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button></span>
+    <span><span id="save-status" class="muted" role="status"></span> <a class="version-btn" href="https://github.com/antoinerobin/Sporeling/issues/new" target="_blank" rel="noopener">Feedback</a> <button type="button" id="keys-btn" class="version-btn" aria-keyshortcuts="?" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button></span>
   </header>
 
   <div id="glow-layer" class="glow-layer"></div>

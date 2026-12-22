@@ -29,7 +29,7 @@ export function renderUpgrades(now) {
     shownKey = key;
     // Put keyboard focus back on the same upgrade (or the one now in its place) after the rebuild.
     const fi = [...box.children].indexOf(document.activeElement), fid = document.activeElement?.dataset?.id;
-    box.replaceChildren(...(list.length ? list.map(u => card(u, G.fmt(u.cost))) : [el('div', 'empty', 'Nothing to research yet. Keep growing.')]));
+    box.replaceChildren(...(list.length ? list.map(u => card(u, G.fmt(u.cost))) : [el('div', 'empty', S.challenge === 'bare' ? 'No upgrades during Bare Hyphae.' : 'Nothing to research yet. Keep growing.')]));
     if (fi >= 0) {
       const next = (fid && box.querySelector(`[data-id="${fid}"]`)) || box.children[Math.min(fi, box.children.length - 1)];
       if (next.tagName === 'BUTTON') next.focus(); else document.querySelector('[data-tab="upgrades"]').focus();

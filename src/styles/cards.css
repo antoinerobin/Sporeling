@@ -13,4 +13,5 @@
 .card.owned .price { color: var(--accent); }
 .buy-all { margin-bottom: 8px; }
 .mut-reset { margin-top: 12px; }
+.challenges-head { margin-top: 20px; }
 .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }

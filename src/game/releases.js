@@ -2,6 +2,10 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.2.0', date: '2026-12-22', notes: [
+    'Challenges: after 5 sporulations, the Mutations tab offers three runs with a handicap (Hands Tied, Bare Hyphae, Thin Soil). Reach the goal to unlock a mutation Seeds can\'t buy, kept forever, even through the Void.',
+    'Challenge mutations: No-Hands (Twitching Cap taps twice as fast), Lean Growth (upgrades cost half) and Rich Soil (production ×2).',
+  ] },
   { version: '0.1.2', date: '2026-12-22', notes: [
     'Under the hood: the code is split into small single-purpose files. The game plays exactly as before, and saves carry over.',
   ] },

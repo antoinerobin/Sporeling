@@ -1,7 +1,10 @@
 // Gaining spores: taps, time passing, and time away.
-import { baseSps, baseClickValue, clickValue, totalRate, AUTOTAP_PER_SEC } from './production.js';
+import { baseSps, baseClickValue, clickValue, totalRate, autotapPerSec } from './production.js';
 
 const OFFLINE_MIN_SECONDS = 30;
+
+// Hands Tied: taps do nothing once a producer grows (before that, they buy the first one).
+export const tapsBlocked = s => s.challenge === 'still' && baseSps(s) > 0;
 
 export function earn(s, x) {
   if (!(x > 0) || !isFinite(x)) return;
@@ -9,6 +12,7 @@ export function earn(s, x) {
 }
 
 export function click(s, now) {
+  if (tapsBlocked(s)) return 0;
   const v = clickValue(s, now);
   earn(s, v);
   s.clicks++; s.runClicks++; s.clickEarned += v;
@@ -42,7 +46,7 @@ export function applyOffline(s, seconds) {
   const cap = (s.mutations.dormancy ? 72 * 3600 : 24 * 3600) * (s.mutations.hibernate ? 2 : 1);
   const credited = Math.min(seconds, cap);
   let rate = baseSps(s);
-  if (s.mutations.autotap) rate += baseClickValue(s) * AUTOTAP_PER_SEC;
+  rate += baseClickValue(s) * autotapPerSec(s);
   const gain = rate * credited * offlineEfficiency(s);
   earn(s, gain);
   s.playTime += credited;

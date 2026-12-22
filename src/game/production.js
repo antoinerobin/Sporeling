@@ -3,7 +3,8 @@ import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, countKind } from './upgrades.js';
 import { buffMult } from './buffs.js';
 
-export const AUTOTAP_PER_SEC = 2; // Twitching Cap
+// Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
+export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
 
 export const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10); // per unspent Seed
 export const featBonus = s => (s.mutations.mycorrhiza ? 0.02 : 0.01); // per feat
@@ -14,6 +15,8 @@ export function globalMult(s) {
   if (s.mutations.hyperbloom) m *= 3;
   m *= Math.pow(1.25, s.roots);
   m *= Math.pow(2, s.voidSpores);
+  if (s.challengesDone.thin) m *= 2; // Rich Soil
+  if (s.challenge === 'thin') m *= 0.5;
   return m;
 }
 
@@ -43,4 +46,4 @@ export function clickValue(s, now) {
 }
 
 // Everything earned per second without tapping: producers plus Twitching Cap's taps.
-export const totalRate = (s, now) => sps(s, now) + (s.mutations.autotap ? clickValue(s, now) * AUTOTAP_PER_SEC : 0);
+export const totalRate = (s, now) => sps(s, now) + clickValue(s, now) * autotapPerSec(s);

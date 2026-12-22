@@ -15,6 +15,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
 - **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good.
+- **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
 - **65 feats** (achievements) plus 9 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.
@@ -64,7 +65,7 @@ void cycle 2: 15 runs, 4h 10m to 17764 Seeds (fresh climb: 15h 9m)
 ✔ balance: first runs, later runs and the Void
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, or if a Void cycle is trivial or slower than the climb it replaces. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if a Void cycle is trivial or slower than the climb it replaces. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 ## Project layout
 

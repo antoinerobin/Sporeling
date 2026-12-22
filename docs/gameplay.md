@@ -9,6 +9,7 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 - [Sporulating and Seeds](#sporulating-and-seeds)
 - [Mutations](#mutations)
 - [The Void](#the-void)
+- [Challenges](#challenges)
 - [Feats](#feats)
 - [Production formula](#production-formula)
 - [Offline progress](#offline-progress)
@@ -167,6 +168,21 @@ You get the difference between that and the Spores of the Void you have, so the 
 
 In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 15 hours of play; the next cycle, to 10 K Seeds, about 4 hours.
 
+## Challenges
+
+After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting one sporulates (for your pending Seeds, if any) into a run with a handicap. Earn the goal in spores during that run and the challenge is complete: the handicap lifts, the run goes on, and you unlock a mutation Seeds can't buy.
+
+| Challenge | Handicap | Goal (spores this run) | Reward mutation |
+| --- | --- | --- | --- |
+| Hands Tied | No tapping once you own a producer (taps still buy the first one), and no *Twitching Cap* | 100 T | **No-Hands**: *Twitching Cap* taps 4 times per second (from 2) |
+| Bare Hyphae | No upgrades, *Muscle Memory* included | 100 B | **Lean Growth**: upgrades cost half (stacks with *Bargain Bloom*) |
+| Thin Soil | All production ×0.5 | 10 T | **Rich Soil**: all production ×2 |
+
+- Rewards are kept forever: *Reset mutations* and the Void don't remove them. Each challenge can be completed once.
+- Mutations you own still apply during a challenge.
+- **Abandon challenge**, under the mushroom, lifts the handicap for the rest of the run, with no reward. Sporulating, resetting mutations or returning to the Void also ends a challenge unfinished. You can start it again later.
+- In the balance simulation, each challenge takes about 1.5 to 2 hours right after it unlocks, about as long as a normal run at that point. Later runs make them much faster.
+
 ## Feats
 
 There are 65 feats, plus 9 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
@@ -192,6 +208,7 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × 3 if Hyperbloom
                   × 1.25 ^ (Deep Roots level)
                   × 2 ^ (Spores of the Void)
+                  × 2 if Rich Soil, × 0.5 during Thin Soil
 
 one producer      = base output × 2 ^ (its producer upgrades)
                   × Π (1 + 0.01 × owned of the synergy partner), per synergy bought
@@ -202,7 +219,7 @@ tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spor
                   × active Spore Storm (×50)
 ```
 
-The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second.
+The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second (four with *No-Hands*).
 
 ## Offline progress
 

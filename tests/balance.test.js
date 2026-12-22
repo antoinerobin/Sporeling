@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import * as G from '../src/game/index.js';
-import { run, doublingRun } from './bot.js';
+import { run, doublingRun, buyMutations } from './bot.js';
 
 const fmtT = G.fmtTime;
 const TAPS = +(process.env.TAPS ?? 3);
@@ -27,8 +27,10 @@ test('balance: first runs, later runs and the Void', () => {
   // Eight more runs, sporulating once Seeds would double. Catches late-game stalls (a run that never
   // doubles) and runaways (a run that doubles in under a minute).
   G.prestige(s, 0);
+  let challenged = false;
   let climb = first.t + more.t + second.t; // time from a fresh game to the end of run 10
   for (let k = 3; k <= 10; k++) {
+    if (G.challengesUnlocked(s) && !challenged) { challenged = true; challenges(s); }
     const goal = Math.max(1, s.seedsTotal);
     const t = doublingRun(s, TAPS);
     console.log(`run ${k}: ${goal} → ${s.seedsTotal + G.seedsPending(s)} Seeds in ${fmtT(t)}, ${Object.keys(s.mutations).length} mutations, Deep Roots ${s.roots}`);
@@ -50,3 +52,14 @@ test('balance: first runs, later runs and the Void', () => {
   assert(G.voidPending(s) >= 1 && t < climb, 'a Void cycle should be faster than the climb it replaces');
   assert(t > climb / 10, 'a Void cycle should not be trivial');
 });
+
+// Each challenge, tried from a copy of the state the moment challenges unlock, should be a real effort
+// but not a wall: between 10 minutes and 6 hours.
+function challenges(s) {
+  for (const c of G.CHALLENGES) {
+    const x = structuredClone(s); buyMutations(x); G.startChallenge(x, c.id, 0);
+    const { t } = run(x, 6 * 3600, st => G.checkChallenge(st), TAPS, 10);
+    console.log(`challenge ${c.name} (after ${s.prestiges} sporulations): ${fmtT(t)}`);
+    assert(t > 600 && t < 6 * 3600, `challenge ${c.name} should take 10 minutes to 6 hours`);
+  }
+}

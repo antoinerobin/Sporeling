@@ -6,6 +6,7 @@ import { ACHIEVEMENT_IDS } from './achievements.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { RUNS_MAX } from './prestige.js';
 import { HISTORY_MAX } from './stats.js';
+import { CHALLENGE_BY_ID } from './challenges.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
 export const SAVE_VERSION = 3;
@@ -24,6 +25,7 @@ export function newState(now) {
     upgrades: {}, mutations: {}, achievements: {},
     seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0, roots: 0,
     voidSpores: 0, voids: 0, // second prestige layer
+    challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
     lastDay: '', dayStreak: 0,
     history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
@@ -53,6 +55,8 @@ export function restore(data, now) {
   s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
   s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID && !MUTATION_BY_ID[k].repeatable);
   s.achievements = flags(data.achievements, k => ACHIEVEMENT_IDS.has(k));
+  s.challengesDone = flags(data.challengesDone, k => Object.hasOwn(CHALLENGE_BY_ID, k));
+  if (Object.hasOwn(CHALLENGE_BY_ID, data.challenge) && !s.challengesDone[data.challenge]) s.challenge = data.challenge;
   // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
   if (Array.isArray(data.buffs)) for (const b of data.buffs) {
     if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * buffDurMult(s)));

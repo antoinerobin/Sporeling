@@ -20,7 +20,7 @@ export function initPrestige() {
     if (pending < 1) return;
     const ans = await modal('Sporulate?', [
       p(`Release your colony into the wind. You will gain ${seeds(pending)} (+${fmt(pending * bonusPct(), 0)}% production while unspent).`),
-      p(`Spores, producers and upgrades reset${S.mutations.rootstock ? ' (Rootstock keeps 10% of each producer)' : ''}${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.`),
+      p(`Spores, producers and upgrades reset${S.mutations.rootstock ? ' (Rootstock keeps 10% of each producer)' : ''}${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.${S.challenge ? ` This ends the ${G.CHALLENGE_BY_ID[S.challenge].name} challenge, unfinished.` : ''}`),
     ], [{ label: 'Not yet', value: 'no' }, { label: 'Sporulate', value: 'yes', cls: 'prestige-btn' }]);
     if (ans !== 'yes') return;
     const gain = G.prestige(S, Date.now());

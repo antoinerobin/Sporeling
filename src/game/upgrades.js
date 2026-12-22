@@ -38,14 +38,14 @@ export const KEEP_ON_MEMORY = new Set(['click', 'clickSps']); // kinds kept by M
 export const countKind = (s, pred) => { let n = 0; for (const id in s.upgrades) if (pred(UPGRADE_BY_ID[id])) n++; return n; };
 
 export function upgradeUnlocked(s, u) {
-  if (s.upgrades[u.id]) return false;
+  if (s.upgrades[u.id] || s.challenge === 'bare') return false;
   if (u.kind === 'tier') return s.owned[TIERS[u.tier].id] >= u.need;
   if (u.kind === 'synergy') return s.owned[TIERS[u.tier].id] >= 25 && s.owned[TIERS[u.src].id] >= 10;
   return s.runEarned >= u.cost * 0.25;
 }
 
-// Bargain Bloom halves upgrade prices. tick() drops expired buffs, so presence is enough.
-export const upgradeCost = (s, u) => u.cost * (s.buffs.some(b => b.kind === 'discount') ? BUFFS.discount.mult : 1);
+// Bargain Bloom and Lean Growth each halve upgrade prices. tick() drops expired buffs, so presence is enough.
+export const upgradeCost = (s, u) => u.cost * (s.buffs.some(b => b.kind === 'discount') ? BUFFS.discount.mult : 1) * (s.challengesDone.bare ? 0.5 : 1);
 
 export const availableUpgrades = s => UPGRADES.filter(u => upgradeUnlocked(s, u)).sort((a, b) => a.cost - b.cost);
 

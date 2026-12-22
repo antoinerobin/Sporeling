@@ -17,9 +17,10 @@ export function nextSeedAt(s) {
   return Math.pow((have + 1) / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
 }
 
-// Resets spores, producers and upgrades, keeping what the owned mutations keep.
+// Resets spores, producers, upgrades and any challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {
   s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
+  s.challenge = ''; // any new run ends a challenge; startChallenge sets it again
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};
   if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;

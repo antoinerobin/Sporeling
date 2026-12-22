@@ -63,6 +63,10 @@
 
       <ul id="buffs" class="buffs" aria-label="Active effects"></ul>
 
+      <div class="prestige" id="challenge-box" hidden>
+        <div id="challenge-info" class="small"></div>
+        <button id="challenge-quit" type="button" class="btn">Abandon challenge</button>
+      </div>
       <div class="prestige">
         <button id="prestige-btn" type="button" class="btn prestige-btn" disabled>Sporulate</button>
         <div id="prestige-info" class="muted small"></div>
@@ -102,6 +106,9 @@
         <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
         <div id="mutations" class="cards"></div>
         <button type="button" class="btn danger mut-reset" id="mut-reset">Reset mutations</button>
+        <h3 class="feat-group challenges-head">Challenges</h3>
+        <p id="challenges-intro" class="muted small"></p>
+        <div id="challenges" class="cards"></div>
       </div>
       <div class="tabpanel" id="tab-achievements" hidden>
         <p id="ach-summary" class="muted small"></p>

@@ -3,6 +3,7 @@ import * as G from '../game/index.js';
 import { S } from './state.js';
 import { save, saveIfDue } from './save.js';
 import { checkAch } from './feats.js';
+import { checkChallenge } from './challenges.js';
 import { maybeSpawnGlowcap, glowcapOut } from './glowcaps.js';
 import { timeAway } from './offline.js';
 import { render } from './render.js';
@@ -19,6 +20,7 @@ function step() {
   else G.tick(S, dt, now);
   G.markDay(S, new Date(now));
   G.sampleHistory(S, now);
+  checkChallenge();
   checkAch();
   maybeSpawnGlowcap(now);
   saveIfDue(now);

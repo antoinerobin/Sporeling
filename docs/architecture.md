@@ -39,6 +39,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `glowcaps.js` | When glowcaps appear and what catching one does |
 | `prestige.js` | Seeds and sporulating |
 | `void.js` | The second prestige layer |
+| `challenges.js` | Challenge runs and their reward mutations |
 | `stats.js` | The production history and the day streak |
 | `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
 | `state.js` | `newState`, `restore` (loading a save) and save migrations |
@@ -52,8 +53,8 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `UPGRADES` / `UPGRADE_BY_ID` | All 119 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 13 mutations: `id`, `name`, `cost` (in Seeds), `desc`; *Deep Roots* has `repeatable: true` |
 | `ACHIEVEMENTS` | The 74 feats (9 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `CHALLENGES` / `CHALLENGE_BY_ID` | The 3 challenges: `id`, `name`, `rule` (the handicap), `goal` (spores this run), `reward` and `rewardDesc` (the mutation it unlocks). Ids are stored in saves |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
-| `AUTOTAP_PER_SEC` | Taps per second from *Twitching Cap* (2) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
 
 Upgrade `kind` is one of `tier`, `synergy` (+1% to `tier` per `src` producer owned), `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
@@ -81,6 +82,8 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
 | `roots` | *Deep Roots* level (the repeatable mutation is not in `mutations`) |
 | `voidSpores` / `voids` | Spores of the Void / returns to the Void |
+| `challenge` | Id of the active challenge, `''` if none. Every new run clears it; `startChallenge` sets it after |
+| `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `upgradeUnlocked`, `upgradeCost`) |
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
@@ -94,13 +97,14 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Group | Functions |
 | --- | --- |
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
-| Derived values | `growth`, `seedBonus` (10% or 15% per unspent Seed), `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `baseClickValue` (no buffs), `totalRate` (`sps` plus *Twitching Cap* taps), `buffMult` |
+| Derived values | `growth`, `seedBonus` (10% or 15% per unspent Seed), `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `baseClickValue` (no buffs), `totalRate` (`sps` plus *Twitching Cap* taps), `autotapPerSec` (0, 2 or 4), `buffMult` |
 | Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `mutationCost(s, m)`, `mutationOwned(s, m)`, `buyMutation(s, id)` |
-| Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `offlineEfficiency(s)` (0.5 or 1), `earn(s, x)`, `click(s, now)` |
+| Time | `tapsBlocked` (*Hands Tied*), `tick(s, dt, now)`, `applyOffline(s, seconds)`, `offlineEfficiency(s)` (0.5 or 1), `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
 | The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` |
+| Challenges | `challengesUnlocked`, `startChallenge(s, id, now)` (sporulates into it; returns the Seeds gained, or -1), `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
@@ -123,6 +127,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `save.js` | localStorage save, backup slot, autosave, handing over to a newer tab |
 | `colony.js`, `producers.js`, `upgrades.js`, `mutations.js`, `feats.js`, `stats.js`, `options.js` | One per panel or tab |
 | `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations |
+| `challenges.js` | The challenge list (Mutations tab), the active challenge under the mushroom, completion toasts |
 | `glowcaps.js`, `keys.js`, `release-notes.js`, `tabs.js` | Glowcaps on screen, keyboard shortcuts, release notes, tab switching |
 | `offline.js` | Time away and the *Welcome back* dialog |
 | `render.js` | `render()` (everything, skipping closed tabs) and `refreshAll()` (render with caches dropped) |
@@ -131,7 +136,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 **Loop.** `setInterval(step, 100)` in `loop.js`. Each step:
 
 1. Measures the real time since the last step (`dt`). If `dt` is over 300 seconds, the computer slept or the tab was frozen, so it's credited through `applyOffline` and a *Welcome back* dialog. Otherwise `tick` runs normally. Background tabs, which browsers throttle to about one step per minute, stay under that threshold and keep full speed.
-2. Checks feats and shows a toast for each new one.
+2. Completes the active challenge if its goal is reached, then checks feats, with a toast for each.
 3. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
 4. Autosaves every 10 seconds and updates the page title once a second.
 5. Re-renders the page if it's visible.
@@ -144,7 +149,7 @@ When the tab becomes visible again, `step` also runs right away instead of waiti
 
 **Multiple tabs.** Each tab listens for the `storage` event. When another tab writes the save, this tab stops saving and shows *Open in another tab* with a Reload button. The newest tab always wins.
 
-**Analytics.** `index.html` loads GoatCounter (sporeling.goatcounter.com), which counts page views without cookies. `track(name)` sends an event for each sporulation (`sporulate`), each return to the Void (`void`) and each feat unlocked (`feat-<id>`), so the dashboard shows how far players get. It does nothing if the script is blocked or hasn't loaded. GoatCounter ignores `localhost`, so local play isn't counted.
+**Analytics.** `index.html` loads GoatCounter (sporeling.goatcounter.com), which counts page views without cookies. `track(name)` sends an event for each sporulation (`sporulate`), each return to the Void (`void`), each challenge completed (`challenge-<id>`) and each feat unlocked (`feat-<id>`), so the dashboard shows how far players get. It does nothing if the script is blocked or hasn't loaded. GoatCounter ignores `localhost`, so local play isn't counted.
 
 **Dialogs.** One `<dialog>` element is reused through `modal(title, body, actions)`, which returns a promise resolving to the value of the button that closed it (`''` on Escape).
 
@@ -176,6 +181,7 @@ The tests use only Node's built-in test runner and `assert`, and take about 25 s
    - The first Seed arrives between 15 and 75 minutes.
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
 2. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
+   Right when challenges unlock (after run 5), each challenge is played from a copy of that state and must complete in 10 minutes to 6 hours.
 3. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
 
 Re-run it after any change to numbers in `src/game/`.
@@ -186,6 +192,7 @@ Re-run it after any change to numbers in `src/game/`.
 - **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets seven producer upgrades, three feats and a row in the UI.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
+- **Add a challenge.** Append to `CHALLENGES` in `src/game/challenges.js`, then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. The balance test times it.
 - **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
 - **Release a version.** Add an entry at the top of `src/game/releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `src/ui/release-notes.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 

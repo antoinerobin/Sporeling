@@ -5,6 +5,7 @@ import { renderUpgrades, resetUpgrades } from './upgrades.js';
 import { renderPrestige } from './prestige.js';
 import { renderVoid } from './void.js';
 import { renderMutations } from './mutations.js';
+import { renderChallenges, renderChallengeBar } from './challenges.js';
 import { renderFeats, resetFeats } from './feats.js';
 import { renderStats, resetStats } from './stats.js';
 import { tabOpen } from './tabs.js';
@@ -16,7 +17,8 @@ export function render() {
   renderUpgrades(now);
   renderPrestige(now);
   renderVoid();
-  if (tabOpen('mutations')) renderMutations();
+  renderChallengeBar();
+  if (tabOpen('mutations')) { renderMutations(); renderChallenges(); }
   if (tabOpen('achievements')) renderFeats();
   if (tabOpen('stats')) renderStats(now);
 }

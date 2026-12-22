@@ -12,6 +12,7 @@ export function initColony() {
   shroom = $('shroom');
   scenes = [...shroom.querySelectorAll('.scene')];
   shroom.addEventListener('click', e => {
+    if (G.tapsBlocked(S)) return;
     const v = G.click(S, Date.now());
     play('pop');
     let x = e.clientX, y = e.clientY;
@@ -30,7 +31,7 @@ export const focusShroom = () => shroom.focus();
 export function renderColony(now) {
   setText($('spores'), G.fmt(Math.floor(S.spores)));
   setText($('sps'), `${G.fmt(G.totalRate(S, now))} per second`);
-  setText($('tap-value'), `+${G.fmt(G.clickValue(S, now))} per tap`);
+  setText($('tap-value'), G.tapsBlocked(S) ? 'Taps do nothing during Hands Tied' : `+${G.fmt(G.clickValue(S, now))} per tap`);
   setClass(shroom, 'glowing', G.buffMult(S, 'prod', now) > 1);
   setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
   // Each scenery layer shows while its producer is owned.

@@ -3,6 +3,7 @@ import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
 import { mutationRefund, applyHeadstart } from './mutations.js';
 import { bestValueTier, buyTier } from './producers.js';
+import { seasonIndex } from './seasons.js';
 
 export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first Seed
 export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
@@ -22,7 +23,7 @@ export function nextSeedAt(s) {
 
 // Resets spores, producers, upgrades and any challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {
-  s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
+  s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.runPlay = s.playTime; s.history = []; s.historyAt = 0;
   s.challenge = ''; // any new run ends a challenge; startChallenge sets it again
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};
@@ -41,6 +42,7 @@ function voidHeadstart(s) {
 export function prestige(s, now) {
   const gain = seedsPending(s);
   if (gain < 1) return 0;
+  s.sporSeasons |= 1 << seasonIndex(s);
   s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.cycleRuns++; s.lastGain = gain;
   s.runs = [...s.runs, { sec: Math.max(0, (now - s.runStart) / 1000), seeds: gain }].slice(-RUNS_MAX);
   newRun(s, now);

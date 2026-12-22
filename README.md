@@ -13,10 +13,12 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **14 producers**, from a humble Hypha to the Abyssal Bloom that only grows after the Void, with buy ×1 / ×10 / ×100 / Max.
 - **127 upgrades**: producer milestones, producer synergies, stronger taps, taps that scale with your production, colony-wide boosts.
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
+- **Seasons**: every 15 minutes the forest turns, doubling a different set of producers and favouring a different glowcap.
+- **Daily forage**: once a day, a bonus of 30 minutes of production. Come back on consecutive days for up to +30% production.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
 - **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, a head start on every run, and mutations kept through the Void.
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
-- **72 feats** (achievements) plus 10 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **74 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text.
 - Light and dark themes, phone layout, keyboard play, reduced-motion support.

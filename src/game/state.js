@@ -34,6 +34,9 @@ export function newState(now) {
     challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
     lastDay: '', dayStreak: 0,
+    forageDay: '', forageStreak: 0, // daily forage (forage.js)
+    glowSeasons: 0, sporSeasons: 0, // bitmasks of seasons with a glowcap caught / a sporulation, for the season feats
+    runPlay: 0, // playTime when this run started
     history: [], historyAt: 0, // base spores/sec sampled every minute this run, for the Stats chart
     runs: [], // last RUNS_MAX sporulations, oldest first: { sec, seeds }
     buffs: [],
@@ -50,6 +53,10 @@ export function restore(data, now) {
   for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
   for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'seedEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
     'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids', 'cycleRuns']) s[k] = num(data[k]);
+  s.runPlay = typeof data.runPlay === 'number' ? Math.min(num(data.runPlay), s.playTime) : s.playTime; // older saves: the run starts now
+  for (const k of ['glowSeasons', 'sporSeasons']) s[k] = Math.floor(num(data[k])) & 15;
+  s.forageStreak = Math.min(Math.floor(num(data.forageStreak)), 1e4);
+  if (typeof data.forageDay === 'string' && data.forageDay.length < 40) s.forageDay = data.forageDay;
   if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
   if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
   if (Array.isArray(data.voidRuns)) s.voidRuns = data.voidRuns.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), runs: num(r.runs), seeds: num(r.seeds), gain: num(r.gain) }));

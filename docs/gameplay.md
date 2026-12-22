@@ -6,6 +6,8 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 - [Producers](#producers)
 - [Upgrades](#upgrades)
 - [Glowcaps](#glowcaps)
+- [Seasons](#seasons)
+- [Daily forage](#daily-forage)
 - [Sporulating and Seeds](#sporulating-and-seeds)
 - [Mutations](#mutations)
 - [The Void](#the-void)
@@ -104,6 +106,27 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 Once you own a Spore of the Void, 2% of glowcaps are a **Void Rift**: production ×(1 + Spores of the Void) for 60 seconds, on top of *Bioluminescence*. The other effects share the remaining 98% in the same proportions.
 
 *Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. While *Bioluminescence* runs the mushroom glows, and during *Spore Storm* it throws sparks (they hold still with reduced motion or visual effects off). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
+
+## Seasons
+
+The forest turns through spring, summer, autumn and winter, one season every 15 minutes of play. Offline time counts, so the season keeps turning while you're away. A full year is one hour. Under the mushroom, a line shows the current season, the producers it boosts and the time left.
+
+Each season doubles every fourth producer and doubles the odds of one glowcap effect:
+
+| Season | Producers ×2 | Glowcap effect ×2 |
+| --- | --- | --- |
+| 🌸 Spring | Hypha, Fairy Ring, Planetary Bloom, Spore Singularity | Spontaneous Growth |
+| ☀️ Summer | Puffball, Lichen Colony, Cosmic Spore, Abyssal Bloom | Bioluminescence |
+| 🍂 Autumn | Toadstool, Fungal Grove, Nebula Mycelium | Windfall |
+| ❄️ Winter | Mycelial Mat, Hive Mind, Void Truffle | Spore Storm |
+
+A boosted producer shows the season's icon next to its name. When the best-value producer is boosted, the tab title starts with the season's icon. A doubled glowcap effect takes its share from the others: in autumn, Windfall is 70 of 135, about 52%.
+
+The scenery follows the season: blossoms in spring, a sun in summer, falling leaves in autumn, snow on the cap in winter. The petals, leaves and snowflakes hold still with reduced motion or visual effects off.
+
+## Daily forage
+
+Once per calendar day (local time), the **Forage** button under the mushroom gives 30 minutes of your base production (at least 100 spores). Foraging on consecutive days builds a streak: each day of it adds +1% production, up to +30%. Miss a day and the streak drops to 0. The next forage starts it again at 1.
 
 ## Sporulating and Seeds
 
@@ -214,7 +237,7 @@ After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting o
 
 ## Feats
 
-There are 72 feats, plus 10 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 74 feats, plus 11 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -226,6 +249,7 @@ There are 72 feats, plus 10 hidden ones. Each one adds +1% production (+2% with 
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
 | The Void | 1, 3 and 5 Spores of the Void (Into the Dark, Hollow Echo, Abyssal), and a Void cycle under 2 hours (Quick Return). A cycle runs from one return to the Void to the next; the first one starts with the game |
+| Seasons | Catch a glowcap in every season (Four Lights), sporulate in every season (Turn of the Year), and a hidden one |
 
 The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
 
@@ -239,8 +263,10 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × 1.25 ^ (Deep Roots level)
                   × 2 ^ (Spores of the Void)
                   × 2 if Rich Soil, × 0.5 during Thin Soil
+                  × (1 + 1% × forage streak, at most 30 days)
 
 one producer      = base output × 2 ^ (its producer upgrades)
+                  × 2 if the season boosts it
                   × Π (1 + 0.01 × owned of the synergy partner), per synergy bought
                   × global multiplier
 spores per second = Σ owned × one producer × active Bioluminescence (×7)
@@ -259,6 +285,7 @@ When you come back after at least 30 seconds away, you get your production for t
 - With *Dormancy*: **100%**, for up to **72 hours**.
 - *Deep Hibernation* doubles the time limit.
 - *Twitching Cap* taps count too.
+- Seasons keep turning, and each one boosts its producers for the time it lasts.
 
 A *Welcome back* message tells you how long you were away and what you earned, plus any feats it unlocked and the Seeds you can now sporulate for. The same rules apply if the tab stays open but the computer sleeps or the tab is frozen for more than 5 minutes. Normal background tabs keep growing at full speed.
 
@@ -283,4 +310,4 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Everything else | Click | <kbd>Tab</kbd> to move, <kbd>Enter</kbd> to press |
 | Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
-*Options* also picks how big numbers show: suffixes (1.23 M), scientific (1.23e6) or engineering (12.34e15, exponents in steps of 3). It has a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse and the mushroom's glow and sparks). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.
+*Options* also picks how big numbers show: suffixes (1.23 M), scientific (1.23e6) or engineering (12.34e15, exponents in steps of 3). It has a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse, the mushroom's glow and sparks, and the falling petals, leaves and snow). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.

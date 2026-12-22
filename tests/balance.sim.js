@@ -54,7 +54,8 @@ test('balance: first runs, later runs and the Void', () => {
     }
     console.log(`void cycle ${cycle}: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (previous: ${fmtT(prev)})`);
     assert(G.voidPending(s) >= 1, `void cycle ${cycle} stalled`);
-    assert(t <= prev, `void cycle ${cycle} should not take longer than the one before`);
+    // 10% slack: seasons (×2 to every 4th producer, 15 minutes each) shift where a cycle's runs land.
+    assert(t <= prev * 1.1, `void cycle ${cycle} should not take much longer than the one before`);
     assert(t > 3600, `void cycle ${cycle} should take more than an hour`);
     prev = t;
     G.goVoid(s, 0);

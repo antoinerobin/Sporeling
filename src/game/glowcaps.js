@@ -4,6 +4,7 @@ import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { baseSps } from './production.js';
 import { earn } from './earning.js';
 import { fmt } from './format.js';
+import { season, seasonIndex } from './seasons.js';
 
 export function glowDelayMs(s, rng) {
   let sec = 60 + rng() * 120;
@@ -15,6 +16,7 @@ export function glowDelayMs(s, rng) {
 // Returns { msg, chain }: chain means another glowcap should appear right away.
 export function collectGlowcap(s, now, rng) {
   s.glowcaps++;
+  s.glowSeasons |= 1 << seasonIndex(s);
   const timed = kind => { const ms = BUFFS[kind].ms * buffDurMult(s); addBuff(s, kind, now + ms); return Math.round(ms / 1000); };
   let roll = rng();
   // Void Rift: 2% once you own a Spore of the Void; the other effects share the remaining 98% as before.
@@ -22,19 +24,25 @@ export function collectGlowcap(s, now, rng) {
     if (roll < 0.02) return { msg: `Void Rift! Production ×${1 + s.voidSpores} for ${timed('rift')}s` };
     roll = (roll - 0.02) / 0.98;
   }
-  if (roll < 0.45) return { msg: `Bioluminescence! Production ×7 for ${timed('prod')}s` };
-  if (roll < 0.8) {
+  // Odds out of 100; the season doubles its effect's weight.
+  const table = [['prod', 45], ['windfall', 35], ['storm', 10], ['growth', 4], ['discount', 3], ['chain', 3]]
+    .map(([k, w]) => [k, k === season(s).glow ? 2 * w : w]);
+  roll *= table.reduce((sum, [, w]) => sum + w, 0);
+  let pick = 'chain';
+  for (const [k, w] of table) { if (roll < w) { pick = k; break; } roll -= w; }
+  if (pick === 'prod') return { msg: `Bioluminescence! Production ×7 for ${timed('prod')}s` };
+  if (pick === 'windfall') {
     const gain = Math.max(13, Math.min(s.spores * 0.15, baseSps(s) * 900));
     earn(s, gain);
     return { msg: `Windfall! +${fmt(gain)} spores` };
   }
-  if (roll < 0.9) return { msg: `Spore Storm! Taps ×50 for ${timed('click')}s` };
-  if (roll < 0.94) {
+  if (pick === 'storm') return { msg: `Spore Storm! Taps ×50 for ${timed('click')}s` };
+  if (pick === 'growth') {
     let i = TIERS.length - 1;
     while (i > 0 && !s.owned[TIERS[i].id]) i--;
     s.owned[TIERS[i].id] += 10;
     return { msg: `Spontaneous Growth! +10 ${TIERS[i].name}` };
   }
-  if (roll < 0.97) return { msg: `Bargain Bloom! Upgrades half price for ${timed('discount')}s` };
+  if (pick === 'discount') return { msg: `Bargain Bloom! Upgrades half price for ${timed('discount')}s` };
   return { msg: 'Glow Chain! Another glowcap is coming…', chain: true };
 }

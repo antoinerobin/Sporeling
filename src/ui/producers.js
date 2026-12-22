@@ -76,7 +76,8 @@ export function renderProducers(now) {
       return;
     }
     if (!visible) return;
-    setText(r.name, t.name); setText(r.icon, t.icon);
+    const boost = G.seasonBoosted(S, i) ? G.season(S) : null;
+    setText(r.name, boost ? `${t.name} ${boost.icon}×2` : t.name); setText(r.icon, t.icon);
     const owned = S.owned[t.id];
     const n = buyMode === 'max' ? Math.max(1, G.maxAffordable(S, i)) : buyMode;
     const cost = G.costOf(S, i, n);
@@ -88,7 +89,7 @@ export function renderProducers(now) {
     setText(r.rate, owned ? `${gainText} · ${fmt(unit * owned)}/s now (${Math.floor(unit * owned / total * 100)}%)` : gainText);
     setClass(r.b, 'poor', cost > S.spores);
     setClass(r.b, 'best', i === best);
-    r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores, ${gainText}.${i === best ? ' Best value.' : ''}`);
+    r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores, ${gainText}.${i === best ? ' Best value.' : ''}${boost ? ` Doubled in ${boost.name}.` : ''}`);
     r.b.title = t.flavor;
   });
 }

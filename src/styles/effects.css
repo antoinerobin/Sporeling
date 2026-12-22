@@ -24,7 +24,7 @@
 .toast.glow { border-color: var(--glow); }
 .toast.out { animation: fadeOut .4s forwards; }
 
-body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body.no-effects .shroom svg, body.no-effects .sparks circle { animation: none !important; }
+body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body.no-effects .shroom svg, body.no-effects .sparks circle, body.no-effects .season .fall { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .floater, .glowcap, .toast, .shroom, .shroom svg, .sparks circle, .nudge { animation: none !important; transition: none !important; }
+  .floater, .glowcap, .toast, .shroom, .shroom svg, .sparks circle, .season .fall, .nudge { animation: none !important; transition: none !important; }
 }

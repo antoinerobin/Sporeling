@@ -2,6 +2,13 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.5.0', date: '2026-12-22', notes: [
+    'Seasons: the forest turns every 15 minutes of play, offline time included. Each season doubles every fourth producer and the odds of one glowcap effect (spring Spontaneous Growth, summer Bioluminescence, autumn Windfall, winter Spore Storm).',
+    'A line under the mushroom shows the season, what it boosts and the time left. Boosted producers carry the season\'s icon, and so does the tab title when the best buy is boosted.',
+    'Seasonal scenery: blossoms in spring, a sun in summer, falling leaves in autumn, snow on the cap in winter.',
+    'Daily forage: once a day, a Forage button gives 30 minutes of production. Each consecutive day adds +1% production, up to +30%. Miss a day and the streak resets.',
+    'Three season feats, one of them hidden: a glowcap caught in every season, a sporulation in every season, and a secret one.',
+  ] },
   { version: '0.4.0', date: '2026-12-22', notes: [
     'Void milestones: a list under the Void button shows every perk and the next goal. New perks: Spore Bank and Dormancy kept through the Void (2nd Spore of the Void), every run starts with 1 Seed\'s worth of producers (3rd), and 10% of Deep Roots levels kept through the Void (4th).',
     'Abyssal Bloom, a 14th producer that only grows once you own a Spore of the Void, with its own upgrades, synergy and feats.',

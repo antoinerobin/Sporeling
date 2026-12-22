@@ -7,7 +7,7 @@ import { play } from './sound.js';
 import { track } from './analytics.js';
 
 // Feat groups, keyed by the first letter of the feat id (see src/game/achievements.js).
-const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', m: 'Mutations', v: 'The Void', h: 'Hidden' };
+const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', m: 'Mutations', v: 'The Void', s: 'Seasons', h: 'Hidden' };
 let shownCount = -1;
 export const resetFeats = () => { shownCount = -1; };
 

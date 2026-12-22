@@ -4,6 +4,7 @@ import { TIERS } from './tiers.js';
 import { MUTATIONS, mutationOwned } from './mutations.js';
 import { baseSps } from './production.js';
 import { fmt } from './format.js';
+import { SEASON_SEC } from './seasons.js';
 
 export const ACHIEVEMENTS = [];
 // desc can be a function, so numbers follow the notation setting.
@@ -29,6 +30,9 @@ const mutationsOwned = s => MUTATIONS.filter(m => mutationOwned(s, m)).length;
   .forEach(([n, name]) => ach(`v${n}`, name, `Earn ${n} Spore${n > 1 ? 's' : ''} of the Void.`, s => s.voidSpores >= n));
 ach('vFast', 'Quick Return', 'Complete a Void cycle in under 2 hours.', s => s.bestVoid > 0 && s.bestVoid < 7200);
 ach('vBare', 'Empty-Handed', 'Return to the Void with no mutations bought.', s => s.bareVoid, true);
+ach('sGlow', 'Four Lights', 'Catch a glowcap in every season.', s => s.glowSeasons === 15);
+ach('sSpor', 'Turn of the Year', 'Sporulate in every season.', s => s.sporSeasons === 15);
+ach('sYear', 'Full Circle', 'Stay in one run for a whole year (four seasons).', s => s.playTime - s.runPlay >= 4 * SEASON_SEC, true);
 // Hidden feats: name and condition stay secret until unlocked.
 ach('hAnswer', 'The Answer', 'Own exactly 42 Hyphae.', s => s.owned.hypha === 42, true);
 ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new Date().getHours() === 3, true);

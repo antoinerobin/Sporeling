@@ -65,12 +65,26 @@
           <circle cx="62" cy="70" r="12" fill="#fff4e6"/><circle cx="110" cy="52" r="9" fill="#fff4e6"/>
           <circle cx="146" cy="82" r="13" fill="#fff4e6"/><circle cx="92" cy="94" r="7" fill="#fff4e6"/>
           <circle cx="40" cy="98" r="6" fill="#fff4e6"/>
+          <!-- The season, in front of the mushroom: one group shows at a time (src/ui/colony.js). -->
+          <g class="season" data-season="0" hidden fill="#ffc6dc"><circle cx="58" cy="188" r="4"/><circle cx="140" cy="190" r="3.5"/><circle cx="182" cy="182" r="3"/><circle cx="58" cy="188" r="1.5" fill="#ffe680"/><circle cx="140" cy="190" r="1.3" fill="#ffe680"/>
+            <circle class="fall" cx="34" cy="8" r="3"/><circle class="fall" cx="150" cy="4" r="2.5"/><circle class="fall" cx="96" cy="0" r="2.8"/><circle class="fall" cx="186" cy="14" r="2.2"/></g>
+          <g class="season" data-season="1" hidden><circle cx="178" cy="20" r="13" fill="#ffd35a" opacity=".85"/><circle cx="178" cy="20" r="19" fill="none" stroke="#ffd35a" stroke-width="2" stroke-dasharray="3 5" opacity=".6"/></g>
+          <g class="season" data-season="2" hidden fill="#d9792b"><ellipse cx="52" cy="190" rx="6" ry="3" transform="rotate(-20 52 190)"/><ellipse cx="124" cy="192" rx="5" ry="2.5" fill="#b8452c" transform="rotate(15 124 192)"/><ellipse cx="170" cy="188" rx="5.5" ry="2.8" fill="#e3a53a"/>
+            <ellipse class="fall" cx="28" cy="6" rx="4.5" ry="2.2"/><ellipse class="fall" cx="160" cy="2" rx="4" ry="2" fill="#b8452c"/><ellipse class="fall" cx="104" cy="0" rx="4.2" ry="2.1" fill="#e3a53a"/></g>
+          <g class="season" data-season="3" hidden fill="#f4fbff"><path d="M28 74 Q36 34 100 30 Q164 34 172 74 Q156 64 140 70 Q122 60 104 68 Q86 58 68 68 Q48 60 28 74 Z" opacity=".9"/>
+            <circle class="fall" cx="30" cy="6" r="2.4"/><circle class="fall" cx="88" cy="0" r="2"/><circle class="fall" cx="146" cy="4" r="2.6"/><circle class="fall" cx="188" cy="10" r="1.8"/></g>
           <g class="sparks"><circle cx="30" cy="30" r="4"/><circle cx="170" cy="40" r="3"/><circle cx="100" cy="12" r="3.5"/><circle cx="186" cy="110" r="3"/><circle cx="14" cy="120" r="3.5"/><circle cx="150" cy="150" r="2.5"/><circle cx="50" cy="150" r="2.5"/></g>
         </svg>
       </button>
       <div id="tap-value" class="muted small">+1 per tap</div>
+      <div id="season" class="small"></div>
 
       <ul id="buffs" class="buffs" aria-label="Active effects"></ul>
+
+      <div class="forage">
+        <button id="forage-btn" type="button" class="btn">Forage</button>
+        <div id="forage-info" class="muted small"></div>
+      </div>
 
       <div class="prestige" id="challenge-box" hidden>
         <div id="challenge-info" class="small"></div>

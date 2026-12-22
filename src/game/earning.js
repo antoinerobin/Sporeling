@@ -1,5 +1,6 @@
 // Gaining spores: taps, time passing, and time away.
 import { baseSps, baseClickValue, clickValue, totalRate, autotapPerSec } from './production.js';
+import { seasonLeft } from './seasons.js';
 
 const OFFLINE_MIN_SECONDS = 30;
 
@@ -21,18 +22,17 @@ export function click(s, now) {
   return v;
 }
 
-// Advances dt seconds ending at `now` (epoch ms), splitting at buff expiries so a long
-// gap never applies a short buff to the whole span.
+// Advances dt seconds ending at `now` (epoch ms), splitting at buff expiries and season changes,
+// so a long gap never applies a short buff, or one season's boost, to the whole span.
 export function tick(s, dt, now) {
   if (!(dt > 0)) return;
-  s.playTime += dt;
   let t = now - dt * 1000;
   while (dt > 1e-9) {
     s.buffs = s.buffs.filter(b => b.until > t);
     const nextEnd = s.buffs.reduce((m, b) => Math.min(m, b.until), Infinity);
-    const span = Math.min(dt, (nextEnd - t) / 1000);
+    const span = Math.min(dt, (nextEnd - t) / 1000, seasonLeft(s));
     earn(s, totalRate(s, t) * span);
-    t += span * 1000; dt -= span;
+    s.playTime += span; t += span * 1000; dt -= span;
   }
   s.buffs = s.buffs.filter(b => b.until > now);
 }
@@ -45,10 +45,13 @@ export function applyOffline(s, seconds) {
   if (seconds < OFFLINE_MIN_SECONDS) return { gain: 0, seconds: 0 };
   const cap = (s.mutations.dormancy ? 72 * 3600 : 24 * 3600) * (s.mutations.hibernate ? 2 : 1);
   const credited = Math.min(seconds, cap);
-  let rate = baseSps(s);
-  rate += baseClickValue(s) * autotapPerSec(s);
-  const gain = rate * credited * offlineEfficiency(s);
+  let gain = 0;
+  // One step per season: at most 576 for 144h away.
+  for (let left = credited; left > 1e-9;) {
+    const span = Math.min(left, seasonLeft(s));
+    gain += (baseSps(s) + baseClickValue(s) * autotapPerSec(s)) * span * offlineEfficiency(s);
+    s.playTime += span; left -= span;
+  }
   earn(s, gain);
-  s.playTime += credited;
   return { gain, seconds: credited };
 }

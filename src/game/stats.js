@@ -1,5 +1,6 @@
 // Statistics that need upkeep: the production chart and the day streak.
 import { baseSps } from './production.js';
+import { expireForage } from './forage.js';
 
 export const HISTORY_MAX = 240; // ponytail: last 4h of a run only; downsample older points if longer charts matter
 
@@ -18,4 +19,5 @@ export function markDay(s, d) {
   const y = new Date(d); y.setDate(y.getDate() - 1);
   s.dayStreak = s.lastDay === y.toDateString() ? s.dayStreak + 1 : 1;
   s.lastDay = day;
+  expireForage(s, d);
 }

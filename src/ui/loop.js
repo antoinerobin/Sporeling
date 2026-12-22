@@ -28,7 +28,9 @@ function step() {
   checkAch();
   maybeSpawnGlowcap(now);
   saveIfDue(now);
-  if (now - titleAt > 1000) { titleAt = now; document.title = `${glowcapOut() ? '✨ Glowcap! · ' : ''}${G.fmt(Math.floor(S.spores))} spores · Sporeling`; }
+  if (now - titleAt > 1000) { titleAt = now; const best = G.bestValueTier(S);
+    // The season's icon when the best-value producer is one it boosts: a hint to buy now.
+    document.title = `${glowcapOut() ? '✨ Glowcap! · ' : ''}${best >= 0 && G.seasonBoosted(S, best) ? G.season(S).icon + ' ' : ''}${G.fmt(Math.floor(S.spores))} spores · Sporeling`; }
   if (!document.hidden) render();
 }
 

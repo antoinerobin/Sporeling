@@ -2,15 +2,18 @@
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, countKind } from './upgrades.js';
 import { buffMult, prodBuff } from './buffs.js';
+import { seasonBoosted } from './seasons.js';
 
 // Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
 export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
 
 export const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10); // per unspent Seed
 export const featBonus = s => (s.mutations.mycorrhiza ? 0.02 : 0.01); // per feat
+export const forageBonus = s => 0.01 * Math.min(s.forageStreak, 30); // daily forage streak (forage.js)
 
 export function globalMult(s) {
   let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
+  m *= 1 + forageBonus(s);
   m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
   if (s.mutations.hyperbloom) m *= 3;
   m *= Math.pow(1.25, s.roots);
@@ -20,9 +23,10 @@ export function globalMult(s) {
   return m;
 }
 
-// Production of one unit of tier i, before buffs.
+// Production of one unit of tier i, before buffs (the season's ×2 included).
 export function tierUnitRate(s, i) {
   let m = Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i));
+  if (seasonBoosted(s, i)) m *= 2;
   for (const id in s.upgrades) { const u = UPGRADE_BY_ID[id]; if (u.kind === 'synergy' && u.tier === i) m *= 1 + 0.01 * s.owned[TIERS[u.src].id]; }
   return TIERS[i].rate * m * globalMult(s);
 }

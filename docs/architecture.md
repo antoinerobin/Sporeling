@@ -173,9 +173,9 @@ If you change the state shape, keep `restore` able to read older saves: it start
 npm test        # or: node --test
 ```
 
-The tests use only Node's built-in test runner and `assert`, and take about 25 seconds (the balance simulation; the rest is instant). Each file in `tests/` covers one file of `src/game/`, for example `format.test.js` the `fmt` edge cases and `state.test.js` how `restore` sanitises saves and migrates old ones.
+The tests use only Node's built-in test runner and `assert`, and are instant. The balance simulation is not part of `npm test`, so CI and deploys skip it: run `npm run balance` (about 25 seconds) locally when you add or rebalance a game feature. Each file in `tests/` covers one file of `src/game/`, for example `format.test.js` the `fmt` edge cases and `state.test.js` how `restore` sanitises saves and migrates old ones.
 
-`tests/balance.test.js` plays one simulated player from a fresh game to the Void, using the greedy bot in `tests/bot.js`:
+`tests/balance.sim.js` (`npm run balance`) plays one simulated player from a fresh game to the Void, using the greedy bot in `tests/bot.js`:
 
 1. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*. It asserts that:
    - The first Seed arrives between 15 and 75 minutes.
@@ -184,15 +184,15 @@ The tests use only Node's built-in test runner and `assert`, and take about 25 s
    Right when challenges unlock (after run 5), each challenge is played from a copy of that state and must complete in 10 minutes to 6 hours.
 3. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
 
-Re-run it after any change to numbers in `src/game/`.
+Run it after any change to numbers in `src/game/`.
 
 ## Common changes
 
-- **Rebalance a producer or upgrade.** Edit its numbers in `TIERS`, `TIER_STEPS` or the upgrade lists in `src/game/tiers.js` and `src/game/upgrades.js`, then run `npm test`.
+- **Rebalance a producer or upgrade.** Edit its numbers in `TIERS`, `TIER_STEPS` or the upgrade lists in `src/game/tiers.js` and `src/game/upgrades.js`, then run `npm run balance`.
 - **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets seven producer upgrades, three feats and a row in the UI.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
-- **Add a challenge.** Append to `CHALLENGES` in `src/game/challenges.js`, then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. The balance test times it.
+- **Add a challenge.** Append to `CHALLENGES` in `src/game/challenges.js`, then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
 - **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
 - **Release a version.** Add an entry at the top of `src/game/releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `src/ui/release-notes.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 

@@ -49,10 +49,16 @@ Saves are stored per site, so progress on the live site and on a local copy are 
 
 ## Tests and balance check
 
-The game rules live in `src/game/`, which also loads in Node. The tests in `tests/` check the core math and run a simulated player from a fresh game to the Void:
+The game rules live in `src/game/`, which also loads in Node. The tests in `tests/` check the core math (CI runs these before each deploy):
 
 ```sh
 npm test
+```
+
+The balance check plays a simulated player from a fresh game to the Void. It is slow, so it runs only locally, when you add or rebalance a game feature:
+
+```sh
+npm run balance
 ```
 
 ```

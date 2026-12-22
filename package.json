@@ -5,6 +5,7 @@
   "description": "An idle game about growing a fungal colony. No dependencies, no build step.",
   "scripts": {
     "test": "node --test",
+    "balance": "node --test tests/balance.sim.js",
     "start": "python3 -m http.server 8000"
   },
   "license": "MIT"

@@ -1,4 +1,4 @@
-// Balance simulation: one player from a fresh game through ten sporulations and a return to the Void.
+// Balance simulation (npm run balance, local only: npm test and CI skip it): one player from a fresh game through ten sporulations and a return to the Void.
 // Prints each milestone, so you can watch the curve after changing numbers. TAPS=0 tests pure idle play.
 import { test } from 'node:test';
 import assert from 'node:assert';

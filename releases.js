@@ -3,6 +3,9 @@
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 (function (root) {
   const RELEASES = [
+    { version: '0.1.1', date: '2026-12-22', notes: [
+      'Visits and milestones (sporulations, returns to the Void, feats) are now counted anonymously with GoatCounter, to see how far players get. No cookies, nothing personal.',
+    ] },
     { version: '0.1.0', date: '2026-12-21', notes: [
       'The Void: a second prestige layer. From 1,000 Seeds, trade your Seeds and mutations for Spores of the Void, which double production and add +50% Seeds per sporulation, forever.',
       'Reset mutations: get every Seed back and try another build. It sporulates, so it costs the current run.',

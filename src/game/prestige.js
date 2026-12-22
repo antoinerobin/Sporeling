@@ -2,10 +2,13 @@
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
 import { mutationRefund, applyHeadstart } from './mutations.js';
+import { bestValueTier, buyTier } from './producers.js';
 
 export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first Seed
 export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
 export const RUNS_MAX = 10;   // sporulations kept in s.runs
+// Spores of the Void needed for each permanent perk (the automation ones are AUTO_UNLOCK in auto.js).
+export const VOID_PERK_AT = { keep: 2, headstart: 3, roots: 4 };
 
 // Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%.
 export const seedMult = s => 1 + 0.5 * s.voidSpores;
@@ -26,12 +29,19 @@ export function newRun(s, now) {
   if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
   s.upgrades = keep;
   if (s.mutations.headstart) applyHeadstart(s);
+  if (s.voidSpores >= VOID_PERK_AT.headstart) voidHeadstart(s);
+}
+
+// Spends 1 Seed's worth of spores (SEED_BASE) on producers, best value first; what can't buy one more stays banked.
+function voidHeadstart(s) {
+  s.spores += SEED_BASE;
+  for (let i; (i = bestValueTier(s)) >= 0 && buyTier(s, i, 1);) ;
 }
 
 export function prestige(s, now) {
   const gain = seedsPending(s);
   if (gain < 1) return 0;
-  s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
+  s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.cycleRuns++; s.lastGain = gain;
   s.runs = [...s.runs, { sec: Math.max(0, (now - s.runStart) / 1000), seeds: gain }].slice(-RUNS_MAX);
   newRun(s, now);
   return gain;

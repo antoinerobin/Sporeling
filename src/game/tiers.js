@@ -13,4 +13,6 @@ export const TIERS = [
   { id: 'nebula',    name: 'Nebula Mycelium',   icon: '🌠', cost: 2.4e12, rate: 7e7,   flavor: 'Threads strung between stars, glowing faintly.' },
   { id: 'void',      name: 'Void Truffle',      icon: '🕳️', cost: 4.2e13, rate: 5e8,   flavor: 'Grows in the dark between galaxies. Tastes of nothing.' },
   { id: 'singular',  name: 'Spore Singularity', icon: '🌀', cost: 7.5e14, rate: 3.6e9, flavor: 'Every spore that ever was, folded into a point.' },
+  // void: only appears once you own a Spore of the Void.
+  { id: 'abyss',     name: 'Abyssal Bloom',     icon: '🌑', cost: 1.3e16, rate: 2.6e10, flavor: 'It came back from the Void, hungrier.', void: true },
 ];

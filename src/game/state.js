@@ -10,10 +10,11 @@ import { CHALLENGE_BY_ID } from './challenges.js';
 import { SEEDS_X, MINUTES, clamp } from './auto.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const MIGRATIONS = {
   1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
   2: d => ({ ...d, seedEarned: d.lifetimeEarned }), // v2 had no Void: Seeds counted every spore ever earned
+  3: d => ({ ...d, cycleRuns: d.voids ? 0 : d.prestiges }), // v3 didn't count sporulations per Void cycle
 };
 
 export function newState(now) {
@@ -27,6 +28,7 @@ export function newState(now) {
     seeds: 0, seedsTotal: 0, prestiges: 0, lastGain: 0, roots: 0,
     voidSpores: 0, voids: 0, // second prestige layer
     voidStart: now, bestVoid: 0, bareVoid: false, // this Void cycle's start, fastest cycle (sec), a Void with no mutations
+    cycleRuns: 0, voidRuns: [], // sporulations this Void cycle; last RUNS_MAX cycles, oldest first: { sec, runs, seeds, gain }
     auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30 }, // automation toggles (src/game/auto.js)
     autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
     challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
@@ -47,9 +49,10 @@ export function restore(data, now) {
   const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
   for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
   for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'seedEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
-    'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids']) s[k] = num(data[k]);
+    'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids', 'cycleRuns']) s[k] = num(data[k]);
   if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
   if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
+  if (Array.isArray(data.voidRuns)) s.voidRuns = data.voidRuns.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), runs: num(r.runs), seeds: num(r.seeds), gain: num(r.gain) }));
   if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
   s.runClicks = num(data.runClicks);
   s.bestVoid = num(data.bestVoid);

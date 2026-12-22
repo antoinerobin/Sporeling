@@ -20,3 +20,36 @@ test('the Void: second prestige layer', () => {
   const back = G.restore(JSON.parse(JSON.stringify(s)), 0);
   assert(back.voidSpores === 2 && back.voids === 1 && back.seedEarned === G.SEED_BASE);
 });
+
+test('Void milestones: kept mutations, Deep Roots and a head start', () => {
+  const s = G.newState(0); s.seedsTotal = 1000; s.mutations = { headstart: true, dormancy: true, hyperbloom: true }; s.roots = 30;
+  G.goVoid(s, 0); // 1 Spore of the Void: nothing kept yet
+  assert(!Object.keys(s.mutations).length && s.roots === 0);
+  s.seedsTotal = 1e4; s.mutations = { headstart: true, dormancy: true, hyperbloom: true }; s.roots = 30;
+  G.goVoid(s, 0); // 2: Spore Bank and Dormancy kept
+  assert.deepStrictEqual(s.mutations, { headstart: true, dormancy: true });
+  assert(s.roots === 0 && s.owned.hypha === 10 && s.spores === 0);
+  s.voidSpores = 3; s.seedsTotal = 1e7; s.roots = 30;
+  G.goVoid(s, 0); // 4: 10% of Deep Roots, and every run starts with 1 Seed's worth of producers
+  assert(s.roots === 3 && s.spores < G.SEED_BASE / 10 && s.owned.hypha > 10 && G.TIERS.filter(t => s.owned[t.id]).length >= 4);
+  assert(G.VOID_MILESTONES.length === 6 && G.VOID_MILESTONES.every((m, i, a) => !i || a[i - 1].at <= m.at));
+});
+
+test('Void cycles in run history', () => {
+  const s = G.newState(0);
+  s.seedEarned = G.SEED_BASE; G.prestige(s, 0); G.prestige(s, 0); s.seedEarned *= 1e10; G.prestige(s, 0);
+  s.seedsTotal = 2000; G.goVoid(s, 3600e3);
+  assert.deepStrictEqual(s.voidRuns, [{ sec: 3600, runs: 2, seeds: 2000, gain: 1 }]);
+  assert.strictEqual(s.cycleRuns, 0);
+  const back = G.restore(JSON.parse(JSON.stringify({ ...s, voidRuns: [...s.voidRuns, null, { sec: 'x' }] })), 0);
+  assert.deepStrictEqual(back.voidRuns, [...s.voidRuns, { sec: 0, runs: 0, seeds: 0, gain: 0 }]);
+  assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, version: 3, prestiges: 7 }, 0).cycleRuns, 7); // migrated
+});
+
+test('the 14th producer appears only after the Void', () => {
+  const s = G.newState(0), i = G.TIERS.length - 1;
+  s.owned[G.TIERS[i - 1].id] = 1; s.runEarned = 1e30;
+  assert(G.TIERS[i].void && G.tierLocked(s, i) && !G.tierVisible(s, i));
+  s.voidSpores = 1; assert(G.tierVisible(s, i));
+  assert(G.UPGRADE_BY_ID[`y${i - 4}`].src === i); // its synergy
+});

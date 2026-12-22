@@ -61,7 +61,7 @@ export function renderProducers(now) {
   G.TIERS.forEach((t, i) => {
     const r = rows[i];
     const visible = G.tierVisible(S, i);
-    const mystery = !visible && !shownMystery; // the next undiscovered producer shows as ???
+    const mystery = !visible && !shownMystery && !G.tierLocked(S, i); // the next undiscovered producer shows as ???
     if (mystery) shownMystery = true;
     r.row.hidden = !visible && !mystery;
     r.auto.hidden = !autoOn || !visible;
@@ -80,11 +80,11 @@ export function renderProducers(now) {
     const owned = S.owned[t.id];
     const n = buyMode === 'max' ? Math.max(1, G.maxAffordable(S, i)) : buyMode;
     const cost = G.costOf(S, i, n);
-    const unit = G.tierUnitRate(S, i) * G.buffMult(S, 'prod', now);
+    const unit = G.tierUnitRate(S, i) * G.prodBuff(S, now);
     setText(r.owned, String(owned));
     setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost) + eta(cost, rate));
     const gain = G.purchaseGain(S, i, n);
-    const gainText = `+${fmt(gain * G.buffMult(S, 'prod', now))}/s` + (base > 0 ? ` (+${gain / base < 1e-3 ? '<0.1' : fmt(gain / base * 100, 1)}%)` : '');
+    const gainText = `+${fmt(gain * G.prodBuff(S, now))}/s` + (base > 0 ? ` (+${gain / base < 1e-3 ? '<0.1' : fmt(gain / base * 100, 1)}%)` : '');
     setText(r.rate, owned ? `${gainText} · ${fmt(unit * owned)}/s now (${Math.floor(unit * owned / total * 100)}%)` : gainText);
     setClass(r.b, 'poor', cost > S.spores);
     setClass(r.b, 'best', i === best);

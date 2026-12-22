@@ -42,6 +42,7 @@ The scenery around the mushroom grows as you own producers: puffballs, a small t
 | 11 | 🌠 Nebula Mycelium | 2.40 T | 70.00 M |
 | 12 | 🕳️ Void Truffle | 42.00 T | 500.00 M |
 | 13 | 🌀 Spore Singularity | 750.00 T | 3.60 B |
+| 14 | 🌑 Abyssal Bloom | 13.00 Qa | 26.00 B |
 
 Each one you own makes the next more expensive by ×1.15 (×1.14 with the *Efficient Growth* mutation). Buying `n` at once when you already own `k` costs:
 
@@ -53,13 +54,13 @@ The buy buttons at the top of the column switch between ×1, ×10, ×100 and Max
 
 Each producer shows what the next purchase adds, for example "+3.60/s (+12.5%)", counting synergies. The producer with the most production gained per spore for one more unit is marked **★ best value**.
 
-A producer appears once you own the previous one or have earned half its base cost this run. The next undiscovered producer shows as **???** with its price.
+A producer appears once you own the previous one or have earned half its base cost this run. The next undiscovered producer shows as **???** with its price. *Abyssal Bloom* stays hidden, even as ???, until you own a Spore of the Void.
 
 ## Upgrades
 
 Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
 
-**Producer upgrades** (91): each producer has seven, each doubling that producer's output. They unlock at owned counts:
+**Producer upgrades** (98): each producer has seven, each doubling that producer's output. They unlock at owned counts:
 
 | Unlocks at | Prefix | Price (× the producer's base cost) |
 | --- | --- | --- |
@@ -73,7 +74,7 @@ Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by p
 
 For example, *Moist Hypha* costs 120 and unlocks with your first Hypha.
 
-**Synergies** (9): each producer gets +1% output per unit you own of the producer four tiers above it. A synergy unlocks once you own 25 of the boosted producer and 10 of the other one, and costs 100× the other producer's base cost. For example, *Hypha × Fairy Ring* (22.00 M) gives Hypha +1% per Fairy Ring owned. The pairs are Hypha × Fairy Ring, Puffball × Lichen Colony, Toadstool × Fungal Grove, Mycelial Mat × Hive Mind, Fairy Ring × Planetary Bloom, Lichen Colony × Cosmic Spore, Fungal Grove × Nebula Mycelium, Hive Mind × Void Truffle and Planetary Bloom × Spore Singularity.
+**Synergies** (10): each producer gets +1% output per unit you own of the producer four tiers above it. A synergy unlocks once you own 25 of the boosted producer and 10 of the other one, and costs 100× the other producer's base cost. For example, *Hypha × Fairy Ring* (22.00 M) gives Hypha +1% per Fairy Ring owned. The pairs are Hypha × Fairy Ring, Puffball × Lichen Colony, Toadstool × Fungal Grove, Mycelial Mat × Hive Mind, Fairy Ring × Planetary Bloom, Lichen Colony × Cosmic Spore, Fungal Grove × Nebula Mycelium, Hive Mind × Void Truffle and Planetary Bloom × Spore Singularity and Cosmic Spore × Abyssal Bloom.
 
 Every other upgrade appears once you've earned a quarter of its price this run.
 
@@ -99,6 +100,8 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 | 4% | **Spontaneous Growth**: 10 free units of your highest producer (Hypha if you own none) |
 | 3% | **Bargain Bloom**: upgrades cost half for 30 seconds |
 | 3% | **Glow Chain**: another glowcap appears right away |
+
+Once you own a Spore of the Void, 2% of glowcaps are a **Void Rift**: production ×(1 + Spores of the Void) for 60 seconds, on top of *Bioluminescence*. The other effects share the remaining 98% in the same proportions.
 
 *Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. While *Bioluminescence* runs the mushroom glows, and during *Spore Storm* it throws sparks (they hold still with reduced motion or visual effects off). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
 
@@ -165,9 +168,22 @@ total Spores of the Void = floor( log10(Seeds earned since the last Void / 1,000
 
 You get the difference between that and the Spores of the Void you have, so the first comes at 1 K Seeds, the second at 10 K, the third at 100 K, and so on. Each one needs ten times the Seeds because each one doubles production; with a gentler curve, every cycle got shorter than the last.
 
-**Returning to the Void resets** everything a sporulation resets, plus your Seeds (spent and unspent, and the count toward the next Seed starts again from zero) and every mutation. **It keeps** feats, Spores of the Void, statistics, the run history and settings.
+**Returning to the Void resets** everything a sporulation resets, plus your Seeds (spent and unspent, and the count toward the next Seed starts again from zero) and every mutation (see the milestones below for what you keep). **It keeps** feats, Spores of the Void, statistics, the run history and settings.
 
-In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 15 hours of play; the next cycle, to 10 K Seeds, about 4 hours.
+In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 15 hours of play. With the autobuyers and auto-sporulate on as they unlock, the next cycles take about 8.5 hours (to 10 K Seeds), 2.5 hours (100 K) and 1.5 hours (1 M).
+
+The *Stats* tab lists your last 10 Void cycles: length, sporulations in the cycle, Seeds earned and Spores of the Void gained.
+
+### Void milestones
+
+Spores of the Void unlock permanent perks, listed under the Void button with the next one highlighted:
+
+| Spores of the Void | Perk |
+| --- | --- |
+| 1 | Producer autobuyer (see [Automation](#automation)), and the 14th producer, *Abyssal Bloom* |
+| 2 | Upgrade autobuyer; *Spore Bank* and *Dormancy* are kept through a return to the Void |
+| 3 | Auto-sporulate; every run starts with 1 Seed's worth of producers: 20 M spores spent on the best value producer, one at a time, with the change left in your bank |
+| 4 | 10% of your *Deep Roots* levels (rounded down) are kept through a return to the Void |
 
 ## Automation
 
@@ -198,14 +214,14 @@ After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting o
 
 ## Feats
 
-There are 69 feats, plus 10 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 72 feats, plus 10 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
 | Lifetime spores | 100, 10 K, 1 M, 1 B, 1 T, 1 Qa, 1 Qi, 1 Sx (First Spores … Universal Mildew) |
 | Taps | 1, 100, 1 K, 10 K (Poke, Tapper, Drummer, Woodpecker) |
 | Spores per second, before temporary boosts | 10, 1 K, 1 M, 1 B, 1 T (Trickle … Deluge) |
-| Producers owned | 1, 50 and 100 of each producer (39 feats) |
+| Producers owned | 1, 50 and 100 of each producer (42 feats) |
 | Sporulations | 1, 5, 25 (Sporulation, Life Cycle, Eternal Return) |
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |

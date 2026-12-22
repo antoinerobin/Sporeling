@@ -38,7 +38,11 @@ export function purchaseGain(s, i, n) {
   return after - before;
 }
 
+// A Void producer stays hidden, even as ???, until you own a Spore of the Void.
+export const tierLocked = (s, i) => !!TIERS[i].void && !s.voidSpores;
+
 export function tierVisible(s, i) {
+  if (tierLocked(s, i)) return false;
   return i === 0 || s.owned[TIERS[i].id] > 0 || s.owned[TIERS[i - 1].id] > 0 || s.runEarned >= TIERS[i].cost * 0.5;
 }
 

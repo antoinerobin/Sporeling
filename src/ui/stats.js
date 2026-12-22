@@ -31,16 +31,26 @@ export function renderStats(now) {
   renderRuns();
 }
 
-// Last sporulations, newest first. A falling Seeds/hour means Seeds have stopped scaling.
+// Last sporulations and returns to the Void, newest first. A falling Seeds/hour means Seeds have stopped scaling.
 function renderRuns() {
-  const box = $('runs');
-  if (!S.runs.length) { box.replaceChildren(); return; }
+  const n = (k, one) => `Last ${k} ${one}${k > 1 ? 's' : ''}`;
+  $('runs').replaceChildren(...[
+    table(n(S.runs.length, 'sporulation'), ['Run length', 'Seeds', 'Seeds / hour'],
+      S.runs.map(r => [G.fmtTime(r.sec), fmt(r.seeds, 0), r.sec ? fmt(r.seeds / r.sec * 3600) : '—'])),
+    table(n(S.voidRuns.length, 'Void cycle'), ['Cycle length', 'Sporulations', 'Seeds', 'Spores of the Void'],
+      S.voidRuns.map(r => [G.fmtTime(r.sec), fmt(r.runs, 0), fmt(r.seeds, 0), '+' + fmt(r.gain, 0)])),
+  ].filter(Boolean));
+}
+
+// rows oldest first; shown newest first. null when there are none.
+function table(caption, heads, rows) {
+  if (!rows.length) return null;
   const t = el('table', 'runs');
-  t.append(el('caption', null, `Last ${S.runs.length} sporulation${S.runs.length > 1 ? 's' : ''}`));
   const tr = cells => { const r = el('tr'); r.append(...cells); return r; };
-  t.append(tr(['Run length', 'Seeds', 'Seeds / hour'].map(h => { const c = el('th', null, h); c.scope = 'col'; return c; })));
-  for (const r of [...S.runs].reverse()) t.append(tr([G.fmtTime(r.sec), fmt(r.seeds, 0), r.sec ? fmt(r.seeds / r.sec * 3600) : '—'].map(v => el('td', null, v))));
-  box.replaceChildren(t);
+  t.append(el('caption', null, caption));
+  t.append(tr(heads.map(h => { const c = el('th', null, h); c.scope = 'col'; return c; })));
+  for (const r of [...rows].reverse()) t.append(tr(r.map(v => el('td', null, v))));
+  return t;
 }
 
 // Production this run as an inline SVG line, log scale (production grows by orders of magnitude).

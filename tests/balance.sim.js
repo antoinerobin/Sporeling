@@ -40,17 +40,25 @@ test('balance: first runs, later runs and the Void', () => {
     G.prestige(s, 0);
   }
 
-  // Return to the Void after run 10, then play the same way until the next Spore of the Void.
-  // That cycle needs 10× the Seeds, but should still beat the climb from a fresh game, without being trivial.
+  // Return to the Void after run 10: with the climb, four Void cycles. The three after the climb run with every autobuyer and auto-sporulate on
+  // (doubling Seeds) as they unlock. Each needs 10× the Seeds of the last: it should beat the cycle before
+  // (the first one: the climb from a fresh game) without becoming trivial, automation included.
   assert(G.goVoid(s, 0) === 1, 'run 10 should reach the first Spore of the Void');
-  let t = 0, runs = 0;
-  while (G.voidPending(s) < 1 && runs < 40) {
-    t += doublingRun(s, TAPS);
-    G.prestige(s, 0); runs++;
+  s.auto = { tiers: Object.fromEntries(G.TIERS.map(x => [x.id, true])), upgrades: true, sporulate: 'seeds', seedsX: 1, minutes: 30 };
+  let prev = climb;
+  for (let cycle = 2; cycle <= 4; cycle++) {
+    let t = 0, runs = 0;
+    while (G.voidPending(s) < 1 && runs < 60) {
+      t += doublingRun(s, TAPS);
+      G.prestige(s, 0); runs++;
+    }
+    console.log(`void cycle ${cycle}: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (previous: ${fmtT(prev)})`);
+    assert(G.voidPending(s) >= 1, `void cycle ${cycle} stalled`);
+    assert(t <= prev, `void cycle ${cycle} should not take longer than the one before`);
+    assert(t > 3600, `void cycle ${cycle} should take more than an hour`);
+    prev = t;
+    G.goVoid(s, 0);
   }
-  console.log(`void cycle 2: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (fresh climb: ${fmtT(climb)})`);
-  assert(G.voidPending(s) >= 1 && t < climb, 'a Void cycle should be faster than the climb it replaces');
-  assert(t > climb / 10, 'a Void cycle should not be trivial');
 });
 
 // Each challenge, tried from a copy of the state the moment challenges unlock, should be a real effort

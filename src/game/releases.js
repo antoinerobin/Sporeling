@@ -2,6 +2,12 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.4.0', date: '2026-12-22', notes: [
+    'Void milestones: a list under the Void button shows every perk and the next goal. New perks: Spore Bank and Dormancy kept through the Void (2nd Spore of the Void), every run starts with 1 Seed\'s worth of producers (3rd), and 10% of Deep Roots levels kept through the Void (4th).',
+    'Abyssal Bloom, a 14th producer that only grows once you own a Spore of the Void, with its own upgrades, synergy and feats.',
+    'Void Rift: a rare glowcap (2%) once you own a Spore of the Void, production ×(1 + Spores of the Void) for 60 seconds.',
+    'Stats lists your last 10 Void cycles: length, sporulations, Seeds earned and Spores of the Void gained.',
+  ] },
   { version: '0.3.0', date: '2026-12-22', notes: [
     'Automation, unlocked by Spores of the Void: an Auto toggle on each producer (1st), an upgrade autobuyer every 3 seconds (2nd), and auto-sporulate when Seeds reach ×N of those earned or after N minutes (3rd). Auto-sporulate never ends a challenge.',
     'Five Void feats, one of them hidden: 1, 3 and 5 Spores of the Void, and a Void cycle under 2 hours.',

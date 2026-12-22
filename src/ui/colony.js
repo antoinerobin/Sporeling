@@ -32,7 +32,7 @@ export function renderColony(now) {
   setText($('spores'), G.fmt(Math.floor(S.spores)));
   setText($('sps'), `${G.fmt(G.totalRate(S, now))} per second`);
   setText($('tap-value'), G.tapsBlocked(S) ? 'Taps do nothing during Hands Tied' : `+${G.fmt(G.clickValue(S, now))} per tap`);
-  setClass(shroom, 'glowing', G.buffMult(S, 'prod', now) > 1);
+  setClass(shroom, 'glowing', G.prodBuff(S, now) > 1);
   setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
   // Each scenery layer shows while its producer is owned.
   for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }

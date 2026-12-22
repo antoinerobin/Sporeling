@@ -30,6 +30,7 @@ export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1) {
       state.spores -= best.cost; best.apply(state);
     }
     if (G.sps(state, now) === 0) G.click(state, now);
+    G.autoBuy(state, 1, now); // after the bot's own pick, in the default ×1; a no-op until unlocked and toggled on
   }
   return { t: maxSec, marks };
 }
@@ -39,9 +40,10 @@ export function buyMutations(s) {
   for (const m of G.MUTATIONS) while (G.buyMutation(s, m.id) && m.repeatable && G.mutationCost(s, m) < s.seeds / 10);
 }
 
-// One run that sporulates once Seeds would double. Returns its length in seconds.
+// One run that sporulates once Seeds would double (by auto-sporulate once unlocked and on). Returns its length in seconds.
 export function doublingRun(s, taps) {
   buyMutations(s);
   const goal = Math.max(1, s.seedsTotal);
-  return run(s, 12 * 3600, st => G.seedsPending(st) >= goal, taps, 10).t;
+  const done = (st, t) => (G.autoUnlocked(st, 'sporulate') && st.auto.sporulate !== 'off' ? G.autoSporulateDue(st, t * 1000) : G.seedsPending(st) >= goal);
+  return run(s, 12 * 3600, done, taps, 10).t;
 }

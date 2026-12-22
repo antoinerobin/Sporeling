@@ -35,7 +35,7 @@ ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new D
 ach('hHands', 'Hands Off', () => `Earn ${fmt(1e6)} spores in one run without tapping.`, s => s.runEarned >= 1e6 && s.runClicks === 0, true);
 ach('hBroke', 'Spent Spores', () => `Drop below 10 spores after earning ${fmt(1e6)} this run.`, s => s.spores < 10 && s.runEarned >= 1e6, true);
 ach('hMiss', 'Let It Glow', 'Let a glowcap fade away.', s => s.glowMissed >= 1, true);
-ach('hSampler', 'Sampler', 'Own exactly 1 of every producer.', s => TIERS.every(t => s.owned[t.id] === 1), true);
+ach('hSampler', 'Sampler', 'Own exactly 1 of every producer.', s => TIERS.every(t => s.owned[t.id] === 1 || (t.void && !s.voidSpores)), true);
 ach('hMin', 'Bare Minimum', 'Sporulate for exactly 1 Seed.', s => s.lastGain === 1, true);
 ach('hDrum', 'Drum Roll', 'Tap 10 times within one second.', s => s.burstTaps >= 10, true);
 ach('hRegular', 'Regular', 'Play on 7 days in a row.', s => s.dayStreak >= 7, true);

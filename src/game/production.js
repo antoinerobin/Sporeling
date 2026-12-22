@@ -1,7 +1,7 @@
 // Multipliers and spores/sec: everything derived from the state, nothing mutated.
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, countKind } from './upgrades.js';
-import { buffMult } from './buffs.js';
+import { buffMult, prodBuff } from './buffs.js';
 
 // Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
 export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
@@ -34,7 +34,7 @@ export function baseSps(s) {
   return total;
 }
 
-export const sps = (s, now) => baseSps(s) * buffMult(s, 'prod', now);
+export const sps = (s, now) => baseSps(s) * prodBuff(s, now);
 
 // Tap value without glowcap buffs.
 export const baseClickValue = s => Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s);

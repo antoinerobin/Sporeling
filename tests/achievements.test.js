@@ -38,7 +38,7 @@ test('Void feats', () => {
   s.seedsTotal = 1000; s.mutations.hyperbloom = true;
   G.goVoid(s, 3 * 3600e3); // first cycle: 3 hours, with a mutation
   assert(got('v1') && !got('v3') && !got('vFast') && !got('vBare') && s.bestVoid === 3 * 3600 && s.voidStart === 3 * 3600e3);
-  s.seedsTotal = 1e5; // 2 more Spores of the Void, no mutations, 1 hour later
+  s.seedsTotal = s.seeds = 1e5; // 2 more Spores of the Void, no Seed spent, 1 hour later
   G.goVoid(s, 4 * 3600e3);
   assert(got('v3') && !got('v5') && got('vFast') && got('vBare') && s.bestVoid === 3600);
   const back = G.restore(JSON.parse(JSON.stringify(s)), 0);

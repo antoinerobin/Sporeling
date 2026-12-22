@@ -38,7 +38,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `earning.js` | Taps, `tick` (time passing) and offline gains |
 | `glowcaps.js` | When glowcaps appear and what catching one does |
 | `prestige.js` | Seeds and sporulating |
-| `void.js` | The second prestige layer |
+| `void.js` | The second prestige layer and `VOID_MILESTONES` |
 | `challenges.js` | Challenge runs and their reward mutations |
 | `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-sporulate |
 | `stats.js` | The production history and the day streak |
@@ -50,12 +50,13 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 
 | Export | Contents |
 | --- | --- |
-| `TIERS` | The 13 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text |
-| `UPGRADES` / `UPGRADE_BY_ID` | All 119 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
+| `TIERS` | The 14 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text; `void: true` hides one until the first Spore of the Void |
+| `UPGRADES` / `UPGRADE_BY_ID` | All 127 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 13 mutations: `id`, `name`, `cost` (in Seeds), `desc`; *Deep Roots* has `repeatable: true` |
-| `ACHIEVEMENTS` | The 74 feats (9 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `ACHIEVEMENTS` | The 82 feats (10 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `CHALLENGES` / `CHALLENGE_BY_ID` | The 3 challenges: `id`, `name`, `rule` (the handicap), `goal` (spores this run), `reward` and `rewardDesc` (the mutation it unlocks). Ids are stored in saves |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
+| `VOID_MILESTONES` | Every Void perk, `{ at, name }` sorted by `at` (Spores of the Void needed), for the panel and its toasts; thresholds come from `AUTO_UNLOCK` and `VOID_PERK_AT` (`prestige.js`) |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
 
 Upgrade `kind` is one of `tier`, `synergy` (+1% to `tier` per `src` producer owned), `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
@@ -83,11 +84,12 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `seeds` / `seedsTotal` / `prestiges` | Unspent Seeds / Seeds ever received / number of sporulations |
 | `roots` | *Deep Roots* level (the repeatable mutation is not in `mutations`) |
 | `voidSpores` / `voids` | Spores of the Void / returns to the Void |
-| `voidStart`, `bestVoid`, `bareVoid` | Start of this Void cycle (epoch ms), fastest cycle in seconds (0 = none yet), whether a return to the Void happened with no mutations bought; for the Void feats |
+| `voidStart`, `bestVoid`, `bareVoid` | Start of this Void cycle (epoch ms), fastest cycle in seconds (0 = none yet), whether a return to the Void happened with no Seed spent; for the Void feats |
+| `cycleRuns`, `voidRuns` | Sporulations this Void cycle; last 10 Void cycles, oldest first: `{ sec, runs, seeds, gain }` (length, sporulations, Seeds earned, Spores of the Void gained) |
 | `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
 | `challenge` | Id of the active challenge, `''` if none. Every new run clears it; `startChallenge` sets it after |
 | `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `upgradeUnlocked`, `upgradeCost`) |
-| `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount', mult, until, name }`, `until` in epoch ms |
+| `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount' \| 'rift', mult, until, name }` (*Void Rift*'s `mult` is 1 + Spores of the Void when caught), `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
 | `settings` | `{ notation: 'suffix' \| 'sci' \| 'eng', effects: boolean, sound: boolean }` |
@@ -100,13 +102,13 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Group | Functions |
 | --- | --- |
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
-| Derived values | `growth`, `seedBonus` (10% or 15% per unspent Seed), `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `baseClickValue` (no buffs), `totalRate` (`sps` plus *Twitching Cap* taps), `autotapPerSec` (0, 2 or 4), `buffMult` |
-| Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
+| Derived values | `growth`, `seedBonus` (10% or 15% per unspent Seed), `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `baseClickValue` (no buffs), `totalRate` (`sps` plus *Twitching Cap* taps), `autotapPerSec` (0, 2 or 4), `buffMult`, `prodBuff` (Bioluminescence × Void Rift) |
+| Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `tierLocked` (a `void` producer before the first Spore of the Void), `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `mutationCost(s, m)`, `mutationOwned(s, m)`, `buyMutation(s, id)` |
 | Time | `tapsBlocked` (*Hands Tied*), `tick(s, dt, now)`, `applyOffline(s, seconds)`, `offlineEfficiency(s)` (0.5 or 1), `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
-| The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` |
+| The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` (records the cycle in `voidRuns`, keeps what the milestones keep) |
 | Challenges | `challengesUnlocked`, `startChallenge(s, id, now)` (sporulates into it; returns the Seeds gained, or -1), `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
 | Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate')` (needs 1, 2 or 3 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a challenge) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
@@ -178,7 +180,7 @@ If you change the state shape, keep `restore` able to read older saves: it start
 npm test        # or: node --test
 ```
 
-The tests use only Node's built-in test runner and `assert`, and are instant. The balance simulation is not part of `npm test`, so CI and deploys skip it: run `npm run balance` (about 25 seconds) locally when you add or rebalance a game feature. Each file in `tests/` covers one file of `src/game/`, for example `format.test.js` the `fmt` edge cases and `state.test.js` how `restore` sanitises saves and migrates old ones.
+The tests use only Node's built-in test runner and `assert`, and are instant. The balance simulation is not part of `npm test`, so CI and deploys skip it: run `npm run balance` (about a minute) locally when you add or rebalance a game feature. Each file in `tests/` covers one file of `src/game/`, for example `format.test.js` the `fmt` edge cases and `state.test.js` how `restore` sanitises saves and migrates old ones.
 
 `tests/balance.sim.js` (`npm run balance`) plays one simulated player from a fresh game to the Void, using the greedy bot in `tests/bot.js`:
 
@@ -187,7 +189,7 @@ The tests use only Node's built-in test runner and `assert`, and are instant. Th
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
 2. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
    Right when challenges unlock (after run 5), each challenge is played from a copy of that state and must complete in 10 minutes to 6 hours.
-3. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
+3. **The Void**: after run 10 the bot returns to the Void, turns on every autobuyer and auto-sporulate (Seeds ×1) as they unlock, and plays three more Void cycles. The autobuyer buys ×1 after the bot's own pick each step. Each cycle must take more than an hour and no longer than the one before (the first: the climb from a fresh game to the end of run 10), so automation can't trivialise the Void.
 
 Run it after any change to numbers in `src/game/`.
 

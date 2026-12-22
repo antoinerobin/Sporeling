@@ -1,0 +1,35 @@
+// The game loop: 10 steps a second, plus a catch-up step whenever the tab becomes visible.
+import * as G from '../game/index.js';
+import { S } from './state.js';
+import { save, saveIfDue } from './save.js';
+import { checkAch } from './feats.js';
+import { maybeSpawnGlowcap, glowcapOut } from './glowcaps.js';
+import { timeAway } from './offline.js';
+import { render } from './render.js';
+
+let lastTime = Date.now(), titleAt = 0;
+export const resetClock = () => { lastTime = Date.now(); };
+
+function step() {
+  const now = Date.now();
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+  // A gap this long is sleep or a frozen tab, not background throttling (≤ ~60s): treat it as time away.
+  if (dt > 300) timeAway(dt);
+  else G.tick(S, dt, now);
+  G.markDay(S, new Date(now));
+  G.sampleHistory(S, now);
+  checkAch();
+  maybeSpawnGlowcap(now);
+  saveIfDue(now);
+  if (now - titleAt > 1000) { titleAt = now; document.title = `${glowcapOut() ? '✨ Glowcap! · ' : ''}${G.fmt(Math.floor(S.spores))} spores · Sporeling`; }
+  if (!document.hidden) render();
+}
+
+export function startLoop() {
+  setInterval(step, 100);
+  addEventListener('pagehide', () => save());
+  // Coming back: catch up and render now. A hidden tab's interval is throttled (Chrome: once a minute
+  // after 5 min), and its next run can lag that long after the tab is visible again.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else step(); });
+}

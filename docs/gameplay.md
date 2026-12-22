@@ -1,6 +1,6 @@
 # Gameplay reference
 
-Everything here is taken from `game.js`. Numbers use the in-game notation: K = thousand, M = million, B = billion, T = trillion, Qa = quadrillion, Qi = quintillion, Sx = sextillion.
+Everything here is taken from the rules in `src/game/`. Numbers use the in-game notation: K = thousand, M = million, B = billion, T = trillion, Qa = quadrillion, Qi = quintillion, Sx = sextillion.
 
 - [Spores and tapping](#spores-and-tapping)
 - [Producers](#producers)

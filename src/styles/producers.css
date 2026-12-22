@@ -1,0 +1,16 @@
+/* The Growth column. */
+.producers { display: grid; gap: 8px; }
+.prod {
+  display: grid; grid-template-columns: 40px 1fr auto; gap: 4px 10px; align-items: center; text-align: left;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; width: 100%;
+}
+.prod .icon { font-size: 26px; grid-row: span 2; text-align: center; }
+.prod .name { font-weight: 600; }
+.prod .owned { font-size: 22px; font-weight: 700; color: var(--muted); grid-row: span 2; font-variant-numeric: tabular-nums; }
+.prod .meta { font-size: 12px; color: var(--muted); }
+.prod .cost { color: var(--spore); font-variant-numeric: tabular-nums; }
+.prod.poor .cost { color: var(--danger); }
+.prod:not(.poor):hover { border-color: var(--accent); }
+.prod.mystery { cursor: default; opacity: .4; }
+.prod.best { border-color: var(--spore); }
+.prod.best .name::after { content: ' ★ best value'; color: var(--spore); font-size: 12px; font-weight: 400; }

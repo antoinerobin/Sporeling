@@ -1,0 +1,47 @@
+// A greedy simulated player for the balance tests: no glowcaps, taps `tapsPerSec` times a second.
+import * as G from '../src/game/index.js';
+
+// Buys whatever minimises (time to afford + payback). Returns { t, marks }: when it stopped, and when it
+// reached 1M / 1B / 1T / 1Qa lifetime spores.
+// `step` > 1 simulates coarser seconds (faster, a bit pessimistic: buys wait up to `step` s).
+export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1) {
+  const marks = {};
+  for (let t = 0; t < maxSec; t += step) {
+    const now = t * 1000;
+    G.tick(state, step, now);
+    for (let k = 0; k < tapsPerSec * step; k++) G.click(state, now);
+    G.checkAchievements(state);
+    for (const e of [1e6, 1e9, 1e12, 1e15]) if (!marks[e] && state.lifetimeEarned >= e) marks[e] = t;
+    if (stopWhen(state, t)) return { t, marks };
+    for (let guard = 0; guard < 50; guard++) {
+      const rate = Math.max(G.sps(state, now), 0.5); // bot taps ~0.5/s at the very start only
+      let best = null;
+      const before = G.baseSps(state);
+      const consider = (cost, apply, label) => {
+        const c = JSON.parse(JSON.stringify(state)); apply(c);
+        const delta = G.baseSps(c) - before;
+        if (delta <= 0) return;
+        const score = Math.max(0, cost - state.spores) / rate + cost / delta;
+        if (!best || score < best.score) best = { score, cost, apply, label };
+      };
+      G.TIERS.forEach((tier, i) => { if (G.tierVisible(state, i)) consider(G.costOf(state, i, 1), x => { x.owned[tier.id]++; }, tier.id); });
+      G.availableUpgrades(state).forEach(u => consider(u.cost, x => { x.upgrades[u.id] = true; }, u.id));
+      if (!best || best.cost > state.spores) break;
+      state.spores -= best.cost; best.apply(state);
+    }
+    if (G.sps(state, now) === 0) G.click(state, now);
+  }
+  return { t: maxSec, marks };
+}
+
+// Buys every mutation it can afford, Deep Roots last and only while it costs under a tenth of the Seeds left.
+export function buyMutations(s) {
+  for (const m of G.MUTATIONS) while (G.buyMutation(s, m.id) && m.repeatable && G.mutationCost(s, m) < s.seeds / 10);
+}
+
+// One run that sporulates once Seeds would double. Returns its length in seconds.
+export function doublingRun(s, taps) {
+  buyMutations(s);
+  const goal = Math.max(1, s.seedsTotal);
+  return run(s, 12 * 3600, st => G.seedsPending(st) >= goal, taps, 10).t;
+}

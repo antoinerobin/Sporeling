@@ -1,0 +1,50 @@
+// Gaining spores: taps, time passing, and time away.
+import { baseSps, baseClickValue, clickValue, totalRate, AUTOTAP_PER_SEC } from './production.js';
+
+const OFFLINE_MIN_SECONDS = 30;
+
+export function earn(s, x) {
+  if (!(x > 0) || !isFinite(x)) return;
+  s.spores += x; s.runEarned += x; s.lifetimeEarned += x; s.seedEarned += x;
+}
+
+export function click(s, now) {
+  const v = clickValue(s, now);
+  earn(s, v);
+  s.clicks++; s.runClicks++; s.clickEarned += v;
+  if (now - s.burstStart >= 1000) { s.burstStart = now; s.burstTaps = 0; }
+  s.burstTaps++;
+  return v;
+}
+
+// Advances dt seconds ending at `now` (epoch ms), splitting at buff expiries so a long
+// gap never applies a short buff to the whole span.
+export function tick(s, dt, now) {
+  if (!(dt > 0)) return;
+  s.playTime += dt;
+  let t = now - dt * 1000;
+  while (dt > 1e-9) {
+    s.buffs = s.buffs.filter(b => b.until > t);
+    const nextEnd = s.buffs.reduce((m, b) => Math.min(m, b.until), Infinity);
+    const span = Math.min(dt, (nextEnd - t) / 1000);
+    earn(s, totalRate(s, t) * span);
+    t += span * 1000; dt -= span;
+  }
+  s.buffs = s.buffs.filter(b => b.until > now);
+}
+
+// Offline gains run at 50% (100% with Dormancy), for at most 24h (72h with Dormancy, ×2 with Deep Hibernation).
+export const offlineEfficiency = s => (s.mutations.dormancy ? 1 : 0.5);
+
+// Grants gains for time away. Returns { gain, seconds } (seconds = credited, after cap).
+export function applyOffline(s, seconds) {
+  if (seconds < OFFLINE_MIN_SECONDS) return { gain: 0, seconds: 0 };
+  const cap = (s.mutations.dormancy ? 72 * 3600 : 24 * 3600) * (s.mutations.hibernate ? 2 : 1);
+  const credited = Math.min(seconds, cap);
+  let rate = baseSps(s);
+  if (s.mutations.autotap) rate += baseClickValue(s) * AUTOTAP_PER_SEC;
+  const gain = rate * credited * offlineEfficiency(s);
+  earn(s, gain);
+  s.playTime += credited;
+  return { gain, seconds: credited };
+}

@@ -1,0 +1,17 @@
+/* Top bar, the three-column grid and panels. */
+.topbar { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 20px 6px; }
+.topbar h1 { font-size: 22px; letter-spacing: .04em; }
+.version-btn { background: none; border: 0; padding: 0 4px; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; cursor: pointer; text-decoration: underline dotted; }
+.version-btn:hover { color: var(--text); }
+
+.layout {
+  display: grid; gap: 14px; padding: 8px 20px 24px;
+  grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.2fr) minmax(300px, 1.2fr);
+  align-items: start;
+}
+.layout > * { min-width: 0; }
+@media (max-width: 1050px) { .layout { grid-template-columns: 1fr 1fr; } .colony { grid-column: 1 / -1; } }
+@media (max-width: 680px) { .layout { grid-template-columns: 1fr; padding: 8px 12px 24px; } }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }

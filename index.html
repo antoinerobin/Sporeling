@@ -6,7 +6,18 @@
   <title>Sporeling</title>
   <meta name="description" content="An idle game about growing a fungal colony.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/layout.css">
+  <link rel="stylesheet" href="src/styles/colony.css">
+  <link rel="stylesheet" href="src/styles/buttons.css">
+  <link rel="stylesheet" href="src/styles/producers.css">
+  <link rel="stylesheet" href="src/styles/tabs.css">
+  <link rel="stylesheet" href="src/styles/cards.css">
+  <link rel="stylesheet" href="src/styles/feats.css">
+  <link rel="stylesheet" href="src/styles/stats.css">
+  <link rel="stylesheet" href="src/styles/options.css">
+  <link rel="stylesheet" href="src/styles/effects.css">
+  <link rel="stylesheet" href="src/styles/dialog.css">
   <script data-goatcounter="https://sporeling.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -32,7 +43,7 @@
               <stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#b3263a"/>
             </radialGradient>
           </defs>
-          <!-- Scenery, behind the mushroom: each layer shows while its producer is owned (ui.js renderColony). -->
+          <!-- Scenery, behind the mushroom: each layer shows while its producer is owned (src/ui/colony.js). -->
           <g class="scene" data-tier="singular" hidden><circle cx="100" cy="76" r="94" fill="none" stroke="#b58cff" stroke-width="3" stroke-dasharray="40 14" opacity=".5"/></g>
           <g class="scene stars" data-tier="cosmic" hidden><circle cx="24" cy="30" r="2.5"/><circle cx="176" cy="22" r="3"/><circle cx="150" cy="8" r="2"/><circle cx="52" cy="10" r="2"/><circle cx="190" cy="50" r="1.8"/><circle cx="8" cy="60" r="1.8"/></g>
           <g class="scene" data-tier="grove" hidden><path d="M14 180 L16 70 M186 180 L184 76" stroke="#d9c9a8" stroke-width="5"/><path d="M2 74 Q16 46 30 74 Z M170 80 Q184 52 198 80 Z" fill="#8a6a4a"/></g>
@@ -123,8 +134,6 @@
     </form>
   </dialog>
 
-  <script src="releases.js"></script>
-  <script src="game.js"></script>
-  <script src="ui.js"></script>
+  <script type="module" src="src/main.js"></script>
 </body>
 </html>

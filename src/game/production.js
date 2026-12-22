@@ -1,0 +1,46 @@
+// Multipliers and spores/sec: everything derived from the state, nothing mutated.
+import { TIERS } from './tiers.js';
+import { UPGRADE_BY_ID, countKind } from './upgrades.js';
+import { buffMult } from './buffs.js';
+
+export const AUTOTAP_PER_SEC = 2; // Twitching Cap
+
+export const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10); // per unspent Seed
+export const featBonus = s => (s.mutations.mycorrhiza ? 0.02 : 0.01); // per feat
+
+export function globalMult(s) {
+  let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
+  m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
+  if (s.mutations.hyperbloom) m *= 3;
+  m *= Math.pow(1.25, s.roots);
+  m *= Math.pow(2, s.voidSpores);
+  return m;
+}
+
+// Production of one unit of tier i, before buffs.
+export function tierUnitRate(s, i) {
+  let m = Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i));
+  for (const id in s.upgrades) { const u = UPGRADE_BY_ID[id]; if (u.kind === 'synergy' && u.tier === i) m *= 1 + 0.01 * s.owned[TIERS[u.src].id]; }
+  return TIERS[i].rate * m * globalMult(s);
+}
+
+// Spores/sec from producers, before buffs.
+export function baseSps(s) {
+  let total = 0;
+  TIERS.forEach((t, i) => { if (s.owned[t.id]) total += s.owned[t.id] * tierUnitRate(s, i); });
+  return total;
+}
+
+export const sps = (s, now) => baseSps(s) * buffMult(s, 'prod', now);
+
+// Tap value without glowcap buffs.
+export const baseClickValue = s => Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s);
+
+export function clickValue(s, now) {
+  const flat = Math.pow(2, countKind(s, u => u.kind === 'click'));
+  const frac = 0.01 * countKind(s, u => u.kind === 'clickSps');
+  return (flat + frac * sps(s, now)) * buffMult(s, 'click', now);
+}
+
+// Everything earned per second without tapping: producers plus Twitching Cap's taps.
+export const totalRate = (s, now) => sps(s, now) + (s.mutations.autotap ? clickValue(s, now) * AUTOTAP_PER_SEC : 0);

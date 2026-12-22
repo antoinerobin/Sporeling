@@ -1,10 +1,10 @@
 # Architecture
 
-Sporeling is a static site: five files loaded directly by the browser, with no framework, bundler or dependency. This page explains how they fit together, for anyone who wants to change the game.
+Sporeling is a static site: native ES modules loaded directly by the browser, with no framework, bundler, build step or dependency. Each file has one job. This page explains how they fit together, for anyone who wants to change the game.
 
 - [Overview](#overview)
-- [game.js: rules and data](#gamejs-rules-and-data)
-- [ui.js: the browser layer](#uijs-the-browser-layer)
+- [src/game: rules and data](#srcgame-rules-and-data)
+- [src/ui: the browser layer](#srcui-the-browser-layer)
 - [Save format](#save-format)
 - [Tests](#tests)
 - [Common changes](#common-changes)
@@ -12,20 +12,37 @@ Sporeling is a static site: five files loaded directly by the browser, with no f
 ## Overview
 
 ```
-index.html ──loads──▶ releases.js (window.RELEASES: release notes, read by game.js)
-           ──loads──▶ game.js  (window.Game: data + pure-ish rule functions, no DOM)
-           ──loads──▶ ui.js    (reads/writes one state object through Game, renders the DOM)
-           ──links──▶ style.css
-test.cjs   ──require──▶ game.js  (same file, run in Node)
+index.html ──links───▶ src/styles/*.css   (one stylesheet per part of the page)
+           ──module──▶ src/main.js        (boot: load the save, init the UI, start the loop)
+                         ├─▶ src/ui/*.js  (DOM: one module per panel or concern)
+                         └─▶ src/game/    (rules and data, no DOM; index.js re-exports it all)
+tests/*.test.js ──import──▶ src/game/     (same files, run in Node)
 ```
 
-Game rules live in `game.js`, and `ui.js` gets prices and production by calling `Game` functions. That split is what makes the rules testable in Node.
+Game rules live in `src/game/`, and the UI gets prices and production by calling them, usually as `import * as G from '../game/index.js'`. Nothing under `src/game/` touches the DOM, which is what makes the rules testable in Node.
 
-One exception: a few displayed values are copied into `ui.js`. These are the Seed bonus (10%, or 15% with *Spore Vigor*) in the prestige text and dialog, the 50% offline rate in the *Welcome back* dialog, and the *Twitching Cap* taps added to the "per second" figure. Update them too if you change those rules.
+ES modules don't load from `file://`, so serve the folder over HTTP to play locally (`npm start`, or any static server).
 
-## game.js: rules and data
+## src/game: rules and data
 
-The file is a single IIFE. In a browser it sets `window.Game`; in Node it sets `module.exports`.
+| File | Contents |
+| --- | --- |
+| `releases.js` | `RELEASES` (release notes, newest first: `version`, `date`, `notes`) and `VERSION` (the first entry's) |
+| `format.js` | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci')` |
+| `tiers.js` | `TIERS`: the producers |
+| `buffs.js` | `BUFFS` (glowcap effects), `buffMult`, `addBuff`, `buffDurMult` |
+| `upgrades.js` | `UPGRADES`, `UPGRADE_BY_ID`, and unlocking and buying them |
+| `mutations.js` | `MUTATIONS`, `MUTATION_BY_ID`, and buying and refunding them |
+| `production.js` | Multipliers and spores/sec, derived from the state |
+| `producers.js` | Producer prices, buying, visibility, best value |
+| `earning.js` | Taps, `tick` (time passing) and offline gains |
+| `glowcaps.js` | When glowcaps appear and what catching one does |
+| `prestige.js` | Seeds and sporulating |
+| `void.js` | The second prestige layer |
+| `stats.js` | The production history and the day streak |
+| `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
+| `state.js` | `newState`, `restore` (loading a save) and save migrations |
+| `index.js` | Re-exports everything above |
 
 ### Data tables
 
@@ -77,10 +94,10 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Group | Functions |
 | --- | --- |
 | Lifecycle | `newState(now)`, `restore(data, now)` (sanitises a parsed save; returns `null` if it isn't one) |
-| Derived values | `growth`, `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `buffMult` |
+| Derived values | `growth`, `seedBonus` (10% or 15% per unspent Seed), `featBonus` (1% or 2% per feat), `globalMult`, `tierUnitRate`, `baseSps` (no buffs), `sps` (with buffs), `clickValue`, `baseClickValue` (no buffs), `totalRate` (`sps` plus *Twitching Cap* taps), `buffMult` |
 | Producers | `costOf(s, i, n)`, `maxAffordable(s, i)`, `buyTier(s, i, mode)` with mode `1 \| 10 \| 100 \| 'max'`, `tierVisible`, `purchaseGain(s, i, n)` (base spores/sec added by buying n), `bestValueTier(s)` |
 | Upgrades & mutations | `upgradeUnlocked`, `availableUpgrades`, `upgradeCost(s, u)` (halved during Bargain Bloom), `buyUpgrade(s, id)`, `mutationCost(s, m)`, `mutationOwned(s, m)`, `buyMutation(s, id)` |
-| Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `earn(s, x)`, `click(s, now)` |
+| Time | `tick(s, dt, now)`, `applyOffline(s, seconds)`, `offlineEfficiency(s)` (0.5 or 1), `earn(s, x)`, `click(s, now)` |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
 | The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` |
@@ -94,11 +111,24 @@ A few behaviours worth knowing:
 - **`restore` trusts nothing.** Unknown ids are dropped, numbers must be finite and non-negative, and glowcap effects are rebuilt from their kind (fixed multiplier, duration capped, one per kind), so an edited save can't inject odd values.
 - **`fmt` truncates, never rounds up**, with a tiny epsilon to absorb floating-point noise. So 0.8999999… shows as `0.9`, and 999,999.99 shows as `999.99 K` instead of `1000.00 K`.
 
-## ui.js: the browser layer
+## src/ui: the browser layer
 
-Also a single IIFE, holding the live state in a private variable `S`.
+The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding: `setState` swaps it for every importer). Each panel module exports an `init…()` that builds its DOM and wires its events, called once from `src/main.js`, and a `render…()` called from `render.js`.
 
-**Loop.** `setInterval(step, 100)`. Each step:
+| File | Job |
+| --- | --- |
+| `state.js` | The live state `S` and `setState` |
+| `dom.js`, `card.js`, `eta.js` | DOM helpers, the upgrade/mutation card, "time until affordable" |
+| `modal.js`, `toast.js`, `sound.js`, `analytics.js` | The shared dialog, toasts and floaters, the WebAudio synth, GoatCounter events |
+| `save.js` | localStorage save, backup slot, autosave, handing over to a newer tab |
+| `colony.js`, `producers.js`, `upgrades.js`, `mutations.js`, `feats.js`, `stats.js`, `options.js` | One per panel or tab |
+| `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations |
+| `glowcaps.js`, `keys.js`, `release-notes.js`, `tabs.js` | Glowcaps on screen, keyboard shortcuts, release notes, tab switching |
+| `offline.js` | Time away and the *Welcome back* dialog |
+| `render.js` | `render()` (everything, skipping closed tabs) and `refreshAll()` (render with caches dropped) |
+| `loop.js` | The game loop |
+
+**Loop.** `setInterval(step, 100)` in `loop.js`. Each step:
 
 1. Measures the real time since the last step (`dt`). If `dt` is over 300 seconds, the computer slept or the tab was frozen, so it's credited through `applyOffline` and a *Welcome back* dialog. Otherwise `tick` runs normally. Background tabs, which browsers throttle to about one step per minute, stay under that threshold and keep full speed.
 2. Checks feats and shows a toast for each new one.
@@ -128,41 +158,35 @@ When the tab becomes visible again, `step` also runs right away instead of waiti
 
 ## Save format
 
-*Export save* produces `btoa(JSON.stringify(state))`: base64 of the state object described above. *Import save* reverses that and passes the result through `Game.restore`, rejecting anything that isn't an object with `owned` and a numeric `lifetimeEarned`. An imported save gets `lastSave = now`, so it doesn't grant offline progress.
+*Export save* produces `btoa(JSON.stringify(state))`: base64 of the state object described above. *Import save* reverses that and passes the result through `restore`, rejecting anything that isn't an object with `owned` and a numeric `lifetimeEarned`. An imported save gets `lastSave = now`, so it doesn't grant offline progress.
 
 If you change the state shape, keep `restore` able to read older saves: it starts from `newState` and copies over only the fields it recognises, so new fields get defaults automatically. When an existing field changes meaning, or a new field needs a value derived from old ones, bump `SAVE_VERSION` and add `MIGRATIONS[oldVersion]`: a function that takes the parsed save and returns it upgraded one version. `restore` runs the migrations in order before reading the fields. Saves without a `version` count as version 1.
 
 ## Tests
 
 ```sh
-node test.cjs
+npm test        # or: node --test
 ```
 
-`test.cjs` uses only Node's built-in `assert` and takes about 25 seconds. It has four main parts, followed by unit checks for individual features:
+The tests use only Node's built-in test runner and `assert`, and take about 25 seconds (the balance simulation; the rest is instant). Each file in `tests/` covers one file of `src/game/`, for example `format.test.js` the `fmt` edge cases and `state.test.js` how `restore` sanitises saves and migrates old ones.
 
-1. **Invariants**:
-   - `costOf` / `maxAffordable` exactness and buying with Max.
-   - `fmt` edge cases.
-   - `restore` rejecting garbage and sanitising bad fields and buffs.
-   - The Seed formula and `nextSeedAt`.
-   - Offline gains and the 30-second minimum.
-   - Glowcap effects extending rather than stacking.
-   - `tick` integrating exactly across a buff ending.
-2. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*. It asserts that:
+`tests/balance.test.js` plays one simulated player from a fresh game to the Void, using the greedy bot in `tests/bot.js`:
+
+1. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*. It asserts that:
    - The first Seed arrives between 15 and 75 minutes.
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
-3. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
-4. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
+2. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
+3. **The Void**: after run 10 the bot returns to the Void, then plays the same way until the next Spore of the Void is pending. That cycle must be faster than the climb from a fresh game to the end of run 10, but take more than a tenth of it.
 
-Re-run it after any change to numbers in `game.js`.
+Re-run it after any change to numbers in `src/game/`.
 
 ## Common changes
 
-- **Rebalance a producer or upgrade.** Edit its numbers in `TIERS`, `TIER_STEPS` or the upgrade lists at the top of `game.js`, then run `node test.cjs`.
+- **Rebalance a producer or upgrade.** Edit its numbers in `TIERS`, `TIER_STEPS` or the upgrade lists in `src/game/tiers.js` and `src/game/upgrades.js`, then run `npm test`.
 - **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets seven producer upgrades, three feats and a row in the UI.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
-- **Add a mutation.** Append to `MUTATIONS`, then check `s.mutations.<id>` wherever its effect applies.
-- **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `game.js`.
-- **Release a version.** Add an entry at the top of `releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `ui.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
+- **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
+- **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
+- **Release a version.** Add an entry at the top of `src/game/releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `src/ui/release-notes.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 
 Saves only store ids, so additions are backward compatible. Removing or renaming an id silently drops it from existing saves.

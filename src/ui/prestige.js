@@ -1,0 +1,48 @@
+// Sporulate: the button, its hint text and its confirmation.
+import * as G from '../game/index.js';
+import { $, p, setText, setClass } from './dom.js';
+import { S } from './state.js';
+import { modal } from './modal.js';
+import { toast } from './toast.js';
+import { track } from './analytics.js';
+import { checkAch } from './feats.js';
+import { save } from './save.js';
+import { focusShroom } from './colony.js';
+import { refreshAll } from './render.js';
+
+const fmt = G.fmt;
+const seeds = n => `${fmt(n, 0)} Seed${n > 1 ? 's' : ''}`;
+const bonusPct = () => Math.round(G.seedBonus(S) * 100); // production per unspent Seed, in %
+
+export function initPrestige() {
+  $('prestige-btn').addEventListener('click', async () => {
+    const pending = G.seedsPending(S);
+    if (pending < 1) return;
+    const ans = await modal('Sporulate?', [
+      p(`Release your colony into the wind. You will gain ${seeds(pending)} (+${fmt(pending * bonusPct(), 0)}% production while unspent).`),
+      p(`Spores, producers and upgrades reset${S.mutations.rootstock ? ' (Rootstock keeps 10% of each producer)' : ''}${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.`),
+    ], [{ label: 'Not yet', value: 'no' }, { label: 'Sporulate', value: 'yes', cls: 'prestige-btn' }]);
+    if (ans !== 'yes') return;
+    const gain = G.prestige(S, Date.now());
+    if (!gain) return;
+    track('sporulate');
+    toast(`Sporulated! +${fmt(gain, 0)} Seeds. Visit Mutations to spend them.`);
+    checkAch(); save(); refreshAll();
+    focusShroom();
+  });
+}
+
+export function renderPrestige(now) {
+  const pending = G.seedsPending(S);
+  const btn = $('prestige-btn');
+  btn.disabled = pending < 1;
+  setText(btn, pending >= 1 ? `Sporulate for ${seeds(pending)}` : 'Sporulate');
+  // Rule of thumb: sporulate once this run would at least double the Seeds you have earned.
+  setClass(btn, 'nudge', pending >= Math.max(1, S.seedsTotal));
+  const have = S.seeds ? `You have ${seeds(S.seeds)} (+${fmt(S.seeds * bonusPct(), 0)}% production). ` : '';
+  const left = G.nextSeedAt(S) - S.seedEarned, rate = G.totalRate(S, now);
+  const when = rate > 0 ? ` in ~${left / rate > 100 * 86400 ? '100d+' : G.fmtTime(Math.ceil(left / rate))}` : '';
+  setText($('prestige-info'), pending >= 1
+    ? `${have}${fmt(pending + 1, 0)} Seeds${when}, at ${fmt(G.nextSeedAt(S))} spores ${S.voids ? 'since the last Void' : 'all time'}.`
+    : `${have}Earn ${fmt(left)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed${when}.`);
+}

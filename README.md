@@ -6,7 +6,7 @@
 
 Tap the mushroom, spread hyphae across the forest floor, and grow from a single thread of fungus into a spore cloud drifting between stars. When growth slows, *sporulate*: release your colony into the wind, keep the Seeds it leaves behind, and start again stronger.
 
-No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript with zero dependencies and no build step.
+No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modules with zero dependencies and no build step.
 
 ## Features
 
@@ -34,65 +34,64 @@ The full rules, formulas and numbers are in [docs/gameplay.md](docs/gameplay.md)
 
 ## Run it locally
 
-Clone the repo and open `index.html` in a browser. That's it.
+Clone the repo and serve the folder over HTTP (browsers don't load JavaScript modules from a file opened directly):
 
 ```sh
 git clone https://github.com/antoinerobin/Sporeling.git
 cd Sporeling
-open index.html        # macOS; or double-click the file
+npm start     # runs python3 -m http.server 8000; then visit http://localhost:8000
 ```
 
-If you prefer serving it over HTTP:
-
-```sh
-python3 -m http.server 8000   # then visit http://localhost:8000
-```
+Any static file server works.
 
 Saves are stored per site, so progress on the live site and on a local copy are separate.
 
 ## Tests and balance check
 
-The game rules live in `game.js`, which also loads in Node. `test.cjs` checks the core math and runs a simulated player through the early game:
+The game rules live in `src/game/`, which also loads in Node. The tests in `tests/` check the core math and run a simulated player from a fresh game to the Void:
 
 ```sh
-node test.cjs
+npm test
 ```
 
 ```
-invariants ok
 run 1: 1M at 12m 37s, first Seed at 21m 36s
 run 1: 10 Seeds at 1h 18m, 22 achievements
-run 2 (6 seeds unspent): reached run-1 total in 45m 59s
-balance ok
+run 2 (6 seeds unspent): reached run-1 total in 44m 52s
+run 3: 12 → 24 Seeds in 1h 53m, 4 mutations, Deep Roots 0
+…
+void cycle 2: 15 runs, 4h 10m to 17764 Seeds (fresh climb: 15h 9m)
+✔ balance: first runs, later runs and the Void
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, or if a second run isn't faster than the first. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, or if a Void cycle is trivial or slower than the climb it replaces. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 ## Project layout
 
-| File | What it does |
+| Path | What it holds |
 | --- | --- |
 | `index.html` | Page structure |
-| `style.css` | Styles, light/dark themes, responsive layout |
-| `releases.js` | Release notes shown in the game; the newest entry sets the version |
-| `game.js` | Game rules and data. No DOM access; also usable from Node |
-| `ui.js` | Rendering, input, saving, glowcaps, dialogs |
-| `test.cjs` | Invariant checks and balance simulation |
+| `src/main.js` | Boot: loads the save, sets up the page, starts the game loop |
+| `src/game/` | Game rules and data, one file per topic. No DOM access; also usable from Node |
+| `src/game/releases.js` | Release notes shown in the game; the newest entry sets the version |
+| `src/ui/` | Rendering, input, saving, glowcaps, dialogs, one file per panel or concern |
+| `src/styles/` | Styles, light/dark themes, responsive layout, one file per part of the page |
+| `tests/` | Unit tests and the balance simulation |
 | `docs/` | [Gameplay reference](docs/gameplay.md) and [architecture notes](docs/architecture.md) |
 
 ## Branches, versions and deployment
 
 - `develop` is where work happens. `main` holds released code.
-- Versions follow [semver](https://semver.org/) (`major.minor.patch`). Release notes live in [`releases.js`](releases.js); its newest entry is the version the game shows.
+- Versions follow [semver](https://semver.org/) (`major.minor.patch`). Release notes live in [`src/game/releases.js`](src/game/releases.js); its newest entry is the version the game shows.
 - The site on GitHub Pages is only updated when a release tag is pushed. Pushing to `main` or `develop` deploys nothing.
 
 To release:
 
-1. On `develop`, add an entry at the top of `releases.js`.
+1. On `develop`, add an entry at the top of `src/game/releases.js`.
 2. Merge `develop` into `main`.
 3. Tag and push: `git tag v0.0.2 && git push origin main v0.0.2`.
 
-The tag triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs the tests, checks that the tag matches the version in `releases.js`, and publishes. Players who already have a save get a toast pointing to the new release notes.
+The tag triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs the tests, checks that the tag matches the version in `src/game/releases.js`, and publishes. Players who already have a save get a toast pointing to the new release notes.
 
 ## License
 

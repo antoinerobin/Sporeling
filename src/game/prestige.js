@@ -1,0 +1,47 @@
+// First prestige layer: sporulate for Seeds.
+import { TIERS } from './tiers.js';
+import { UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
+import { mutationRefund, applyHeadstart } from './mutations.js';
+
+export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first Seed
+export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
+export const RUNS_MAX = 10;   // sporulations kept in s.runs
+
+// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%.
+export const seedMult = s => 1 + 0.5 * s.voidSpores;
+export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
+
+// seedEarned needed for the next Seed beyond those already pending.
+export function nextSeedAt(s) {
+  const have = s.seedsTotal + seedsPending(s);
+  return Math.pow((have + 1) / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
+}
+
+// Resets spores, producers and upgrades, keeping what the owned mutations keep.
+export function newRun(s, now) {
+  s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.history = []; s.historyAt = 0;
+  for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
+  const keep = {};
+  if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
+  s.upgrades = keep;
+  if (s.mutations.headstart) applyHeadstart(s);
+}
+
+export function prestige(s, now) {
+  const gain = seedsPending(s);
+  if (gain < 1) return 0;
+  s.seeds += gain; s.seedsTotal += gain; s.prestiges++; s.lastGain = gain;
+  s.runs = [...s.runs, { sec: Math.max(0, (now - s.runStart) / 1000), seeds: gain }].slice(-RUNS_MAX);
+  newRun(s, now);
+  return gain;
+}
+
+// Un-buys every mutation, refunds its Seeds, then sporulates (or just restarts the run with no Seeds pending),
+// so swapping builds always costs the current run. Returns { refund, gain }.
+export function resetMutations(s, now) {
+  const refund = mutationRefund(s);
+  s.seeds += refund; s.mutations = {}; s.roots = 0;
+  const gain = prestige(s, now);
+  if (!gain) newRun(s, now);
+  return { refund, gain };
+}

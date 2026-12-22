@@ -1,0 +1,16 @@
+/* Upgrade and mutation cards. */
+.cards { display: grid; gap: 8px; }
+.card {
+  text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px;
+}
+.card .title { font-weight: 600; }
+.card .price { color: var(--spore); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card .desc { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.card.poor .price { color: var(--danger); }
+.card:not(.poor):not(.owned):hover { border-color: var(--accent); }
+.card.owned { cursor: default; border-color: var(--accent); }
+.card.owned .price { color: var(--accent); }
+.buy-all { margin-bottom: 8px; }
+.mut-reset { margin-top: 12px; }
+.empty { color: var(--muted); font-size: 13px; padding: 8px 0; }

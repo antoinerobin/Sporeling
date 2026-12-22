@@ -1,0 +1,13 @@
+/* The Stats tab: figures (also the shortcut list), chart and last sporulations. */
+.stats { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.chart { margin-bottom: 12px; }
+.chart svg { display: block; width: 100%; height: 80px; background: var(--panel-2); border-radius: 8px; }
+.chart polyline { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.chart-legend { margin-top: 4px; }
+table.runs { width: 100%; margin-top: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.runs caption { text-align: left; color: var(--muted); margin-bottom: 4px; }
+table.runs th, table.runs td { padding: 3px 0; text-align: right; }
+table.runs th { color: var(--muted); font-weight: normal; }
+table.runs th:first-child, table.runs td:first-child { text-align: left; }

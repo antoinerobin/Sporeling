@@ -1,0 +1,52 @@
+// Balance simulation: one player from a fresh game through ten sporulations and a return to the Void.
+// Prints each milestone, so you can watch the curve after changing numbers. TAPS=0 tests pure idle play.
+import { test } from 'node:test';
+import assert from 'node:assert';
+import * as G from '../src/game/index.js';
+import { run, doublingRun } from './bot.js';
+
+const fmtT = G.fmtTime;
+const TAPS = +(process.env.TAPS ?? 3);
+
+test('balance: first runs, later runs and the Void', () => {
+  const s = G.newState(0);
+  const first = run(s, 6 * 3600, st => G.seedsPending(st) >= 1, TAPS);
+  console.log(`run 1: 1M at ${fmtT(first.marks[1e6])}, first Seed at ${fmtT(first.t)}`);
+  assert(first.t > 15 * 60 && first.t < 75 * 60, 'first Seed should take 15–75 minutes');
+
+  // Keep going a bit for a meatier first prestige, then check run 2 is faster.
+  const more = run(s, 6 * 3600, st => G.seedsPending(st) >= 10, TAPS);
+  console.log(`run 1: 10 Seeds at ${fmtT(first.t + more.t)}, ${Object.keys(s.achievements).length} achievements`);
+  const target = s.lifetimeEarned;
+  G.prestige(s, 0);
+  G.buyMutation(s, 'headstart'); G.buyMutation(s, 'autotap');
+  const second = run(s, 6 * 3600, st => st.runEarned >= target, TAPS);
+  console.log(`run 2 (${s.seeds} seeds unspent): reached run-1 total in ${fmtT(second.t)}`);
+  assert(second.t < first.t + more.t, 'prestige should speed things up');
+
+  // Eight more runs, sporulating once Seeds would double. Catches late-game stalls (a run that never
+  // doubles) and runaways (a run that doubles in under a minute).
+  G.prestige(s, 0);
+  let climb = first.t + more.t + second.t; // time from a fresh game to the end of run 10
+  for (let k = 3; k <= 10; k++) {
+    const goal = Math.max(1, s.seedsTotal);
+    const t = doublingRun(s, TAPS);
+    console.log(`run ${k}: ${goal} → ${s.seedsTotal + G.seedsPending(s)} Seeds in ${fmtT(t)}, ${Object.keys(s.mutations).length} mutations, Deep Roots ${s.roots}`);
+    assert(t < 12 * 3600, `run ${k} stalled: Seeds did not double in 12h`);
+    assert(t > 60, `run ${k} ran away: Seeds doubled in under a minute`);
+    climb += t;
+    G.prestige(s, 0);
+  }
+
+  // Return to the Void after run 10, then play the same way until the next Spore of the Void.
+  // That cycle needs 10× the Seeds, but should still beat the climb from a fresh game, without being trivial.
+  assert(G.goVoid(s, 0) === 1, 'run 10 should reach the first Spore of the Void');
+  let t = 0, runs = 0;
+  while (G.voidPending(s) < 1 && runs < 40) {
+    t += doublingRun(s, TAPS);
+    G.prestige(s, 0); runs++;
+  }
+  console.log(`void cycle 2: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (fresh climb: ${fmtT(climb)})`);
+  assert(G.voidPending(s) >= 1 && t < climb, 'a Void cycle should be faster than the climb it replaces');
+  assert(t > climb / 10, 'a Void cycle should not be trivial');
+});

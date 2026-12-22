@@ -1,0 +1,8 @@
+/* The Feats tab. */
+.feat-group { margin: 12px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.feat-group:first-child { margin-top: 0; }
+.feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.feat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+.feat b { display: block; font-size: 13px; }
+.feat.locked { color: var(--muted); border-style: dashed; }
+.feat.got { border-color: var(--spore); }

@@ -11,7 +11,7 @@ test('restore rejects garbage and sanitises fields', () => {
 
 test('imported buffs are canonicalised', () => {
   let r2 = G.restore({ owned: {}, lifetimeEarned: 0, buffs: [{ kind: 'prod', mult: 1e-300, until: 9e15, name: 'x|y' }] }, 0);
-  assert(r2.buffs.length === 1 && r2.buffs[0].mult === 7 && r2.buffs[0].until <= 45000 && r2.buffs[0].name === 'Bioluminescence');
+  assert(r2.buffs.length === 1 && r2.buffs[0].mult === 7 && r2.buffs[0].until <= 45000 && G.BUFFS[r2.buffs[0].kind].name === 'Bioluminescence');
   r2 = G.restore({ owned: { hypha: 10 }, lifetimeEarned: 0, buffs: [{ kind: 'prod', until: 1e4 }, { kind: 'prod', until: 1e4 }] }, 0);
   assert.strictEqual(G.buffMult(r2, 'prod', 1), 7);
   assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, buffs: [{ kind: 'discount', until: 1e4 }] }, 0).buffs[0].mult, 0.5);

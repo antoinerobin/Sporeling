@@ -1,5 +1,6 @@
 // The Growth column: one row per producer, and the ×1 / ×10 / ×100 / Max switch.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, el, setText, setClass } from './dom.js';
 import { S } from './state.js';
 import { eta } from './eta.js';
@@ -18,14 +19,15 @@ export function initProducers() {
     b.dataset.i = i;
     const icon = el('span', 'icon', t.icon); icon.setAttribute('aria-hidden', 'true');
     const name = el('span', 'name', t.name);
+    name.dataset.best = G.t('best value'); // shown by CSS on the best-value row
     const owned = el('span', 'owned', '0');
     const meta = el('span', 'meta');
     const cost = el('span', 'cost');
     meta.append(cost, el('span', null, ' · '), el('span', 'rate'));
     b.append(icon, name, owned, meta);
-    const auto = el('button', 'auto-tog', 'Auto');
+    const auto = el('button', 'auto-tog', G.t('Auto'));
     auto.type = 'button'; auto.dataset.id = t.id;
-    auto.setAttribute('aria-label', `Autobuy ${t.name}`); auto.title = 'Buy whenever affordable, in the amount picked above';
+    auto.setAttribute('aria-label', G.t('Autobuy {name}', { name: t.name })); auto.title = G.t('Buy whenever affordable, in the amount picked above');
     const row = el('div', 'prow');
     row.append(b, auto);
     $('producers').appendChild(row);
@@ -71,7 +73,7 @@ export function renderProducers(now) {
     if (mystery) {
       r.b.removeAttribute('aria-label'); r.b.title = '';
       setText(r.name, '???'); setText(r.icon, '❔'); setText(r.owned, '');
-      setText(r.cost, fmt(t.cost)); setText(r.rate, 'Keep growing to discover');
+      setText(r.cost, fmt(t.cost)); setText(r.rate, G.t('Keep growing to discover'));
       setClass(r.b, 'poor', true);
       return;
     }
@@ -86,10 +88,11 @@ export function renderProducers(now) {
     setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost) + eta(cost, rate));
     const gain = G.purchaseGain(S, i, n);
     const gainText = `+${fmt(gain * G.prodBuff(S, now))}/s` + (base > 0 ? ` (+${gain / base < 1e-3 ? '<0.1' : fmt(gain / base * 100, 1)}%)` : '');
-    setText(r.rate, owned ? `${gainText} · ${fmt(unit * owned)}/s now (${Math.floor(unit * owned / total * 100)}%)` : gainText);
+    setText(r.rate, owned ? G.t('{gain} · {rate}/s now ({p}%)', { gain: gainText, rate: fmt(unit * owned), p: Math.floor(unit * owned / total * 100) }) : gainText);
     setClass(r.b, 'poor', cost > S.spores);
     setClass(r.b, 'best', i === best);
-    r.b.setAttribute('aria-label', `${t.name}, owned ${owned}. Buy ${n} for ${fmt(cost)} spores, ${gainText}.${i === best ? ' Best value.' : ''}${boost ? ` Doubled in ${boost.name}.` : ''}`);
+    r.b.setAttribute('aria-label', [G.t('{name}, owned {owned}. Buy {n} for {cost} spores, {gain}.', { name: t.name, owned, n, cost: fmt(cost), gain: gainText }),
+      i === best && G.t('Best value.'), boost && G.t('Doubled in {season}.', { season: boost.name })].filter(Boolean).join(' '));
     r.b.title = t.flavor;
   });
 }

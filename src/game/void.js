@@ -1,16 +1,18 @@
 // Second prestige layer: return to the Void for Spores of the Void.
 import { newRun, VOID_PERK_AT, RUNS_MAX } from './prestige.js';
 import { AUTO_UNLOCK, AUTO_NAMES } from './auto.js';
+import { localize } from './i18n.js';
 
 export const VOID_SEEDS = 1000; // Seeds earned (this Void cycle) for the first Spore of the Void
 
 // Every permanent perk by the Spores of the Void it needs, for the Void panel and its unlock toasts.
 export const VOID_MILESTONES = [
-  ...Object.keys(AUTO_UNLOCK).map(k => ({ at: AUTO_UNLOCK[k], name: AUTO_NAMES[k] })),
+  ...Object.keys(AUTO_UNLOCK).map(k => ({ at: AUTO_UNLOCK[k], get name() { return AUTO_NAMES[k]; } })),
   { at: VOID_PERK_AT.keep, name: 'Keep Spore Bank and Dormancy through a return to the Void' },
   { at: VOID_PERK_AT.headstart, name: "Start each run with 1 Seed's worth of producers" },
   { at: VOID_PERK_AT.roots, name: 'Keep 10% of Deep Roots levels through a return to the Void' },
 ].sort((a, b) => a.at - b.at);
+localize(VOID_MILESTONES, 'name');
 
 export const voidUnlocked = s => s.voids > 0 || s.seedsTotal >= VOID_SEEDS;
 // One Spore of the Void per ×10 Seeds earned this cycle (1 K, 10 K, 100 K…), minus those you have. Exponential,

@@ -2,22 +2,25 @@
 // Ids are stored in saves: never rename or reuse them.
 import { TIERS } from './tiers.js';
 import { BUFFS } from './buffs.js';
+import { t, localize } from './i18n.js';
 
 export const UPGRADES = [];
 const TIER_STEPS = [ // [owned needed, cost × base cost, adjective]
   [1, 10, 'Moist'], [5, 25, 'Branching'], [25, 300, 'Dense'], [50, 1e4, 'Deep-rooted'],
   [100, 1e7, 'Ancient'], [150, 1e10, 'Mythic'], [200, 1e13, 'Eternal'],
 ];
-TIERS.forEach((t, i) => TIER_STEPS.forEach(([need, mult, adj], k) => UPGRADES.push({
-  id: `t${i}u${k}`, kind: 'tier', tier: i, need, cost: t.cost * mult,
-  name: `${adj} ${t.name}`, desc: `${t.name} production ×2.`,
+TIERS.forEach((p, i) => TIER_STEPS.forEach(([need, mult, adj], k) => UPGRADES.push({
+  id: `t${i}u${k}`, kind: 'tier', tier: i, need, cost: p.cost * mult,
+  get name() { return t('{adj} {tier}', { adj: t(adj), tier: p.name }); },
+  get desc() { return t('{tier} production ×2.', { tier: p.name }); },
 })));
 // Synergies: each producer gets +1% per unit owned of the producer four tiers up, so old producers keep mattering.
 const SYNERGY_GAP = 4;
-TIERS.slice(0, -SYNERGY_GAP).forEach((t, i) => {
+TIERS.slice(0, -SYNERGY_GAP).forEach((p, i) => {
   const src = TIERS[i + SYNERGY_GAP];
   UPGRADES.push({ id: `y${i}`, kind: 'synergy', tier: i, src: i + SYNERGY_GAP, cost: src.cost * 100,
-    name: `${t.name} × ${src.name}`, desc: `${t.name} production +1% per ${src.name} owned.` });
+    get name() { return `${p.name} × ${src.name}`; },
+    get desc() { return t('{tier} production +1% per {src} owned.', { tier: p.name, src: src.name }); } });
 });
 [['Firm Tap', 100], ['Calloused Fingers', 2000], ['Spore Slap', 5e4], ['Thunder Palm', 5e6], ['Mycokinesis', 5e8]]
   .forEach(([name, cost], k) => UPGRADES.push(k < 2
@@ -30,6 +33,7 @@ TIERS.slice(0, -SYNERGY_GAP).forEach((t, i) => {
   .forEach(([name, cost], k) => UPGRADES.push({ id: `g${k}`, kind: 'global', cost, name, desc: 'All production ×1.5.' }));
 UPGRADES.push({ id: 'glow0', kind: 'glowRate', cost: 1e6, name: 'Glow Bait', desc: 'Glowcaps appear 30% more often.' });
 UPGRADES.push({ id: 'glow1', kind: 'glowTime', cost: 1e8, name: 'Lingering Light', desc: 'Glowcap effects last 50% longer.' });
+localize(UPGRADES, 'name', 'desc');
 
 export const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
 export const KEEP_ON_MEMORY = new Set(['click', 'clickSps']); // kinds kept by Muscle Memory

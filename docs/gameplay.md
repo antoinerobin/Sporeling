@@ -292,7 +292,7 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 ## Saving
 
 - The game saves to your browser every 10 seconds, and when you hide or close the tab. *Options → Save now* saves immediately.
-- *Options → Export save* gives you a text string to keep somewhere safe; *Import save* restores one. An imported save doesn't grant offline progress.
+- *Options → Export save* gives you a text string to keep somewhere safe; *Import save* restores one. *Download save file* saves the same thing as a `.sporeling` file, and *Load save file* restores one, which is easier when moving between devices. An imported save doesn't grant offline progress.
 - The *Stats* tab charts your production (before temporary boosts) for the last 4 hours of the current run, one point a minute, on a log scale. Sporulating clears it.
 - Below the numbers, *Stats* lists your last 10 sporulations: run length, Seeds gained and Seeds per hour. When Seeds per hour stops rising from run to run, Seeds have stopped scaling.
 - *Options → Hard reset* erases everything, including Seeds, mutations and feats.
@@ -311,3 +311,5 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
 *Options* also picks how big numbers show: suffixes (1.23 M), scientific (1.23e6) or engineering (12.34e15, exponents in steps of 3). It has a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse, the mushroom's glow and sparks, and the falling petals, leaves and snow). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.
+
+*Options → Language* switches between English and French (the page reloads). The first time, the game picks your browser's language. Release notes stay in English.

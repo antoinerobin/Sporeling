@@ -1,5 +1,6 @@
 // Sporulate: the button, its hint text, its confirmation, and auto-sporulate.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, p, setText, setClass } from './dom.js';
 import { S } from './state.js';
 import { modal } from './modal.js';
@@ -11,17 +12,19 @@ import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 
 const fmt = G.fmt;
-const seeds = n => `${fmt(n, 0)} Seed${n > 1 ? 's' : ''}`;
+const seeds = n => tn(n, '{n} Seed', '{n} Seeds', { n: fmt(n, 0) });
 const bonusPct = () => Math.round(G.seedBonus(S) * 100); // production per unspent Seed, in %
 
 export function initPrestige() {
   $('prestige-btn').addEventListener('click', async () => {
     const pending = G.seedsPending(S);
     if (pending < 1) return;
-    const ans = await modal('Sporulate?', [
-      p(`Release your colony into the wind. You will gain ${seeds(pending)} (+${fmt(pending * bonusPct(), 0)}% production while unspent).`),
-      p(`Spores, producers and upgrades reset${S.mutations.rootstock ? ' (Rootstock keeps 10% of each producer)' : ''}${S.mutations.memory ? ' (Muscle Memory keeps tap upgrades)' : ''}. Seeds, mutations and feats are kept.${S.challenge ? ` This ends the ${G.CHALLENGE_BY_ID[S.challenge].name} challenge, unfinished.` : ''}`),
-    ], [{ label: 'Not yet', value: 'no' }, { label: 'Sporulate', value: 'yes', cls: 'prestige-btn' }]);
+    const ans = await modal(t('Sporulate?'), [
+      p(t('Release your colony into the wind. You will gain {seeds} (+{p}% production while unspent).', { seeds: seeds(pending), p: fmt(pending * bonusPct(), 0) })),
+      p([t('Spores, producers and upgrades reset.'), S.mutations.rootstock && t('Rootstock keeps 10% of each producer.'),
+        S.mutations.memory && t('Muscle Memory keeps tap upgrades.'), t('Seeds, mutations and feats are kept.'),
+        S.challenge && t('This ends the {name} challenge, unfinished.', { name: G.CHALLENGE_BY_ID[S.challenge].name })].filter(Boolean).join(' ')),
+    ], [{ label: t('Not yet'), value: 'no' }, { label: t('Sporulate'), value: 'yes', cls: 'prestige-btn' }]);
     if (ans === 'yes' && sporulate(false)) focusShroom();
   });
 
@@ -39,7 +42,7 @@ export function sporulate(auto) {
   const gain = G.prestige(S, Date.now());
   if (!gain) return 0;
   track('sporulate');
-  toast(auto ? `Auto-sporulated: +${seeds(gain)}.` : `Sporulated! +${fmt(gain, 0)} Seeds. Visit Mutations to spend them.`);
+  toast(t(auto ? 'Auto-sporulated: +{seeds}.' : 'Sporulated! +{seeds}. Visit Mutations to spend them.', { seeds: seeds(gain) }));
   checkAch(); save(); refreshAll();
   return gain;
 }
@@ -53,7 +56,7 @@ export function syncAutoSporulate() {
   n.value = String(seeds ? a.seedsX : a.minutes);
   [n.min, n.max] = (seeds ? G.SEEDS_X : G.MINUTES).map(String);
   n.step = seeds ? '0.1' : '1';
-  n.setAttribute('aria-label', seeds ? 'Multiple of Seeds earned' : 'Run length in minutes');
+  n.setAttribute('aria-label', t(seeds ? 'Multiple of Seeds earned' : 'Run length in minutes'));
 }
 
 export function renderPrestige(now) {
@@ -61,13 +64,13 @@ export function renderPrestige(now) {
   const btn = $('prestige-btn');
   $('auto-spor').hidden = !G.autoUnlocked(S, 'sporulate');
   btn.disabled = pending < 1;
-  setText(btn, pending >= 1 ? `Sporulate for ${seeds(pending)}` : 'Sporulate');
+  setText(btn, pending >= 1 ? t('Sporulate for {seeds}', { seeds: seeds(pending) }) : t('Sporulate'));
   // Rule of thumb: sporulate once this run would at least double the Seeds you have earned.
   setClass(btn, 'nudge', pending >= Math.max(1, S.seedsTotal));
-  const have = S.seeds ? `You have ${seeds(S.seeds)} (+${fmt(S.seeds * bonusPct(), 0)}% production). ` : '';
+  const have = S.seeds ? t('You have {seeds} (+{p}% production).', { seeds: seeds(S.seeds), p: fmt(S.seeds * bonusPct(), 0) }) + ' ' : '';
   const left = G.nextSeedAt(S) - S.seedEarned, rate = G.totalRate(S, now);
-  const when = rate > 0 ? ` in ~${left / rate > 100 * 86400 ? '100d+' : G.fmtTime(Math.ceil(left / rate))}` : '';
-  setText($('prestige-info'), pending >= 1
-    ? `${have}${fmt(pending + 1, 0)} Seeds${when}, at ${fmt(G.nextSeedAt(S))} spores ${S.voids ? 'since the last Void' : 'all time'}.`
-    : `${have}Earn ${fmt(left)} more spores to grow your ${S.seedsTotal ? 'next' : 'first'} Seed${when}.`);
+  const when = rate > 0 ? t(' in ~{time}', { time: left / rate > 100 * 86400 ? t('100d+') : G.fmtTime(Math.ceil(left / rate)) }) : '';
+  setText($('prestige-info'), have + (pending >= 1
+    ? t(S.voids ? '{n} Seeds{when}, at {at} spores since the last Void.' : '{n} Seeds{when}, at {at} spores all time.', { n: fmt(pending + 1, 0), when, at: fmt(G.nextSeedAt(S)) })
+    : t(S.seedsTotal ? 'Earn {n} more spores to grow your next Seed{when}.' : 'Earn {n} more spores to grow your first Seed{when}.', { n: fmt(left), when })));
 }

@@ -31,7 +31,7 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>Sporeling <button type="button" id="version-btn" class="version-btn" aria-label="Release notes"></button></h1>
+    <h1>Sporeling <button type="button" id="version-btn" class="version-btn" ></button></h1>
     <span><span id="save-status" class="muted" role="status"></span> <a class="version-btn" href="https://github.com/antoinerobin/Sporeling/issues/new" target="_blank" rel="noopener">Feedback</a> <button type="button" id="keys-btn" class="version-btn" aria-keyshortcuts="?" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button></span>
   </header>
 
@@ -155,12 +155,16 @@
           <button type="button" class="btn" id="opt-save">Save now</button>
           <button type="button" class="btn" id="opt-export">Export save</button>
           <button type="button" class="btn" id="opt-import">Import save</button>
+          <button type="button" class="btn" id="opt-download">Download save file</button>
+          <button type="button" class="btn" id="opt-upload">Load save file</button>
+          <input type="file" id="opt-file" accept=".sporeling,.txt" hidden>
           <button type="button" class="btn" id="opt-backup">Restore backup</button>
           <label class="check">Numbers <select id="opt-notation">
             <option value="suffix">Suffixes (1.23 M)</option>
             <option value="sci">Scientific (1.23e6)</option>
             <option value="eng">Engineering (12.34e15)</option>
           </select></label>
+          <label class="check">Language <select id="opt-lang"></select></label>
           <label class="check"><input type="checkbox" id="opt-effects" checked> Visual effects</label>
           <label class="check"><input type="checkbox" id="opt-sound"> Sound</label>
           <button type="button" class="btn danger" id="opt-reset">Hard reset</button>
@@ -170,7 +174,7 @@
     </section>
   </main>
 
-  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 
   <dialog id="modal" aria-labelledby="modal-title">
     <form method="dialog">

@@ -1,3 +1,5 @@
+import { localize } from './i18n.js';
+
 // The producers, cheapest first. Ids are stored in saves: never rename or reuse them.
 export const TIERS = [
   { id: 'hypha',     name: 'Hypha',             icon: '🌱', cost: 12,     rate: 0.3,   flavor: 'A single thread of fungus, quietly digesting.' },
@@ -16,3 +18,4 @@ export const TIERS = [
   // void: only appears once you own a Spore of the Void.
   { id: 'abyss',     name: 'Abyssal Bloom',     icon: '🌑', cost: 1.3e16, rate: 2.6e10, flavor: 'It came back from the Void, hungrier.', void: true },
 ];
+localize(TIERS, 'name', 'flavor');

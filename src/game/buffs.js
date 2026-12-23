@@ -1,4 +1,6 @@
-// Timed glowcap effects: { kind, mult, name, until } in s.buffs, until in epoch ms.
+import { localize } from './i18n.js';
+
+// Timed glowcap effects: { kind, mult, until } in s.buffs, until in epoch ms (the name comes from BUFFS[kind], translated).
 
 export const BUFFS = {
   prod: { kind: 'prod', mult: 7, name: 'Bioluminescence', ms: 30000 },
@@ -6,6 +8,7 @@ export const BUFFS = {
   discount: { kind: 'discount', mult: 0.5, name: 'Bargain Bloom', ms: 30000 },
   rift: { kind: 'rift', mult: s => 1 + s.voidSpores, name: 'Void Rift', ms: 60000 }, // production, stacks with Bioluminescence
 };
+localize(Object.values(BUFFS), 'name');
 
 export const buffDurMult = s => (s.upgrades.glow1 ? 1.5 : 1) * (s.mutations.glowbloom ? 2 : 1);
 
@@ -22,5 +25,5 @@ export function buffMult(s, kind, now) {
 export function addBuff(s, kind, until) {
   const live = s.buffs.find(b => b.kind === kind);
   if (live) live.until = Math.max(live.until, until);
-  else { const m = BUFFS[kind].mult; s.buffs.push({ kind, mult: typeof m === 'function' ? m(s) : m, name: BUFFS[kind].name, until }); }
+  else { const m = BUFFS[kind].mult; s.buffs.push({ kind, mult: typeof m === 'function' ? m(s) : m, until }); }
 }

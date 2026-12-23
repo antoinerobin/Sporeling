@@ -20,8 +20,9 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
 - **74 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
-- **Autosave** in your browser, plus export/import of your save as text.
-- Light and dark themes, phone layout, keyboard play, reduced-motion support.
+- **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
+- **English and French**, picked from your browser's language; switch in *Options*.
+- Light and dark themes, phone layout, keyboard play, screen reader announcements, reduced-motion support.
 - **Release notes** in the game: click the version number next to the title.
 
 ## How to play

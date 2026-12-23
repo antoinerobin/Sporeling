@@ -9,11 +9,11 @@
 .prod .owned { font-size: 22px; font-weight: 700; color: var(--muted); grid-row: span 2; font-variant-numeric: tabular-nums; }
 .prod .meta { font-size: 12px; color: var(--muted); }
 .prod .cost { color: var(--spore); font-variant-numeric: tabular-nums; }
-.prod.poor .cost { color: var(--danger); }
+.prod.poor .cost { color: var(--danger); text-decoration: underline dotted; } /* not colour alone */
 .prod:not(.poor):hover { border-color: var(--accent); }
 .prod.mystery { cursor: default; opacity: .4; }
 .prod.best { border-color: var(--spore); }
-.prod.best .name::after { content: ' ★ best value'; color: var(--spore); font-size: 12px; font-weight: 400; }
+.prod.best .name::after { content: ' ★ ' attr(data-best); color: var(--spore); font-size: 12px; font-weight: 400; }
 .prow { display: flex; gap: 6px; }
 .prow .prod { flex: 1; min-width: 0; }
 .auto-tog { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; cursor: pointer; font-size: 12px; color: var(--muted); }

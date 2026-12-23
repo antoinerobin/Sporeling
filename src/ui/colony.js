@@ -1,6 +1,7 @@
 // The colony panel: spore count, the mushroom to tap, its scenery, the season, the daily forage
 // and the active glowcap effects.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, el, setText, setClass } from './dom.js';
 import { S } from './state.js';
 import { floater, toast } from './toast.js';
@@ -8,7 +9,8 @@ import { checkAch } from './feats.js';
 import { play } from './sound.js';
 import { render } from './render.js';
 
-let shroom, scenes, seasonScenes;
+let shroom, scenes, seasonScenes, shownSeason = -1;
+const streakText = k => tn(k, 'Streak: {k} day, +{p}% production.', 'Streak: {k} days, +{p}% production.', { k, p: Math.min(k, G.FORAGE_STREAK_MAX) });
 
 export function initColony() {
   shroom = $('shroom');
@@ -18,7 +20,7 @@ export function initColony() {
     const gain = G.forage(S, new Date());
     if (!gain) return;
     play('chime');
-    toast(`You foraged ${G.fmt(gain)} spores. Streak: ${S.forageStreak} day${S.forageStreak > 1 ? 's' : ''} (+${Math.min(S.forageStreak, G.FORAGE_STREAK_MAX)}% production).`, 'glow');
+    toast(`${t('You foraged {n} spores.', { n: G.fmt(gain) })} ${streakText(S.forageStreak)}`, 'glow');
     checkAch();
     render();
   });
@@ -41,8 +43,8 @@ export const focusShroom = () => shroom.focus();
 
 export function renderColony(now) {
   setText($('spores'), G.fmt(Math.floor(S.spores)));
-  setText($('sps'), `${G.fmt(G.totalRate(S, now))} per second`);
-  setText($('tap-value'), G.tapsBlocked(S) ? 'Taps do nothing during Hands Tied' : `+${G.fmt(G.clickValue(S, now))} per tap`);
+  setText($('sps'), t('{n} per second', { n: G.fmt(G.totalRate(S, now)) }));
+  setText($('tap-value'), G.tapsBlocked(S) ? t('Taps do nothing during Hands Tied') : t('+{n} per tap', { n: G.fmt(G.clickValue(S, now)) }));
   setClass(shroom, 'glowing', G.prodBuff(S, now) > 1);
   setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
   // Each scenery layer shows while its producer is owned.
@@ -55,22 +57,24 @@ export function renderColony(now) {
 }
 
 function renderSeason() {
-  const se = G.season(S);
+  const se = G.season(S), k = G.seasonIndex(S);
   const boosted = G.TIERS.filter((t, i) => G.seasonBoosted(S, i) && G.tierVisible(S, i)).map(t => t.name);
-  setText($('season'), `${se.icon} ${se.name}${boosted.length ? ': ' + boosted.join(', ') + ' ×2' : ''} · ${G.fmtTime(Math.ceil(G.seasonLeft(S)))} left`);
+  setText($('season'), `${se.icon} ${se.name}${boosted.length ? ': ' + boosted.join(', ') + ' ×2' : ''} · ${t('{time} left', { time: G.fmtTime(Math.ceil(G.seasonLeft(S))) })}`);
+  // Announce a new season (a toast is a polite live region), but not the one the page loads in.
+  if (shownSeason >= 0 && k !== shownSeason) toast(t('{icon} {season} has come.', { icon: se.icon, season: se.name }));
+  shownSeason = k;
 }
 
 function renderForage() {
   const ready = G.forageReady(S, new Date()), streak = S.forageStreak;
   const b = $('forage-btn');
   b.disabled = !ready;
-  setText(b, ready ? `Forage +${G.fmt(G.forageGain(S))}` : 'Foraged today');
-  setText($('forage-info'), (streak ? `Streak: ${streak} day${streak > 1 ? 's' : ''}, +${Math.min(streak, G.FORAGE_STREAK_MAX)}% production. ` : '')
-    + (ready ? 'Forage once a day to build a streak.' : 'Come back tomorrow.'));
+  setText(b, ready ? t('Forage +{n}', { n: G.fmt(G.forageGain(S)) }) : t('Foraged today'));
+  setText($('forage-info'), (streak ? streakText(streak) + ' ' : '') + t(ready ? 'Forage once a day to build a streak.' : 'Come back tomorrow.'));
 }
 
 function renderBuffs(now) {
-  const str = S.buffs.map(b => `${b.name} ${b.kind === 'discount' ? 'upgrades ' : ''}×${b.mult} · ${Math.ceil((b.until - now) / 1000)}s`).join('|');
+  const str = S.buffs.map(b => `${G.BUFFS[b.kind].name} ${b.kind === 'discount' ? t('upgrades') + ' ' : ''}×${b.mult} · ${t('{s}s', { s: Math.ceil((b.until - now) / 1000) })}`).join('|');
   const ul = $('buffs');
   if (ul.dataset.key === str) return;
   ul.dataset.key = str;

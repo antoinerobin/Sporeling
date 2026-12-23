@@ -1,6 +1,7 @@
 // Challenge runs: sporulate into a run with a handicap, earn `goal` spores in it, and unlock a mutation Seeds can't buy.
 // Completed challenges (s.challengesDone) are kept forever, through the Void too. Ids are stored in saves.
 import { prestige, newRun } from './prestige.js';
+import { localize } from './i18n.js';
 
 export const CHALLENGES_AT = 5; // sporulations before challenges unlock
 export const CHALLENGES = [
@@ -11,6 +12,7 @@ export const CHALLENGES = [
   { id: 'thin',  name: 'Thin Soil',   rule: 'All production ×0.5.', goal: 1e13,
     reward: 'Rich Soil',   rewardDesc: 'All production ×2.' },
 ];
+localize(CHALLENGES, 'name', 'rule', 'reward', 'rewardDesc');
 export const CHALLENGE_BY_ID = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));
 
 export const challengesUnlocked = s => s.prestiges >= CHALLENGES_AT;

@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // Number and duration formatting. Truncates (never rounds up) so 999.999 never shows as "1000.00".
 
 const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
@@ -43,8 +45,8 @@ export function fmt(n, small = 2) {
 export function fmtTime(sec) {
   sec = Math.floor(sec);
   const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
-  if (d) return `${d}d ${h}h`;
-  if (h) return `${h}h ${m}m`;
-  if (m) return `${m}m ${x}s`;
-  return `${x}s`;
+  if (d) return t('{d}d {h}h', { d, h });
+  if (h) return t('{h}h {m}m', { h, m });
+  if (m) return t('{m}m {s}s', { m, s: x });
+  return t('{s}s', { s: x });
 }

@@ -32,9 +32,9 @@ export function save(manual) {
   lastSaveAt = S.lastSave;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(S));
-    if (manual) flashStatus('Saved.');
+    if (manual) flashStatus(G.t('Saved.'));
   } catch (e) {
-    flashStatus('Could not save — browser storage is unavailable.');
+    flashStatus(G.t('Could not save — browser storage is unavailable.'));
   }
 }
 
@@ -52,8 +52,8 @@ export function watchOtherTabs() {
   addEventListener('storage', e => {
     if (e.key !== SAVE_KEY || stopped) return;
     stopped = true;
-    const show = () => modal('Open in another tab', [p('Sporeling is running in another tab. Reload here to continue with the latest progress.')],
-      [{ label: 'Reload', value: 'r' }]).then(() => location.reload());
+    const show = () => modal(G.t('Open in another tab'), [p(G.t('Sporeling is running in another tab. Reload here to continue with the latest progress.'))],
+      [{ label: G.t('Reload'), value: 'r' }]).then(() => location.reload());
     // close() fires 'close' asynchronously; open the new modal only after it, or that event would resolve it.
     const dlg = $('modal');
     if (dlg.open) { dlg.addEventListener('close', show, { once: true }); dlg.close(); } else show();

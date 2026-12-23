@@ -1,5 +1,6 @@
 // Challenges: the list in the Mutations tab, the active one under the mushroom, and announcing completion.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, p, setText, setClass } from './dom.js';
 import { S } from './state.js';
 import { card } from './card.js';
@@ -13,8 +14,8 @@ import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 
 const fmt = G.fmt;
-const seeds = n => `${fmt(n, 0)} Seed${n > 1 ? 's' : ''}`;
-const terms = c => `${c.rule} Earn ${fmt(c.goal)} spores in the run to unlock ${c.reward}: ${c.rewardDesc}`;
+const seeds = n => tn(n, '{n} Seed', '{n} Seeds', { n: fmt(n, 0) });
+const terms = c => `${c.rule} ${t('Earn {n} spores in the run to unlock {reward}: {desc}', { n: fmt(c.goal), reward: c.reward, desc: c.rewardDesc })}`;
 let cards = [];
 
 export function initChallenges() {
@@ -24,22 +25,23 @@ export function initChallenges() {
     const c = G.CHALLENGE_BY_ID[e.target.closest('.card')?.dataset.id];
     if (!c || S.challengesDone[c.id] || S.challenge === c.id) return;
     const pending = G.seedsPending(S);
-    const ans = await modal(`Start ${c.name}?`, [
+    const ans = await modal(t('Start {name}?', { name: c.name }), [
       p(terms(c)),
-      p(`This sporulates${pending >= 1 ? ` for ${seeds(pending)}` : ', for no new Seeds'}: spores, producers and upgrades reset. You can abandon at any time; the run then goes on without the handicap.`),
-    ], [{ label: 'Not yet', value: 'no' }, { label: 'Start challenge', value: 'yes', cls: 'prestige-btn' }]);
+      p((pending >= 1 ? t('This sporulates for {seeds}: spores, producers and upgrades reset.', { seeds: seeds(pending) })
+        : t('This sporulates, for no new Seeds: spores, producers and upgrades reset.')) + ' ' + t('You can abandon at any time; the run then goes on without the handicap.')),
+    ], [{ label: t('Not yet'), value: 'no' }, { label: t('Start challenge'), value: 'yes', cls: 'prestige-btn' }]);
     if (ans !== 'yes') return;
     const gain = G.startChallenge(S, c.id, Date.now());
     if (gain < 0) return;
     if (gain) track('sporulate');
-    toast(`Challenge started: ${c.name}.${gain ? ` +${seeds(gain)}.` : ''}`);
+    toast(t('Challenge started: {name}.', { name: c.name }) + (gain ? ` +${seeds(gain)}.` : ''));
     checkAch(); save(); refreshAll();
     focusShroom();
   });
 
   $('challenge-quit').addEventListener('click', async () => {
-    const ans = await modal('Abandon the challenge?', [p('The handicap lifts and the run goes on, with no reward. You can start the challenge again later.')],
-      [{ label: 'Keep going', value: 'no' }, { label: 'Abandon', value: 'yes', cls: 'danger' }]);
+    const ans = await modal(t('Abandon the challenge?'), [p(t('The handicap lifts and the run goes on, with no reward. You can start the challenge again later.'))],
+      [{ label: t('Keep going'), value: 'no' }, { label: t('Abandon'), value: 'yes', cls: 'danger' }]);
     if (ans !== 'yes') return;
     G.abandonChallenge(S); save(); refreshAll();
   });
@@ -51,7 +53,7 @@ export function checkChallenge() {
   if (!c) return;
   track(`challenge-${c.id}`);
   play('jingle');
-  toast(`Challenge complete: ${c.name}! ${c.reward} unlocked: ${c.rewardDesc}`);
+  toast(t('Challenge complete: {name}! {reward} unlocked: {desc}', { name: c.name, reward: c.reward, desc: c.rewardDesc }));
   save(); refreshAll();
 }
 
@@ -59,7 +61,7 @@ export function checkChallenge() {
 export function renderChallengeBar() {
   const c = G.CHALLENGE_BY_ID[S.challenge];
   $('challenge-box').hidden = !c;
-  if (c) setText($('challenge-info'), `Challenge: ${c.name}. ${c.rule} ${fmt(S.runEarned)} / ${fmt(c.goal)} spores.`);
+  if (c) setText($('challenge-info'), t('Challenge: {name}. {rule} {n} / {goal} spores.', { name: c.name, rule: c.rule, n: fmt(S.runEarned), goal: fmt(c.goal) }));
 }
 
 // The list in the Mutations tab (only rendered while that tab is open).
@@ -67,12 +69,12 @@ export function renderChallenges() {
   const open = G.challengesUnlocked(S);
   $('challenges').hidden = !open;
   setText($('challenges-intro'), open
-    ? 'Sporulate into a run with a handicap. Reach the goal to unlock a mutation Seeds can\'t buy, kept forever, even through the Void.'
-    : `Challenges unlock after ${G.CHALLENGES_AT} sporulations (${fmt(S.prestiges, 0)} / ${G.CHALLENGES_AT}).`);
+    ? t('Sporulate into a run with a handicap. Reach the goal to unlock a mutation Seeds can\'t buy, kept forever, even through the Void.')
+    : t('Challenges unlock after {at} sporulations ({n} / {at}).', { at: G.CHALLENGES_AT, n: fmt(S.prestiges, 0) }));
   if (!open) return;
   G.CHALLENGES.forEach((c, i) => {
     const b = cards[i], done = !!S.challengesDone[c.id], active = S.challenge === c.id;
-    setText(b.querySelector('.price'), done ? 'Completed' : active ? 'In progress' : 'Start');
+    setText(b.querySelector('.price'), t(done ? 'Completed' : active ? 'In progress' : 'Start'));
     setText(b.querySelector('.desc'), terms(c));
     setClass(b, 'owned', done || active);
   });

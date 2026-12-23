@@ -1,6 +1,7 @@
 // The whole rules layer in one namespace: `import * as G from './game/index.js'`.
 // No DOM access anywhere under src/game, so it all runs in Node for the tests.
 export * from './releases.js';
+export * from './i18n.js';
 export * from './format.js';
 export * from './tiers.js';
 export * from './seasons.js';

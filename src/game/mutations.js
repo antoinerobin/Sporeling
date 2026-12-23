@@ -1,4 +1,5 @@
 // Mutations: the prestige shop, paid in Seeds, kept across sporulations.
+import { localize } from './i18n.js';
 
 export const MUTATIONS = [
   { id: 'headstart',  name: 'Spore Bank',       cost: 1,  desc: 'Start every run with 10 Hyphae and 5 Puffballs.' },
@@ -16,6 +17,7 @@ export const MUTATIONS = [
   // Repeatable: its level is s.roots, not a flag in s.mutations.
   { id: 'roots',      name: 'Deep Roots',       cost: 100, repeatable: true, desc: '+25% production per level. The price doubles each level.' },
 ];
+localize(MUTATIONS, 'name', 'desc');
 export const MUTATION_BY_ID = Object.fromEntries(MUTATIONS.map(m => [m.id, m]));
 
 export const mutationCost = (s, m) => (m.repeatable ? m.cost * Math.pow(2, s.roots) : m.cost);

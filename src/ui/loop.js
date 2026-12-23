@@ -30,7 +30,7 @@ function step() {
   saveIfDue(now);
   if (now - titleAt > 1000) { titleAt = now; const best = G.bestValueTier(S);
     // The season's icon when the best-value producer is one it boosts: a hint to buy now.
-    document.title = `${glowcapOut() ? '✨ Glowcap! · ' : ''}${best >= 0 && G.seasonBoosted(S, best) ? G.season(S).icon + ' ' : ''}${G.fmt(Math.floor(S.spores))} spores · Sporeling`; }
+    document.title = `${glowcapOut() ? `✨ ${G.t('Glowcap!')} · ` : ''}${best >= 0 && G.seasonBoosted(S, best) ? G.season(S).icon + ' ' : ''}${G.t('{n} spores', { n: G.fmt(Math.floor(S.spores)) })} · Sporeling`; }
   if (!document.hidden) render();
 }
 

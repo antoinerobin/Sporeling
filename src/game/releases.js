@@ -2,6 +2,12 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.6.0', date: '2026-12-23', notes: [
+    'French: the whole game is translated, picked from your browser\'s language the first time. Options has a Language picker. Release notes stay in English.',
+    'Save files: Options can download your save as a .sporeling file and load one back, next to the text export and import.',
+    'Screen readers: each toast is announced once instead of rereading the whole list, a new season is announced, and the version button\'s name includes the version shown.',
+    'Unaffordable prices are underlined as well as red, so colour is no longer the only cue.',
+  ] },
   { version: '0.5.0', date: '2026-12-22', notes: [
     'Seasons: the forest turns every 15 minutes of play, offline time included. Each season doubles every fourth producer and the odds of one glowcap effect (spring Spontaneous Growth, summer Bioluminescence, autumn Windfall, winter Spore Storm).',
     'A line under the mushroom shows the season, what it boosts and the time left. Boosted producers carry the season\'s icon, and so does the tab title when the best buy is boosted.',

@@ -14,11 +14,13 @@ import { initGlowcaps } from './ui/glowcaps.js';
 import { initKeys } from './ui/keys.js';
 import { initReleaseNotes } from './ui/release-notes.js';
 import { initOptions, applySettings } from './ui/options.js';
+import { initLang } from './ui/lang.js';
 import { checkAch } from './ui/feats.js';
 import { timeAway } from './ui/offline.js';
 import { render } from './ui/render.js';
 import { resetClock, startLoop } from './ui/loop.js';
 
+initLang(); // before anything builds text
 setState(loadSave() || G.newState(Date.now()));
 initGlowcaps();
 initProducers();

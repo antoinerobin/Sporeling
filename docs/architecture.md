@@ -27,6 +27,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 
 | File | Contents |
 | --- | --- |
+| `i18n.js` | `t(english, vars)`, `tn(n, one, many, vars)`, `setLang`, `lang`, `LANGS`, `localize(list, ...fields)`; `lang/fr.js` is the French table |
 | `releases.js` | `RELEASES` (release notes, newest first: `version`, `date`, `notes`) and `VERSION` (the first entry's) |
 | `format.js` | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci' \| 'eng')` |
 | `tiers.js` | `TIERS`: the producers |
@@ -142,6 +143,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `colony.js`, `producers.js`, `upgrades.js`, `mutations.js`, `feats.js`, `stats.js`, `options.js` | One per panel or tab |
 | `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations; the auto-sporulate controls and `sporulate(auto)` |
 | `challenges.js` | The challenge list (Mutations tab), the active challenge under the mushroom, completion toasts |
+| `lang.js` | Picks the language (`sporeling-lang` in `localStorage`, else the browser's) and translates the static text of `index.html` on boot |
 | `glowcaps.js`, `keys.js`, `release-notes.js`, `tabs.js` | Glowcaps on screen, keyboard shortcuts, release notes, tab switching |
 | `offline.js` | Time away and the *Welcome back* dialog |
 | `render.js` | `render()` (everything, skipping closed tabs) and `refreshAll()` (render with caches dropped) |
@@ -171,14 +173,16 @@ When the tab becomes visible again, `step` also runs right away instead of waiti
 **Accessibility.**
 - Everything is a real `<button>`.
 - The buy-amount switch and the panel tabs use `aria-pressed`.
-- Toasts are a polite live region (`role="status"`), and glowcaps announce themselves through it.
+- Toasts are a polite live region (`role="status"`, `aria-atomic="false"` so only the new toast is read). Feats, glowcaps (appearing and caught), sporulation and Void results, and season changes all go through it.
+- Every button has an accessible name that contains its visible text (the version button's is *Release notes, vX*).
+- Colour is never the only cue: unaffordable prices are underlined as well as red, the best-value producer says so, owned cards and reached Void milestones carry text or a ✓. The production chart is a single line, described in its `aria-label`.
 - <kbd>G</kbd> catches a glowcap.
 - Focus is restored after list rebuilds, sporulating and catching a glowcap.
 - Colours are tokens on `:root` with a light-theme override; `prefers-reduced-motion` disables animations.
 
 ## Save format
 
-*Export save* produces `btoa(JSON.stringify(state))`: base64 of the state object described above. *Import save* reverses that and passes the result through `restore`, rejecting anything that isn't an object with `owned` and a numeric `lifetimeEarned`. An imported save gets `lastSave = now`, so it doesn't grant offline progress.
+*Export save* produces `btoa(JSON.stringify(state))`: base64 of the state object described above. *Download save file* writes the same text to `sporeling-YYYY-MM-DD.sporeling`, and *Load save file* reads one back through the same path as *Import save*. *Import save* reverses that and passes the result through `restore`, rejecting anything that isn't an object with `owned` and a numeric `lifetimeEarned`. An imported save gets `lastSave = now`, so it doesn't grant offline progress.
 
 If you change the state shape, keep `restore` able to read older saves: it starts from `newState` and copies over only the fields it recognises, so new fields get defaults automatically. When an existing field changes meaning, or a new field needs a value derived from old ones, bump `SAVE_VERSION` and add `MIGRATIONS[oldVersion]`: a function that takes the parsed save and returns it upgraded one version. `restore` runs the migrations in order before reading the fields. Saves without a `version` count as version 1.
 
@@ -209,6 +213,8 @@ Run it after any change to numbers in `src/game/`.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
 - **Add a challenge.** Append to `CHALLENGES` in `src/game/challenges.js`, then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
 - **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
+- **Translate a new string.** Wrap the English in `t('…', { vars })` (`tn` for singular/plural), or for a data table call `localize(LIST, 'field', …)` so the field translates on read. Static text in `index.html` is translated on boot as is. Add the French to `src/game/lang/fr.js`: `npm test` (tests/i18n.test.js) lists every key it can't find there and checks the `{placeholders}` match. Keys must be literals for the test to see them.
+- **Add a language.** Add a table under `src/game/lang/`, register it in `TABLES` and `LANGS` in `src/game/i18n.js`, and extend the test to check it.
 - **Release a version.** Add an entry at the top of `src/game/releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `src/ui/release-notes.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.
 
 Saves only store ids, so additions are backward compatible. Removing or renaming an id silently drops it from existing saves.

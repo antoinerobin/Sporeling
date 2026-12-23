@@ -4,6 +4,7 @@ import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { baseSps } from './production.js';
 import { earn } from './earning.js';
 import { fmt } from './format.js';
+import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
 
 export function glowDelayMs(s, rng) {
@@ -21,7 +22,7 @@ export function collectGlowcap(s, now, rng) {
   let roll = rng();
   // Void Rift: 2% once you own a Spore of the Void; the other effects share the remaining 98% as before.
   if (s.voidSpores) {
-    if (roll < 0.02) return { msg: `Void Rift! Production ×${1 + s.voidSpores} for ${timed('rift')}s` };
+    if (roll < 0.02) return { msg: t('Void Rift! Production ×{m} for {s}s', { m: 1 + s.voidSpores, s: timed('rift') }) };
     roll = (roll - 0.02) / 0.98;
   }
   // Odds out of 100; the season doubles its effect's weight.
@@ -30,19 +31,19 @@ export function collectGlowcap(s, now, rng) {
   roll *= table.reduce((sum, [, w]) => sum + w, 0);
   let pick = 'chain';
   for (const [k, w] of table) { if (roll < w) { pick = k; break; } roll -= w; }
-  if (pick === 'prod') return { msg: `Bioluminescence! Production ×7 for ${timed('prod')}s` };
+  if (pick === 'prod') return { msg: t('Bioluminescence! Production ×7 for {s}s', { s: timed('prod') }) };
   if (pick === 'windfall') {
     const gain = Math.max(13, Math.min(s.spores * 0.15, baseSps(s) * 900));
     earn(s, gain);
-    return { msg: `Windfall! +${fmt(gain)} spores` };
+    return { msg: t('Windfall! +{n} spores', { n: fmt(gain) }) };
   }
-  if (pick === 'storm') return { msg: `Spore Storm! Taps ×50 for ${timed('click')}s` };
+  if (pick === 'storm') return { msg: t('Spore Storm! Taps ×50 for {s}s', { s: timed('click') }) };
   if (pick === 'growth') {
     let i = TIERS.length - 1;
     while (i > 0 && !s.owned[TIERS[i].id]) i--;
     s.owned[TIERS[i].id] += 10;
-    return { msg: `Spontaneous Growth! +10 ${TIERS[i].name}` };
+    return { msg: t('Spontaneous Growth! +10 {tier}', { tier: TIERS[i].name }) };
   }
-  if (pick === 'discount') return { msg: `Bargain Bloom! Upgrades half price for ${timed('discount')}s` };
-  return { msg: 'Glow Chain! Another glowcap is coming…', chain: true };
+  if (pick === 'discount') return { msg: t('Bargain Bloom! Upgrades half price for {s}s', { s: timed('discount') }) };
+  return { msg: t('Glow Chain! Another glowcap is coming…'), chain: true };
 }

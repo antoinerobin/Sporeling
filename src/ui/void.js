@@ -1,5 +1,6 @@
 // Return to the Void: the button, its hint text and its confirmation. Hidden until unlocked.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, p, el, setText } from './dom.js';
 import { S } from './state.js';
 import { modal } from './modal.js';
@@ -11,24 +12,24 @@ import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 
 const fmt = G.fmt;
-const voidName = n => `${fmt(n, 0)} Spore${n > 1 ? 's' : ''} of the Void`;
+const voidName = n => tn(n, '{n} Spore of the Void', '{n} Spores of the Void', { n: fmt(n, 0) });
 
 export function initVoid() {
   $('void-btn').addEventListener('click', async () => {
     const pending = G.voidPending(S);
     if (pending < 1) return;
     const v = S.voidSpores + pending;
-    const ans = await modal('Return to the Void?', [
-      p(`You will gain ${voidName(pending)}. With ${voidName(v)}, production is ×${fmt(Math.pow(2, v))} and every sporulation gives ×${fmt(G.seedMult({ voidSpores: v }))} Seeds, forever.`),
-      p('Your Seeds (spent and unspent), mutations and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.'),
-    ], [{ label: 'Not yet', value: 'no' }, { label: 'Return to the Void', value: 'yes', cls: 'danger' }]);
+    const ans = await modal(t('Return to the Void?'), [
+      p(t('You will gain {gain}. With {total}, production is ×{p} and every sporulation gives ×{s} Seeds, forever.', { gain: voidName(pending), total: voidName(v), p: fmt(Math.pow(2, v)), s: fmt(G.seedMult({ voidSpores: v })) })),
+      p(t('Your Seeds (spent and unspent), mutations and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.')),
+    ], [{ label: t('Not yet'), value: 'no' }, { label: t('Return to the Void'), value: 'yes', cls: 'danger' }]);
     if (ans !== 'yes') return;
     const before = S.voidSpores;
     const gain = G.goVoid(S, Date.now());
     if (!gain) return;
     track('void');
-    toast(`Into the Void: +${voidName(gain)}. Production ×${fmt(Math.pow(2, S.voidSpores))}.`);
-    for (const m of G.VOID_MILESTONES) if (before < m.at && S.voidSpores >= m.at) toast(`Unlocked: ${m.name}.`);
+    toast(t('Into the Void: +{gain}. Production ×{p}.', { gain: voidName(gain), p: fmt(Math.pow(2, S.voidSpores)) }));
+    for (const m of G.VOID_MILESTONES) if (before < m.at && S.voidSpores >= m.at) toast(t('Unlocked: {name}.', { name: m.name }));
     checkAch(); save(); refreshAll();
     focusShroom();
   });
@@ -39,9 +40,9 @@ export function renderVoid() {
   if ($('void-box').hidden) return;
   const pending = G.voidPending(S), btn = $('void-btn');
   btn.disabled = pending < 1;
-  setText(btn, pending >= 1 ? `Return to the Void for ${voidName(pending)}` : 'Return to the Void');
-  const have = S.voidSpores ? `You have ${voidName(S.voidSpores)}: production ×${fmt(Math.pow(2, S.voidSpores))}, Seeds ×${fmt(G.seedMult(S))}. ` : '';
-  setText($('void-info'), `${have}Next at ${fmt(G.nextVoidAt(S), 0)} Seeds earned since the last Void (now ${fmt(S.seedsTotal, 0)}).`);
+  setText(btn, pending >= 1 ? t('Return to the Void for {gain}', { gain: voidName(pending) }) : t('Return to the Void'));
+  const have = S.voidSpores ? t('You have {have}: production ×{p}, Seeds ×{s}.', { have: voidName(S.voidSpores), p: fmt(Math.pow(2, S.voidSpores)), s: fmt(G.seedMult(S)) }) + ' ' : '';
+  setText($('void-info'), have + t('Next at {n} Seeds earned since the last Void (now {now}).', { n: fmt(G.nextVoidAt(S), 0), now: fmt(S.seedsTotal, 0) }));
   renderPerks();
 }
 
@@ -54,7 +55,7 @@ function renderPerks() {
   ul.replaceChildren(...G.VOID_MILESTONES.map(m => {
     const got = S.voidSpores >= m.at;
     const li = el('li', got ? 'got' : m.at === next ? 'next' : 'muted', `${got ? '✓' : m.at} · ${m.name}`);
-    li.setAttribute('aria-label', `${m.name}: ${got ? 'unlocked' : `at ${voidName(m.at)}`}`);
+    li.setAttribute('aria-label', got ? t('{name}: unlocked', { name: m.name }) : t('{name}: at {at}', { name: m.name, at: voidName(m.at) }));
     return li;
   }));
 }

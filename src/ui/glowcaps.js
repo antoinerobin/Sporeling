@@ -1,5 +1,6 @@
 // Glowcaps on screen: spawning, catching, fading away.
 import * as G from '../game/index.js';
+const { t, tn } = G;
 import { $, el } from './dom.js';
 import { S } from './state.js';
 import { toast, floater } from './toast.js';
@@ -26,7 +27,7 @@ export function maybeSpawnGlowcap(now) {
 function spawn() {
   const b = el('button', 'glowcap');
   b.type = 'button';
-  b.setAttribute('aria-label', 'Catch the glowcap');
+  b.setAttribute('aria-label', t('Catch the glowcap'));
   b.innerHTML = SVG;
   b.style.left = Math.round(40 + Math.random() * Math.max(0, innerWidth - 144)) + 'px';
   b.style.top = Math.round(80 + Math.random() * Math.max(0, innerHeight - 184)) + 'px';
@@ -44,7 +45,7 @@ function spawn() {
   });
   $('glow-layer').appendChild(b);
   glowEl = b;
-  toast('A glowcap appeared! Click it or press G.', 'glow');
+  toast(t('A glowcap appeared! Click it or press G.'), 'glow');
   play('chime');
   glowTimer = setTimeout(() => removeGlowcap(true), LIFETIME_MS);
 }

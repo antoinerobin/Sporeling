@@ -1,3 +1,5 @@
+import { localize } from './i18n.js';
+
 // Seasons: the forest turns every 15 minutes of play (offline time included), from s.playTime.
 export const SEASON_SEC = 900;
 export const SEASONS = [
@@ -6,6 +8,7 @@ export const SEASONS = [
   { name: 'Autumn', icon: '🍂', glow: 'windfall' }, // more Windfall
   { name: 'Winter', icon: '❄️', glow: 'storm' },   // more Spore Storm
 ];
+localize(SEASONS, 'name');
 
 export const seasonIndex = s => Math.floor(s.playTime / SEASON_SEC) % 4;
 export const season = s => SEASONS[seasonIndex(s)];

@@ -1,11 +1,12 @@
 // Automation, unlocked by Spores of the Void: producer autobuyer, upgrade autobuyer, auto-sporulate.
 import { TIERS } from './tiers.js';
+import { localize } from './i18n.js';
 import { buyTier } from './producers.js';
 import { buyAllUpgrades } from './upgrades.js';
 import { seedsPending } from './prestige.js';
 
 export const AUTO_UNLOCK = { producers: 1, upgrades: 2, sporulate: 3 }; // Spores of the Void needed
-export const AUTO_NAMES = { producers: 'Producer autobuyer', upgrades: 'Upgrade autobuyer', sporulate: 'Auto-sporulate' };
+export const AUTO_NAMES = localize([{ producers: 'Producer autobuyer', upgrades: 'Upgrade autobuyer', sporulate: 'Auto-sporulate' }], 'producers', 'upgrades', 'sporulate')[0];
 export const autoUnlocked = (s, k) => s.voidSpores >= AUTO_UNLOCK[k];
 export const UPGRADE_AUTO_MS = 3000;
 export const SEEDS_X = [0.1, 1000]; // allowed range of the auto-sporulate multiple

@@ -7,7 +7,7 @@
 .card .title { font-weight: 600; }
 .card .price { color: var(--spore); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .card .desc { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
-.card.poor .price { color: var(--danger); }
+.card.poor .price { color: var(--danger); text-decoration: underline dotted; } /* not colour alone */
 .card:not(.poor):not(.owned):hover { border-color: var(--accent); }
 .card.owned { cursor: default; border-color: var(--accent); }
 .card.owned .price { color: var(--accent); }

@@ -48,6 +48,12 @@
 .auto-spor label { max-width: 100%; }
 .void-perks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; text-align: left; }
 .void-perks .got { color: var(--void); }
+/* The world: its ground under the mushroom, and the planets mastered so far. */
+.shroom .ground { fill: var(--ground, none); opacity: .55; }
+.planets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.planet { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--line); font-size: 14px; }
+.planet.got { background: color-mix(in srgb, var(--planet) 45%, var(--panel-2)); border: 2px solid var(--planet); }
+.planet.here { outline: 2px solid var(--text); outline-offset: 2px; }
 .star-box .void-perks .got { color: var(--glow); }
 .void-perks .next { font-weight: 700; }
 @media (max-width: 939px) {

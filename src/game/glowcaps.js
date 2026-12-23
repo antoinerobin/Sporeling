@@ -2,7 +2,7 @@
 import { TIERS } from './tiers.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { baseSps } from './production.js';
-import { earn } from './earning.js';
+import { earn, offlineRate } from './earning.js';
 import { fmt } from './format.js';
 import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
@@ -18,10 +18,21 @@ export function glowDelayMs(s, rng) {
   if (s.upgrades.glow0) sec /= 1.3;
   if (s.mutations.glowlure) sec /= 2;
   if (s.stars.lantern) sec /= 2;
+  if (s.world === 'humid') sec /= 2;
+  if (s.mastered.humid) sec /= 1.2;
   return sec * 1000;
 }
 
-// Returns { msg, chain }: chain means another glowcap should appear right away.
+// Effects found in one world only, 4% of its glowcaps. `more`: glowcaps to spawn at once.
+export const WORLD_GLOW = 0.04;
+const WORLD_EFFECTS = {
+  humid: () => ({ msg: t('Monsoon! Three glowcaps at once'), more: 3 }),
+  volcanic: s => { s.freeUnits = 10; return { msg: t('Eruption! The next 10 producers you buy are free') }; },
+  frozen: s => { const gain = offlineRate(s) * 3600; earn(s, gain); return { msg: t('Thaw! +{n} spores, an hour of offline growth', { n: fmt(gain) }) }; },
+  lush: s => { for (const x of TIERS) if (s.owned[x.id]) s.owned[x.id] += 3; return { msg: t('Overgrowth! +3 of every producer you own') }; },
+};
+
+// Returns { msg, more }: `more` glowcaps should appear right away.
 export function collectGlowcap(s, now, rng) {
   s.glowcaps++;
   s.glowSeasons |= 1 << seasonIndex(s);
@@ -32,6 +43,11 @@ export function collectGlowcap(s, now, rng) {
   if (rift) {
     if (roll < rift) return { msg: t('Void Rift! Production ×{m} for {s}s', { m: 1 + s.voidSpores, s: timed('rift') }) };
     roll = (roll - rift) / (1 - rift);
+  }
+  const local = WORLD_EFFECTS[s.world];
+  if (local) {
+    if (roll < WORLD_GLOW) return local(s);
+    roll = (roll - WORLD_GLOW) / (1 - WORLD_GLOW);
   }
   // Odds out of 100; the season doubles its effect's weight.
   const table = [['prod', 45], ['windfall', 35], ['storm', 10], ['growth', 4], ['discount', 3], ['chain', 3]]
@@ -53,5 +69,5 @@ export function collectGlowcap(s, now, rng) {
     return { msg: t('Spontaneous Growth! +10 {tier}', { tier: TIERS[i].name }) };
   }
   if (pick === 'discount') return { msg: t('Bargain Bloom! Upgrades half price for {s}s', { s: timed('discount') }) };
-  return { msg: t('Glow Chain! Another glowcap is coming…'), chain: true };
+  return { msg: t('Glow Chain! Another glowcap is coming…'), more: 1 };
 }

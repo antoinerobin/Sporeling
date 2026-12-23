@@ -23,6 +23,7 @@ test('old saves are migrated', () => {
   assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 5 }, 0).seedEarned, 5); // v2: no Void yet
   const v4 = G.restore({ version: 4, owned: {}, lifetimeEarned: 5, startTime: 7, voids: 3 }, 99); // v4: no Panspermia yet
   assert(v4.worldStart === 7 && v4.worldCycles === 3);
+  assert.deepStrictEqual([0, 1].map(worlds => G.restore({ version: 5, owned: {}, lifetimeEarned: 5, worlds }, 0).mastered), [{}, { earth: true }]); // v5: no worlds yet
   assert.strictEqual(G.newState(0).version, G.SAVE_VERSION);
 });
 

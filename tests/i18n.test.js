@@ -41,6 +41,7 @@ function touchData() {
   read(G.VOID_MILESTONES, 'name');
   read(G.STAR_MILESTONES, 'name');
   read(G.STARS, 'name', 'desc');
+  read(G.WORLDS, 'name', 'trait', 'mastery');
   for (const sec of [5, 125, 7300, 200000]) G.fmtTime(sec);
 }
 

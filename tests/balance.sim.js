@@ -78,10 +78,38 @@ test('balance: first runs, later runs, the Void and Panspermia', () => {
     assert(t > 3600, `world ${world} should take more than an hour`);
     assert(t <= last, `world ${world} should not take longer than the one before`);
     last = t;
-    G.panspermia(s, 0);
+    if (world === 1) worlds(s);
+    G.panspermia(s, 0, 'earth');
     for (const id of ['cradle', 'ebb', 'sky']) G.buyStar(s, id);
   }
 });
+
+// The first Void cycles of each kind of world, from a copy of the first Panspermia, with every glowcap caught (three
+// samples, the same luck in each world): no trait should be much better or worse than Earth's none.
+function worlds(s) {
+  const time = id => {
+    let t = 0;
+    for (const seed of [1, 2, 3]) {
+      const x = structuredClone(s), rng = random(seed); G.panspermia(x, 0, id);
+      while (x.voidSpores < G.MASTERY_AT) { while (G.voidPending(x) < 1) { t += doublingRun(x, TAPS, rng); G.prestige(x, 0); } G.goVoid(x, 0); }
+    }
+    return t / 3;
+  };
+  const earth = time('earth');
+  for (const w of G.WORLDS) {
+    const t = w.id === 'earth' ? earth : time(w.id), off = Math.round((t / earth - 1) * 100);
+    console.log(`world ${w.name}: ${G.MASTERY_AT} Spores of the Void in ${fmtT(t)} (${off >= 0 ? '+' : ''}${off}%)`);
+    assert(Math.abs(off) <= 30, `${w.name} should stay within 30% of Earth`);
+  }
+}
+
+// A seeded random source (mulberry32).
+const random = seed => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
 
 // Each challenge, tried from a copy of the state the moment challenges unlock, should be a real effort
 // but not a wall: between 10 minutes and 6 hours.

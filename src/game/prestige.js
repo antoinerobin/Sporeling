@@ -16,8 +16,8 @@ export const STAR_PERK_AT = { auto: 1, perks: 2, void: 3, star: 5 };
 export const hasPerk = (s, perk) => s.voidSpores >= VOID_PERK_AT[perk] || s.starTotal >= STAR_PERK_AT.perks;
 
 // Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, Fertile Void doubles them, and
-// each level of Deep Sky triples them.
-export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1) * Math.pow(3, s.sky);
+// each level of Deep Sky triples them. Lush gives fewer, and mastering it more everywhere.
+export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1) * Math.pow(3, s.sky) * (s.world === 'lush' ? 0.75 : 1) * (s.mastered.lush ? 1.1 : 1);
 export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
 
 // seedEarned needed for the next Seed beyond those already pending.
@@ -28,7 +28,7 @@ export function nextSeedAt(s) {
 
 // Resets spores, producers, upgrades and any run challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {
-  s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.runPlay = s.playTime; s.history = []; s.historyAt = 0;
+  s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.freeUnits = 0; s.runStart = now; s.runPlay = s.playTime; s.history = []; s.historyAt = 0;
   if (!inVoidChallenge(s)) s.challenge = ''; // any new run ends a run challenge; startChallenge sets it again
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};

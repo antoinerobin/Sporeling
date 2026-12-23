@@ -96,13 +96,13 @@ export function renderProducers(now) {
     setText(r.owned, String(owned));
     r.bar.hidden = !need; setBar(r.bar, owned / need);
     r.own.title = need ? G.t('Next upgrade at {n} owned', { n: need }) : '';
-    setText(r.cost, (n > 1 ? `×${n} ` : '') + fmt(cost));
+    setText(r.cost, (n > 1 ? `×${n} ` : '') + (cost ? fmt(cost) : G.t('Free')));
     setText(r.wait, wait && `⏳ ${wait}`);
     const gain = G.purchaseGain(S, i, n);
     const plus = `+${fmt(gain * G.prodBuff(S, now))}/s`, pct = base > 0 ? ` (+${gain / base < 1e-3 ? '<0.1' : fmt(gain / base * 100, 1)}%)` : '', gainText = plus + pct;
     setText(r.gain, plus);
     setText(r.rate, owned ? `${fmt(unit * owned)}/s (${Math.floor(unit * owned / total * 100)}%)` : '');
-    const fill = `${Math.floor(Math.min(1, S.spores / cost) * 100)}%`; // how far the bank is from the price, behind the row
+    const fill = `${Math.floor(Math.min(1, S.spores / (cost || 1)) * 100)}%`; // how far the bank is from the price, behind the row
     if (r.fill !== fill) r.b.style.setProperty('--fill', r.fill = fill);
     setClass(r.b, 'poor', cost > S.spores);
     setClass(r.b, 'best', i === best);

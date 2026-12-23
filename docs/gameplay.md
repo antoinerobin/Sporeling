@@ -95,7 +95,7 @@ Every other upgrade appears once you've earned a quarter of its price this run.
 
 ## Glowcaps
 
-A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with each of the *Glowlure* mutation and *Lantern Star*. Glowcaps don't appear while the tab is hidden or a dialog is open. While one is out, the tab title starts with ✨ Glowcap!, so you notice it if you switch to another tab.
+A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with each of the *Glowlure* mutation, *Lantern Star* and the Humid [world](#worlds). Glowcaps don't appear while the tab is hidden or a dialog is open. While one is out, the tab title starts with ✨ Glowcap!, so you notice it if you switch to another tab.
 
 Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 
@@ -109,6 +109,8 @@ Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 | 3% | **Glow Chain**: another glowcap appears right away |
 
 Once you own a Spore of the Void, 2% of glowcaps (4% from the 8th Spore of the Void) are a **Void Rift**: production ×(1 + Spores of the Void) for 60 seconds, on top of *Bioluminescence*. The other effects share the rest in the same proportions.
+
+Outside Earth, 4% of glowcaps are the effect of the current [world](#worlds): *Monsoon* on Humid, *Eruption* on Volcanic, *Thaw* on Frozen, *Overgrowth* on Lush. They also take their share from the others.
 
 *Lingering Light* makes the timed effects last 50% longer (45 s, 18 s and 45 s), and the *Glowbloom* mutation doubles them again. While *Bioluminescence* runs the mushroom glows, and during *Spore Storm* it throws sparks (they hold still with reduced motion or visual effects off). Catching the same effect while it's still running restarts its timer at the full duration; the time left isn't added and the multiplier doesn't stack.
 
@@ -138,7 +140,8 @@ Once per calendar day (local time), the **Forage** button under the mushroom giv
 Seeds come from your **lifetime** spores (everything ever earned, across all runs, since your last return to [the Void](#the-void)):
 
 ```
-total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 × (1 + 0.5 × Spores of the Void) × 2 if Fertile Void × 3 ^ (Deep Sky level) )
+total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 × (1 + 0.5 × Spores of the Void) × 2 if Fertile Void × 3 ^ (Deep Sky level)
+                     × 0.75 on Lush × 1.1 with Lush mastered )
 ```
 
 Sporulating gives you the difference between that total and the Seeds you've already received. The button lights up once that's at least 1. Under the button, the game shows how long until the next Seed at your current production, for example "5 Seeds in ~3m 12s", so you can judge whether waiting pays off. The button pulses softly once sporulating would at least double the Seeds you've earned so far, a common rule of thumb.
@@ -252,7 +255,25 @@ Each Star Spore gives:
 
 In the balance simulation, the first Panspermia takes about 24 hours of play from a fresh game, or 3 to 4 days at 6 to 8 hours a day. The next three worlds take about 3h 35m, 3h and 2h 20m.
 
-The mushroom gets a different sky in each new world. The *Stats* tab lists your last 10 worlds: length, Void cycles, Spores of the Void reached and Star Spores gained.
+The *Stats* tab lists your last 10 worlds: length, Void cycles, Spores of the Void reached and Star Spores gained.
+
+### Worlds
+
+You start on Earth, which has no trait. Each Panspermia offers three worlds drawn at random from the four others, and you pick one in the dialog. The draw is made once per world, so closing the dialog doesn't change it. The trait lasts until you leave:
+
+| World | Trait | Glowcap found only there | Mastery bonus, in every world |
+| --- | --- | --- | --- |
+| 🌍 Earth | None | None | All production ×1.25 |
+| 💧 Humid | Glowcaps appear twice as often; taps ×0.5 | **Monsoon**: three glowcaps at once | Glowcaps appear 20% more often |
+| 🌋 Volcanic | Producers 8 and up ×3; producers 1 to 7 ×0.5 | **Eruption**: the next 10 producers you buy are free | Producers 8 and up ×1.5 |
+| 🧊 Frozen | Offline gains ×2; production ×0.75 while you play | **Thaw**: one hour of offline growth at once | Offline gains ×1.25 |
+| 🌿 Lush | Producer price growth −0.01 (1.15 → 1.14, or 1.14 → 1.13 with *Efficient Growth*); Seeds ×0.75 | **Overgrowth**: +3 of every producer you own | Seeds ×1.1 |
+
+- A world is **mastered** once you have 8 Spores of the Void in it. Its bonus then applies everywhere, for good. The planets under the Panspermia button light up as you master them.
+- *Eruption*'s free units only work on producers you already own, and are lost when the run ends.
+- *Reset constellation* starts over in the same kind of world. Auto-Panspermia goes to the first world on offer you haven't mastered, or the first one if you have mastered all three.
+- Each world tints the sky and the ground around the mushroom.
+- In the balance simulation, with every glowcap caught, 8 Spores of the Void take 2h 52m on Earth after a first Panspermia, 24% less on Humid, 11% less on Volcanic, 2% more on Frozen and 18% more on Lush. Frozen makes up for it while you're away.
 
 ### Panspermia milestones
 
@@ -309,7 +330,7 @@ After 5 sporulations, the *Challenges* tab lists three **challenges**. Starting 
 
 ## Feats
 
-There are 125 feats, plus 11 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 131 feats, plus 12 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -321,7 +342,7 @@ There are 125 feats, plus 11 hidden ones. Each one adds +1% production (+2% with
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
 | The Void | 1, 3, 5, 8 and 10 Spores of the Void (Into the Dark, Hollow Echo, Abyssal, Event Horizon, Heart of the Void), a Void cycle under 2 hours (Quick Return) and under 30 minutes (Blink of the Void), and each of the three Void challenges. A cycle runs from one return to the Void to the next; the first one starts with the game |
-| Worlds | 1, 3 and 10 Star Spores earned (Panspermia, Star Gardener, Galactic Mycelium), and a world under 24 hours (One-Day World), offline time included |
+| Worlds | 1, 3 and 10 Star Spores earned (Panspermia, Star Gardener, Galactic Mycelium), and a world under 24 hours (One-Day World), offline time included; master each of the five worlds, and all of them (Planetarium); and a hidden one |
 | Seasons | Catch a glowcap in every season (Four Lights), sporulate in every season (Turn of the Year), and a hidden one |
 
 The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
@@ -337,16 +358,18 @@ global multiplier = (1 + seed bonus × unspent Seeds)
                   × 2 ^ (Spores of the Void), × 2 more for each from the 6th on
                   × 3 ^ (unspent Star Spores)
                   × 2 if Rich Soil, × 3 if Deep Memory, × 0.5 during Thin Soil
+                  × 0.75 on Frozen, × 1.25 with Earth mastered
                   × (1 + 1% × forage streak, at most 30 days)
 
 one producer      = base output × 2 ^ (its producer upgrades)
                   × 2 if the season boosts it
+                  × 3 or × 0.5 on Volcanic, × 1.5 from the 8th producer on with Volcanic mastered
                   × Π (1 + 0.01 × owned of the synergy partner), per synergy bought
                   × global multiplier
 spores per second = Σ owned × one producer × active Bioluminescence (×7)
 
 tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spores per second)
-                  × active Spore Storm (×50)
+                  × active Spore Storm (×50), × 0.5 on Humid
 ```
 
 The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second (four with *No-Hands*).
@@ -357,6 +380,7 @@ When you come back after at least 30 seconds away, you get your production for t
 
 - **50%** of your base production (no glowcap effects), for up to **24 hours**.
 - With *Dormancy*: **100%**, for up to **72 hours**.
+- On Frozen, offline gains are ×2 (its slower production doesn't apply), and ×1.25 everywhere once Frozen is mastered.
 - *Deep Hibernation* doubles the time limit.
 - *Twitching Cap* taps count too.
 - Seasons keep turning, and each one boosts its producers for the time it lasts.

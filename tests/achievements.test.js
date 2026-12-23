@@ -5,7 +5,7 @@ import * as G from '../src/game/index.js';
 test('hidden feats', () => {
   const s = G.newState(0);
   const hid = id => G.ACHIEVEMENTS.find(a => a.id === id);
-  assert.strictEqual(G.ACHIEVEMENTS.filter(a => a.hidden).length, 11);
+  assert.strictEqual(G.ACHIEVEMENTS.filter(a => a.hidden).length, 12);
   s.owned.hypha = 42; assert(hid('hAnswer').test(s)); s.owned.hypha = 43; assert(!hid('hAnswer').test(s));
   s.runEarned = 1e6; s.spores = 5; assert(hid('hHands').test(s)); assert(hid('hBroke').test(s));
   G.click(s, 0); assert(!hid('hHands').test(s));

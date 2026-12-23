@@ -13,7 +13,7 @@ import { save } from './save.js';
 import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 import { announceVoid } from './void.js';
-import { removeGlowcap } from './glowcaps.js';
+import { clearGlowcaps } from './glowcaps.js';
 
 const fmt = G.fmt;
 const seeds = n => tn(n, '{n} Seed', '{n} Seeds', { n: fmt(n, 0) });
@@ -63,7 +63,7 @@ async function startVoidChallenge(c) {
   if (ans !== 'yes') return;
   const before = S.voidSpores, gain = G.startChallenge(S, c.id, Date.now());
   if (gain < 0) return;
-  if (G.glowcapsBlocked(S)) removeGlowcap(false);
+  if (G.glowcapsBlocked(S)) clearGlowcaps();
   toast(t('Challenge started: {name}.', { name: c.name }));
   if (gain) announceVoid(before);
   else { checkAch(); save(); refreshAll(); }

@@ -7,7 +7,7 @@ import { modal } from './modal.js';
 import { toast } from './toast.js';
 import { play } from './sound.js';
 import { save, backup, readBackup } from './save.js';
-import { removeGlowcap } from './glowcaps.js';
+import { clearGlowcaps } from './glowcaps.js';
 import { resetClock } from './loop.js';
 import { refreshAll } from './render.js';
 import { syncAutoSporulate } from './prestige.js';
@@ -30,7 +30,7 @@ export function applySettings() {
 // Swaps in another state (import, backup, hard reset). The caller has already backed up the current one.
 function replaceState(next) {
   setState(next);
-  removeGlowcap(false);
+  clearGlowcaps();
   resetClock();
   applySettings();
   save();

@@ -14,7 +14,7 @@ export function timeAway(away) {
   const seedsBefore = G.seedsPending(S);
   const off = G.applyOffline(S, away);
   if (!(off.gain > 0) || modalOpen()) return; // feats still toast via checkAch
-  const rate = G.offlineEfficiency(S) < 1 ? ' ' + t('Offline growth runs at {p}% speed.', { p: G.offlineEfficiency(S) * 100 }) : '';
+  const rate = G.offlineEfficiency(S) < 1 ? ' ' + t('Offline growth runs at {p}% speed.', { p: fmt(G.offlineEfficiency(S) * 100, 0) }) : '';
   const capped = off.seconds < away ? ' ' + t('Only the first {time} counted.', { time: G.fmtTime(off.seconds) }) : '';
   const body = [el('p', 'hero', t('+{n} spores', { n: fmt(off.gain) })), p(t('Your colony kept growing while you were away for {time}.', { time: G.fmtTime(away) }) + rate + capped)];
   const feats = G.checkAchievements(S);

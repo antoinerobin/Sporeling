@@ -1,6 +1,7 @@
 // The game state: a fresh one, and rebuilding one from a save.
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID } from './upgrades.js';
+import { WORLD_BY_ID } from './worlds.js';
 import { STAR_BY_ID } from './panspermia.js';
 import { MUTATION_BY_ID } from './mutations.js';
 import { ACHIEVEMENT_IDS } from './achievements.js';
@@ -11,12 +12,13 @@ import { CHALLENGE_BY_ID } from './challenge-list.js';
 import { SEEDS_X, MINUTES, VOID_N, HOURS, clamp } from './auto.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 const MIGRATIONS = {
   1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
   2: d => ({ ...d, seedEarned: d.lifetimeEarned }), // v2 had no Void: Seeds counted every spore ever earned
   3: d => ({ ...d, cycleRuns: d.voids ? 0 : d.prestiges }), // v3 didn't count sporulations per Void cycle
   4: d => ({ ...d, worldStart: d.startTime, worldCycles: d.voids }), // v4 had no Panspermia: everything so far is the first world
+  5: d => ({ ...d, mastered: d.worlds > 0 ? { earth: true } : {} }), // v5 had one kind of world, left with 10 Spores of the Void or more
 };
 
 export function newState(now) {
@@ -34,6 +36,8 @@ export function newState(now) {
     starSpores: 0, starTotal: 0, worlds: 0, // third prestige layer: unspent / earned Star Spores, Panspermias
     stars: {}, sky: 0, // the constellation, and its repeatable star's level
     worldStart: now, bestWorld: 0, worldCycles: 0, // this world's start, fastest world (sec), returns to the Void in this world
+    world: 'earth', choices: [], mastered: {}, bareMastery: false, // worlds.js: this world, the next ones on offer, mastered ones, one mastered with no Void challenge reward
+    freeUnits: 0, // producers still free from an Eruption
     worldRuns: [], // last RUNS_MAX worlds, oldest first: { sec, cycles, spores, gain }
     auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30, void: 'off', voidN: 1, hours: 2, star: 'off', starN: 1, worldHours: 24 }, // automation toggles (src/game/auto.js)
     autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
@@ -78,6 +82,11 @@ export function restore(data, now) {
   const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
   s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
   s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID && !MUTATION_BY_ID[k].repeatable);
+  if (Object.hasOwn(WORLD_BY_ID, data.world)) s.world = data.world;
+  s.mastered = flags(data.mastered, k => Object.hasOwn(WORLD_BY_ID, k));
+  s.bareMastery = data.bareMastery === true;
+  s.freeUnits = Math.min(10, Math.floor(num(data.freeUnits)));
+  if (Array.isArray(data.choices) && data.choices.length === 3 && new Set(data.choices).size === 3 && data.choices.every(k => k !== 'earth' && Object.hasOwn(WORLD_BY_ID, k))) s.choices = [...data.choices];
   s.stars = flags(data.stars, k => Object.hasOwn(STAR_BY_ID, k) && !STAR_BY_ID[k].repeatable);
   s.achievements = flags(data.achievements, k => ACHIEVEMENT_IDS.has(k));
   s.challengesDone = flags(data.challengesDone, k => Object.hasOwn(CHALLENGE_BY_ID, k));

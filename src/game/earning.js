@@ -1,5 +1,5 @@
 // Gaining spores: taps, time passing, and time away.
-import { baseSps, baseClickValue, clickValue, totalRate, autotapPerSec } from './production.js';
+import { baseSps, baseClickValue, clickValue, totalRate, autotapPerSec, FROZEN } from './production.js';
 import { seasonLeft } from './seasons.js';
 
 const OFFLINE_MIN_SECONDS = 30;
@@ -38,7 +38,10 @@ export function tick(s, dt, now) {
 }
 
 // Offline gains run at 50% (100% with Dormancy), for at most 24h (72h with Dormancy, ×2 with Deep Hibernation).
-export const offlineEfficiency = s => (s.mutations.dormancy ? 1 : 0.5);
+// Frozen doubles them (undoing its slower production first), and mastering it adds a quarter.
+export const offlineEfficiency = s => (s.mutations.dormancy ? 1 : 0.5) * (s.world === 'frozen' ? 2 / FROZEN : 1) * (s.mastered.frozen ? 1.25 : 1);
+// Spores/sec while away, Twitching Cap included.
+export const offlineRate = s => (baseSps(s) + baseClickValue(s) * autotapPerSec(s)) * offlineEfficiency(s);
 
 // Grants gains for time away. Returns { gain, seconds } (seconds = credited, after cap).
 export function applyOffline(s, seconds) {
@@ -49,7 +52,7 @@ export function applyOffline(s, seconds) {
   // One step per season: at most 576 for 144h away.
   for (let left = credited; left > 1e-9;) {
     const span = Math.min(left, seasonLeft(s));
-    gain += (baseSps(s) + baseClickValue(s) * autotapPerSec(s)) * span * offlineEfficiency(s);
+    gain += offlineRate(s) * span;
     s.playTime += span; left -= span;
   }
   earn(s, gain);

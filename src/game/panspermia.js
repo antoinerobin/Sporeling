@@ -1,5 +1,6 @@
 // Third prestige layer: Panspermia sends the colony to a new world for Star Spores, which grow a permanent constellation.
 import { newRun, RUNS_MAX, STAR_PERK_AT } from './prestige.js';
+import { autoWorld, worldChoices } from './worlds.js';
 import { localize } from './i18n.js';
 
 export const STAR_AT = 10;  // Spores of the Void in one world for the first Star Spore
@@ -52,14 +53,16 @@ export const starsPending = s => Math.max(0, starTarget(s) - s.starTotal);
 // Spores of the Void needed in this world for the next Star Spore beyond those pending.
 export const nextStarAt = s => STAR_AT + STAR_STEP * Math.max(starTarget(s), s.starTotal);
 
-// Trades everything the Void resets, the Spores of the Void and the challenge rewards for Star Spores.
-export function panspermia(s, now) {
+// Trades everything the Void resets, the Spores of the Void and the challenge rewards for Star Spores. `world` is one of
+// worldChoices(s); by default, where auto-Panspermia would go.
+export function panspermia(s, now, world = autoWorld(s)) {
   const gain = starsPending(s);
   if (gain < 1) return 0;
   const sec = Math.max(0, (now - s.worldStart) / 1000);
   s.worldRuns = [...s.worldRuns, { sec, cycles: s.worldCycles, spores: s.voidSpores, gain }].slice(-RUNS_MAX);
   s.bestWorld = s.bestWorld ? Math.min(s.bestWorld, sec) : sec;
   s.starSpores += gain; s.starTotal += gain; s.worlds++;
+  s.world = world; s.choices = []; worldChoices(s);
   newWorld(s, now);
   return gain;
 }
@@ -74,11 +77,11 @@ function newWorld(s, now) {
 }
 
 // Un-buys the constellation and gives its Star Spores back, at the cost of the current world: a Panspermia for whatever
-// is pending, possibly nothing. Returns { refund, gain }.
+// is pending, possibly nothing, into the same kind of world. Returns { refund, gain }.
 export function resetStars(s, now) {
   const refund = starRefund(s);
   s.starSpores += refund; s.stars = {}; s.sky = 0;
-  const gain = panspermia(s, now);
+  const gain = panspermia(s, now, s.world);
   if (!gain) newWorld(s, now);
   return { refund, gain };
 }

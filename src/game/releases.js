@@ -2,6 +2,13 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.9.0', date: '2026-12-23', notes: [
+    'Worlds: each Panspermia now offers three worlds drawn at random, each with a trait that lasts until you leave. Humid brings more glowcaps, Volcanic favours late producers, Frozen rewards time away, Lush makes producers cheaper.',
+    'Each of them has a glowcap found nowhere else: Monsoon, Eruption, Thaw and Overgrowth.',
+    'World mastery: reach 8 Spores of the Void in a world for a small bonus in every world, for good. Earth counts too, so you may master it right away. Planets under the Panspermia button show your progress.',
+    'Each world has its own sky and ground around the mushroom.',
+    'Seven new feats, one of them hidden: master each world, master them all, and a secret one.',
+  ] },
   { version: '0.8.0', date: '2026-12-23', notes: [
     'Panspermia, a third reset above the Void: from 10 Spores of the Void, leave for a new world and earn Star Spores. The first comes at 10, then one more every 3.',
     'Each Star Spore gives production ×3 while unspent, and +1 Spore of the Void every time you return to the Void, even once spent.',

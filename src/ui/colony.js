@@ -54,7 +54,8 @@ export function renderColony(now) {
   for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
   const k = G.seasonIndex(S);
   for (const g of seasonScenes) { const on = +g.dataset.season === k; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
-  shroom.style.setProperty('--sky', S.worlds ? `hsl(${(95 + S.worlds * 137) % 360} 65% 60% / .32)` : ''); // each new world has its own sky
+  shroom.style.setProperty('--sky', S.world === 'earth' ? '' : `color-mix(in srgb, ${G.WORLD_BY_ID[S.world].sky} 38%, transparent)`); // each world has its own sky and ground
+  shroom.style.setProperty('--ground', S.world === 'earth' ? 'none' : G.WORLD_BY_ID[S.world].ground);
   renderSeason();
   renderForage();
   renderBuffs(now);
@@ -80,7 +81,8 @@ function renderForage() {
 }
 
 function renderBuffs(now) {
-  const str = S.buffs.map(b => `${G.BUFFS[b.kind].name} ${b.kind === 'discount' ? t('upgrades') + ' ' : ''}×${b.mult} · ${t('{s}s', { s: Math.ceil((b.until - now) / 1000) })}`).join('|');
+  const free = S.freeUnits ? tn(S.freeUnits, '{n} free producer', '{n} free producers', { n: S.freeUnits }) : '';
+  const str = [...S.buffs.map(b => `${G.BUFFS[b.kind].name} ${b.kind === 'discount' ? t('upgrades') + ' ' : ''}×${b.mult} · ${t('{s}s', { s: Math.ceil((b.until - now) / 1000) })}`), free].filter(Boolean).join('|');
   const ul = $('buffs');
   if (ul.dataset.key === str) return;
   ul.dataset.key = str;

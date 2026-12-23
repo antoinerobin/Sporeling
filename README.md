@@ -18,9 +18,10 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
 - **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, auto-return, a head start on every run, and mutations kept through the Void.
 - **Panspermia**, a third prestige layer: leave for a new world, and trade the Void's gifts for Star Spores and a permanent constellation.
+- **5 worlds**: each Panspermia offers three, with their own trait, glowcap and sky. Master one for a bonus everywhere.
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
 - **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger rewards.
-- **125 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **131 feats** (achievements) plus 12 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
@@ -81,7 +82,7 @@ world 4: 19 Spores of the Void in 2h 18m, constellation cradle ebb
 ✔ balance: first runs, later runs, the Void and Panspermia
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if one of the first eight Void cycles or four worlds is trivial or slower than the one before. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 ## Project layout
 

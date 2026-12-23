@@ -16,7 +16,7 @@ test('rare glowcap effects', () => {
   G.collectGlowcap(s, 0, () => 0.95); assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c0), 50);
   assert(G.buyUpgrade(s, 'c0') && s.spores === 50);
   G.tick(s, 31, 31000); assert.strictEqual(G.upgradeCost(s, G.UPGRADE_BY_ID.c1), 2000); // discount expired
-  assert.strictEqual(G.collectGlowcap(s, 0, () => 0.99).chain, true);
+  assert.strictEqual(G.collectGlowcap(s, 0, () => 0.99).more, 1);
 });
 
 test('Void Rift: 2% once you own a Spore of the Void', () => {
@@ -28,7 +28,7 @@ test('Void Rift: 2% once you own a Spore of the Void', () => {
   assert.strictEqual(G.sps(s, 1000) / base, 4);
   assert.match(G.collectGlowcap(s, 0, () => 0.02).msg, /Bioluminescence/);
   assert.strictEqual(G.sps(s, 1000) / base, 28); // stacks with Bioluminescence
-  assert.strictEqual(G.collectGlowcap(s, 0, () => 0.999).chain, true);
+  assert.strictEqual(G.collectGlowcap(s, 0, () => 0.999).more, 1);
   s.buffs = []; s.voidSpores = 8;
   assert.match(G.collectGlowcap(s, 0, () => 0.039).msg, /Void Rift/); // twice as often from the 8th
   assert.match(G.collectGlowcap(s, 0, () => 0.04).msg, /Bioluminescence/);

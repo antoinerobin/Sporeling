@@ -3,6 +3,7 @@ import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID, countKind } from './upgrades.js';
 import { buffMult, prodBuff } from './buffs.js';
 import { seasonBoosted } from './seasons.js';
+import { HOT_TIER } from './worlds.js';
 
 // Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
 export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
@@ -15,6 +16,8 @@ export const forageBonus = s => 0.01 * Math.min(s.forageStreak, 30); // daily fo
 // Production from n Spores of the Void: ×2 each, ×4 from the 6th on, or the later Void cycles stall.
 export const voidMult = n => Math.pow(2, n + Math.max(0, n - 5));
 
+export const FROZEN = 0.75; // Frozen's production, which offline gains make up for (earning.js)
+
 export function globalMult(s) {
   let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
   m *= 1 + forageBonus(s);
@@ -26,13 +29,19 @@ export function globalMult(s) {
   if (s.challengesDone.thin) m *= 2; // Rich Soil
   if (s.challengesDone.shallow) m *= 3; // Deep Memory
   if (s.challenge === 'thin') m *= 0.5;
+  if (s.world === 'frozen') m *= FROZEN;
+  if (s.mastered.earth) m *= 1.25;
   return m;
 }
+
+// Volcanic and its mastery: hot producers up, the first ones down.
+const heat = (s, i) => (s.world !== 'volcanic' ? 1 : i >= HOT_TIER ? 3 : 0.5) * (s.mastered.volcanic && i >= HOT_TIER ? 1.5 : 1);
+const tapWorld = s => (s.world === 'humid' ? 0.5 : 1);
 
 // Each tier's output per unit from its upgrades, synergies and the season, before the global multiplier. One pass over
 // the upgrades for all tiers: this runs many times a second.
 function tierRates(s) {
-  const r = TIERS.map((t, i) => t.rate * (seasonBoosted(s, i) ? 2 : 1));
+  const r = TIERS.map((t, i) => t.rate * (seasonBoosted(s, i) ? 2 : 1) * heat(s, i));
   for (const id in s.upgrades) {
     const u = UPGRADE_BY_ID[id];
     if (u.kind === 'tier') r[u.tier] *= 2;
@@ -53,12 +62,12 @@ export function baseSps(s) {
 export const sps = (s, now) => baseSps(s) * prodBuff(s, now);
 
 // Tap value without glowcap buffs.
-export const baseClickValue = s => Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s);
+export const baseClickValue = s => (Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s)) * tapWorld(s);
 
 export function clickValue(s, now) {
   const flat = Math.pow(2, countKind(s, u => u.kind === 'click'));
   const frac = 0.01 * countKind(s, u => u.kind === 'clickSps');
-  return (flat + frac * sps(s, now)) * buffMult(s, 'click', now);
+  return (flat + frac * sps(s, now)) * buffMult(s, 'click', now) * tapWorld(s);
 }
 
 // Everything earned per second without tapping: producers plus Twitching Cap's taps.

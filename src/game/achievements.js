@@ -6,6 +6,7 @@ import { baseSps } from './production.js';
 import { fmt } from './format.js';
 import { SEASON_SEC } from './seasons.js';
 import { t, tn } from './i18n.js';
+import { WORLDS, MASTERY_AT } from './worlds.js';
 import { CHALLENGES } from './challenge-list.js';
 
 export const ACHIEVEMENTS = [];
@@ -40,6 +41,9 @@ ach('vBare', 'Empty-Handed', 'Return to the Void with no mutations bought.', s =
 [[1, 'Panspermia'], [3, 'Star Gardener'], [10, 'Galactic Mycelium']]
   .forEach(([n, name]) => ach(`w${n}`, name, () => tn(n, 'Earn {n} Star Spore.', 'Earn {n} Star Spores.', { n }), s => s.starTotal >= n));
 ach('wFast', 'One-Day World', 'Panspermia within 24 hours of reaching a world.', s => s.bestWorld > 0 && s.bestWorld < 86400);
+WORLDS.forEach(w => ach(`wm${w.id}`, () => t('{world} mastered', { world: w.name }), () => t('Reach {n} Spores of the Void in one world: {world}.', { n: MASTERY_AT, world: w.name }), s => s.mastered[w.id]));
+ach('wAll', 'Planetarium', 'Master every world.', s => WORLDS.every(w => s.mastered[w.id]));
+ach('wBare', 'Hermit World', 'Master a world without any Void challenge reward.', s => s.bareMastery, true);
 ach('sGlow', 'Four Lights', 'Catch a glowcap in every season.', s => s.glowSeasons === 15);
 ach('sSpor', 'Turn of the Year', 'Sporulate in every season.', s => s.sporSeasons === 15);
 ach('sYear', 'Full Circle', 'Stay in one run for a whole year (four seasons).', s => s.playTime - s.runPlay >= 4 * SEASON_SEC, true);

@@ -4,6 +4,7 @@ export * from './releases.js';
 export * from './i18n.js';
 export * from './format.js';
 export * from './tiers.js';
+export * from './worlds.js';
 export * from './seasons.js';
 export * from './buffs.js';
 export * from './upgrades.js';

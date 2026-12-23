@@ -58,6 +58,7 @@
               <stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#b3263a"/>
             </radialGradient>
           </defs>
+          <ellipse class="ground" cx="100" cy="186" rx="96" ry="13"/>
           <!-- Scenery, behind the mushroom: each layer shows while its producer is owned (src/ui/colony.js). -->
           <g class="scene" data-tier="singular" hidden><circle cx="100" cy="76" r="94" fill="none" stroke="#b58cff" stroke-width="3" stroke-dasharray="40 14" opacity=".5"/></g>
           <g class="scene" data-tier="mother" hidden><ellipse cx="100" cy="76" rx="99" ry="74" fill="#ffd9a0" opacity=".1"/><path d="M100 1 L100 12 M44 14 L50 24 M156 14 L150 24 M6 46 L16 51 M194 46 L184 51" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
@@ -136,6 +137,8 @@
       <div class="box star-box" id="star-box" hidden>
         <button id="star-btn" type="button" class="btn star-btn" disabled>Panspermia</button>
         <progress id="star-bar" class="bar" max="1" aria-labelledby="star-info"></progress>
+        <div id="world-info" class="small"></div>
+        <ul id="planets" class="planets" aria-label="Worlds mastered"></ul>
         <div id="star-info" class="muted small lines"></div>
         <div id="auto-star" class="auto-spor small" hidden>
           <label>Auto-Panspermia <select id="auto-star-mode">

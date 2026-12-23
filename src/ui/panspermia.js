@@ -12,6 +12,7 @@ import { save } from './save.js';
 import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 import { voidName, renderMilestones } from './void.js';
+import { worldPicker, renderWorlds } from './worlds.js';
 
 const fmt = G.fmt;
 const starName = n => tn(n, '{n} Star Spore', '{n} Star Spores', { n: fmt(n, 0) });
@@ -25,11 +26,13 @@ export function initPanspermia() {
   $('star-btn').addEventListener('click', async () => {
     const pending = G.starsPending(S);
     if (pending < 1) return;
+    const pick = worldPicker();
     const ans = await modal(t('Leave for a new world?'), [
+      pick.box,
       p(t('You will gain {gain}. Each one gives production ×3 while unspent, and +1 Spore of the Void per return, forever.', { gain: starName(pending) })),
       p(resets()),
     ], [{ label: t('Not yet'), value: 'no' }, { label: t('Panspermia'), value: 'yes', cls: 'danger' }]);
-    if (ans === 'yes' && leaveWorld()) focusShroom();
+    if (ans === 'yes' && leaveWorld(pick.picked())) focusShroom();
   });
 
   const mode = $('auto-star-mode'), n = $('auto-star-n');
@@ -60,16 +63,17 @@ export function initPanspermia() {
   });
 }
 
-// Panspermia now, by hand or automatically. Returns the Star Spores gained.
-export function leaveWorld() {
-  const before = S.starTotal, gain = G.panspermia(S, Date.now());
+// Panspermia now, by hand (to `world`) or automatically. Returns the Star Spores gained.
+export function leaveWorld(world) {
+  const before = S.starTotal, gain = G.panspermia(S, Date.now(), world);
   if (gain) announceWorld(before);
   return gain;
 }
 
 function announceWorld(before) {
   track('panspermia');
-  toast(t('A new world: +{gain}.', { gain: starName(S.starTotal - before) }));
+  const w = G.WORLD_BY_ID[S.world];
+  toast(t('{icon} A new world, {world}: +{gain}.', { icon: w.icon, world: w.name, gain: starName(S.starTotal - before) }));
   for (const m of G.STAR_MILESTONES) if (before < m.at && S.starTotal >= m.at) toast(t('Unlocked: {name}.', { name: m.name }));
   checkAch(); save(); refreshAll();
 }
@@ -94,6 +98,7 @@ export function renderPanspermia() {
   setBar($('star-bar'), S.voidSpores / next);
   const have = S.starTotal ? t('You have {have}: production ×{p}, +{n} per return to the Void.', { have: starName(S.starSpores), p: fmt(Math.pow(3, S.starSpores)), n: voidName(S.starTotal) }) + '\n' : '';
   setText($('star-info'), have + t('Next at {n} in this world (now {now}).', { n: voidName(next), now: fmt(S.voidSpores, 0) }));
+  renderWorlds();
   $('auto-star').hidden = S.starTotal < G.STAR_PERK_AT.star;
   renderMilestones('star-perks', G.STAR_MILESTONES, m => S.starTotal >= m.at, 'Panspermia milestones: {n} / {all}', starName);
 }

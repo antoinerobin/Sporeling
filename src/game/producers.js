@@ -3,18 +3,21 @@ import { TIERS } from './tiers.js';
 import { baseSps } from './production.js';
 import { SHALLOW_TIERS } from './challenge-list.js';
 
-export const growth = s => (s.mutations.thrift ? 1.14 : 1.15); // price ratio per unit owned
+export const growth = s => (s.mutations.thrift ? 1.14 : 1.15) - (s.world === 'lush' ? 0.01 : 0); // price ratio per unit owned
+// Eruption: free units left, only for producers already owned (or each would unlock the next, all the way up).
+export const freeUnits = (s, i) => (s.owned[TIERS[i].id] ? s.freeUnits : 0);
 
-// Price of the next n units of tier i.
+// Price of the next n units of tier i, the free ones first.
 export function costOf(s, i, n) {
   const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
-  return base * (Math.pow(r, n) - 1) / (r - 1);
+  return base * (Math.pow(r, n) - Math.pow(r, Math.min(n, freeUnits(s, i)))) / (r - 1);
 }
 
 export function maxAffordable(s, i) {
   const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
-  if (s.spores < base) return 0;
-  let n = Math.floor(Math.log(s.spores * (r - 1) / base + 1) / Math.log(r));
+  const free = freeUnits(s, i);
+  if (!free && s.spores < base) return 0;
+  let n = Math.floor(Math.log(s.spores * (r - 1) / base + Math.pow(r, free)) / Math.log(r) + 1e-9);
   while (n > 0 && costOf(s, i, n) > s.spores) n--; // float guard
   return n;
 }
@@ -26,6 +29,7 @@ export function buyTier(s, i, mode) {
   const cost = costOf(s, i, n);
   if (tierLocked(s, i) || cost > s.spores) return 0;
   s.spores -= cost;
+  s.freeUnits -= Math.min(n, freeUnits(s, i));
   s.owned[TIERS[i].id] += n;
   return n;
 }
@@ -52,7 +56,7 @@ export function bestValueTier(s) {
   let best = -1, bestRatio = 0;
   TIERS.forEach((t, i) => {
     if (!tierVisible(s, i)) return;
-    const r = purchaseGain(s, i, 1) / costOf(s, i, 1);
+    const r = purchaseGain(s, i, 1) / Math.max(1, costOf(s, i, 1)); // a free one costs 0
     if (r > bestRatio) { best = i; bestRatio = r; }
   });
   return best;

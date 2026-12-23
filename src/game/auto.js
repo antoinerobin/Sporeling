@@ -40,4 +40,8 @@ export function autoSporulateDue(s, now) {
   return false;
 }
 
+// Whether this reset (sporulate, void or star) goes ahead without its confirm dialog. Until the player picks, only
+// Sporulate does, once auto-sporulate is unlocked.
+export const skipsConfirm = (s, reset) => s.settings.skip[reset] ?? (reset === 'sporulate' && autoUnlocked(s, 'sporulate'));
+
 export const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));

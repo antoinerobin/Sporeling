@@ -49,6 +49,8 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `stats.js` | The production history and the day streak |
 | `forage.js` | The daily forage and its streak |
 | `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
+| `hints.js` | `HINTS`: when each first-time hint shows and when it's no longer needed |
+| `goals.js` | The goals within reach and the time each takes, for the *Next goal* box |
 | `state.js` | `newState`, `restore` (loading a save) and save migrations |
 | `index.js` | Re-exports everything above |
 
@@ -110,7 +112,8 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount' \| 'rift', mult, until, name }` (*Void Rift*'s `mult` is 1 + Spores of the Void when caught), `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time. The season comes from it |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
-| `settings` | `{ notation: 'suffix' \| 'sci' \| 'eng', effects: boolean, sound: boolean }` |
+| `hints` | `{ [id]: true }` first-time hints dismissed or no longer needed. `settleHints` marks them on every render; `restore` also marks the ones already showing when the save has no `hints` at all |
+| `settings` | `{ notation: 'suffix' \| 'sci' \| 'eng', effects: boolean, sound: boolean, hints: boolean, skip: { sporulate, void, star }, upgrades: { bought: boolean, affordable: boolean, sort: 'price' \| 'producer' } }`. A `skip` entry is missing until the player picks; `skipsConfirm` has the default |
 | `version` | Save format version (`SAVE_VERSION`) |
 
 ### Functions
@@ -133,6 +136,7 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Challenges | `challengesUnlocked`, `voidChallengesUnlocked`, `canStartChallenge(s, id)`, `startChallenge(s, id, now)` (sporulates or returns to the Void into it; returns what was gained, or -1), `challengeProgress(s)`, `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
 | Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate' \| 'void')` (needs 1, 2, 3 or 4 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a run challenge) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
+| Guidance | `hintShown(s, hint)`, `settleHints(s, shown)`; `goals(s, now)` (each `{ kind, sec, have, need, … }`), `nextGoal(s, now)` (the soonest); `skipsConfirm(s, 'sporulate' \| 'void' \| 'star')`; `listUpgrades(s, filters)` |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci' \| 'eng')` |
 
@@ -158,7 +162,8 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `worlds.js` | The world choice in the Panspermia dialog, the planets, mastery toasts |
 | `challenges.js` | The challenge list (Challenges tab), the active challenge under the mushroom, completion toasts |
 | `lang.js` | Picks the language (`sporeling-lang` in `localStorage`, else the browser's) and translates the static text of `index.html` on boot |
-| `goal.js` | The *Next goal* box: the first producer not owned yet, else the closest producer upgrade |
+| `goal.js` | The *Next goal* box: the closest goal of `goals.js`, kept at least 3 seconds so two close ones don't flicker, and the jump to it |
+| `hints.js` | First-time hints: the `.tip` buttons in `index.html` (`data-hint` is the id), and the dot on their tab |
 | `glowcaps.js`, `keys.js`, `release-notes.js` | Glowcaps on screen, keyboard shortcuts, release notes |
 | `tabs.js` | Tab switching, and when the Mutations and Challenges tabs appear |
 | `offline.js` | Time away and the *Welcome back* dialog |
@@ -176,7 +181,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 
 When the tab becomes visible again, `step` also runs right away instead of waiting for the throttled interval, so the counter and any time-away gain show up at once.
 
-**Layout.** `src/styles/layout.css` has three widths. From 1180px: colony, Growth and side panel, each scrolling on its own when the window is at least 600px tall. From 940px: the colony, and one panel picked by the tabs, Growth included. Below that: one panel, the tabs as a bottom bar, and the spore count in the sticky top bar. `data-view` on `<main>` (`growth` or `side`) says which panel the narrower layouts show. The 1180px breakpoint is also in `tabs.js`.
+**Layout.** `src/styles/layout.css` has three widths. From 1180px: colony, Growth and side panel, each scrolling on its own when the window is at least 600px tall. From 940px: the colony, and one panel picked by the tabs, Growth included. Below that: one panel, the tabs as a bottom bar, and the spore count in the sticky top bar. `data-view` on `<main>` (`growth` or `side`) says which panel the narrower layouts show. The 1180px breakpoint is also in `tabs.js`. Below 940px every control is at least 44px each way, and dialogs never outgrow the screen: their body scrolls, their buttons stay. `npm run e2e` checks both.
 
 **Progressive disclosure.** The Sporulate box shows from 1% of the first Seed, the Mutations tab with the first Seed, the Challenges tab after the first sporulation, and the Void box once the Void unlocks. This is display only: no rule depends on it.
 
@@ -226,7 +231,11 @@ The tests use only Node's built-in test runner and `assert`, and are instant. Th
 4. **Panspermia**: the same player goes on to the first Star Spore, which must take 18 to 32 hours of play in all, then through three more worlds, lighting stars as they become affordable. Each world must take more than an hour and no longer than the one before.
 5. **World traits**: from a copy of the first Panspermia, the bot plays each kind of world to 8 Spores of the Void, this time catching every glowcap (three seeded samples each). Each must stay within 30% of Earth's time.
 
-Run it after any change to numbers in `src/game/`.
+### End-to-end checks
+
+`npm run e2e` (about 15 seconds, local only) drives a headless Chrome with `tests/browser.js`, which needs nothing but Node and Chrome (`CHROME=/path/to/chrome` if it isn't found). `tests/e2e.js` plays a new colony, does the three resets with and without their dialogs, uses the upgrade filters, then opens every tab and the longest dialogs at five sizes from 320×568 to 1280×800, in English and French: nothing may scroll sideways, leave the screen, be too small to press or log an error. Run it after changing the page.
+
+Run the balance simulation after any change to numbers in `src/game/`.
 
 ## Common changes
 
@@ -236,7 +245,8 @@ Run it after any change to numbers in `src/game/`.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
 - **Add a challenge.** Append to `CHALLENGES` in `src/game/challenge-list.js` (`void: true` for one that lasts a Void cycle), then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
 - **Add a world.** Append to `WORLDS` in `src/game/worlds.js`, check `s.world === '<id>'` where its trait applies and `s.mastered.<id>` where its bonus does, and add its glowcap to `WORLD_EFFECTS` in `src/game/glowcaps.js`. `npm run balance` compares it to Earth.
-- **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
+- **Add a hint.** Add it to `HINTS` in `src/game/hints.js`, and a `<button class="tip" data-hint="id" hidden>` with its sentence in `index.html`.
+- **Add a feat.** Call `ach(id, name, desc, test, hidden?, progress?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
 - **Translate a new string.** Wrap the English in `t('…', { vars })` (`tn` for singular/plural), or for a data table call `localize(LIST, 'field', …)` so the field translates on read. Static text in `index.html` is translated on boot as is. Add the French to `src/game/lang/fr.js`: `npm test` (tests/i18n.test.js) lists every key it can't find there and checks the `{placeholders}` match. Keys must be literals for the test to see them.
 - **Add a language.** Add a table under `src/game/lang/`, register it in `TABLES` and `LANGS` in `src/game/i18n.js`, and extend the test to check it.
 - **Release a version.** Add an entry at the top of `src/game/releases.js` (semver, ISO date, one line per change), merge `develop` into `main`, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. Only that tag push deploys: `.github/workflows/deploy.yml` runs the tests, refuses a tag that doesn't match the newest `releases.js` version, and publishes to GitHub Pages. The top bar shows `VERSION`; clicking it opens the release notes. `src/ui/release-notes.js` remembers the last version a player saw (`sporeling-seen-version` in `localStorage`) and shows a toast when it changes; first-time players get no toast.

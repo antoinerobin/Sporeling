@@ -3,6 +3,7 @@
 import { TIERS } from './tiers.js';
 import { MUTATIONS, mutationOwned } from './mutations.js';
 import { baseSps } from './production.js';
+import { costOf } from './producers.js';
 import { fmt } from './format.js';
 import { SEASON_SEC } from './seasons.js';
 import { t, tn } from './i18n.js';
@@ -13,18 +14,20 @@ export const ACHIEVEMENTS = [];
 // name and desc are English text (translated on read) or functions, for composed text and numbers that follow
 // the notation setting.
 const tr = v => (typeof v === 'function' ? v() : t(v));
-const ach = (id, name, desc, test, hidden = false) => ACHIEVEMENTS.push({ id, test, hidden, get name() { return tr(name); }, get desc() { return tr(desc); } });
+// progress(s), for feats paid in spores: { left: spores still to earn, have, need }, or null if it can't be done yet.
+const ach = (id, name, desc, test, hidden = false, progress = null) => ACHIEVEMENTS.push({ id, test, hidden, progress, get name() { return tr(name); }, get desc() { return tr(desc); } });
 
 [[100, 'First Spores'], [1e4, 'Damp Patch'], [1e6, 'Mold Problem'], [1e9, 'Infestation'], [1e12, 'Fungal Empire'],
  [1e15, 'Spore Planet'], [1e18, 'Galactic Rot'], [1e21, 'Universal Mildew'],
  [1e24, 'Multiverse Musk'], [1e27, 'Beyond Counting'], [1e30, 'All There Is']]
-  .forEach(([n, name]) => ach(`e${n}`, name, () => t('Earn {n} spores in total.', { n: fmt(n) }), s => s.lifetimeEarned >= n));
+  .forEach(([n, name]) => ach(`e${n}`, name, () => t('Earn {n} spores in total.', { n: fmt(n) }), s => s.lifetimeEarned >= n, false, s => ({ left: n - s.lifetimeEarned, have: s.lifetimeEarned, need: n })));
 [[1, 'Poke'], [100, 'Tapper'], [1000, 'Drummer'], [1e4, 'Woodpecker']]
   .forEach(([n, name]) => ach(`k${n}`, name, () => (n > 1 ? t('Tap the mushroom {n} times.', { n: fmt(n) }) : t('Tap the mushroom once.')), s => s.clicks >= n));
 [[10, 'Trickle'], [1e3, 'Stream'], [1e6, 'River'], [1e9, 'Flood'], [1e12, 'Deluge']]
   .forEach(([n, name]) => ach(`r${n}`, name, () => t('Reach {n} spores/sec (before boosts).', { n: fmt(n) }), s => baseSps(s) >= n));
-TIERS.forEach(p => [[1, 'First {tier}'], [50, 'Field of {tier}'], [100, 'Kingdom of {tier}'], [150, 'Empire of {tier}'], [200, 'Eternity of {tier}']].forEach(([n, name]) =>
-  ach(`o${p.id}${n}`, () => t(name, { tier: p.name }), () => t('Own {n} {tier}.', { n, tier: p.name }), s => s.owned[p.id] >= n)));
+TIERS.forEach((p, i) => [[1, 'First {tier}'], [50, 'Field of {tier}'], [100, 'Kingdom of {tier}'], [150, 'Empire of {tier}'], [200, 'Eternity of {tier}']].forEach(([n, name]) =>
+  ach(`o${p.id}${n}`, () => t(name, { tier: p.name }), () => t('Own {n} {tier}.', { n, tier: p.name }), s => s.owned[p.id] >= n, false,
+    s => (s.owned[p.id] ? { left: costOf(s, i, n - s.owned[p.id]) - s.spores, have: s.owned[p.id], need: n } : null))));
 [[1, 'Sporulation'], [5, 'Life Cycle'], [25, 'Eternal Return']]
   .forEach(([n, name]) => ach(`p${n}`, name, () => tn(n, 'Sporulate {n} time.', 'Sporulate {n} times.', { n }), s => s.prestiges >= n));
 [[1, 'Shiny!'], [10, 'Glow Hunter'], [50, 'Lamplighter']]

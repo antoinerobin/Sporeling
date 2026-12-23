@@ -11,6 +11,8 @@ import { renderChallenges, renderChallengeBar } from './challenges.js';
 import { renderFeats, renderFeatBadge, resetFeats } from './feats.js';
 import { renderStats, resetStats } from './stats.js';
 import { tabOpen, renderTabs } from './tabs.js';
+import { renderHints } from './hints.js';
+import { renderOptions } from './options.js';
 
 export function render() {
   const now = Date.now();
@@ -29,6 +31,8 @@ export function render() {
   if (tabOpen('achievements')) renderFeats();
   renderFeatBadge();
   if (tabOpen('stats')) renderStats(now);
+  if (tabOpen('options')) renderOptions();
+  renderHints();
 }
 
 // Render with every cache dropped: after a reset, an import, a setting change or a tab switch.

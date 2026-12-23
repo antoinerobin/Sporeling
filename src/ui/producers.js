@@ -4,12 +4,14 @@ const { t, tn } = G;
 import { $, el, setText, setClass, setBar } from './dom.js';
 import { S } from './state.js';
 import { eta } from './eta.js';
-import { nextNeed } from './goal.js';
 import { floater } from './toast.js';
 import { checkAch } from './feats.js';
 import { render } from './render.js';
 
 const fmt = G.fmt;
+const NEEDS = G.UPGRADES.filter(u => u.kind === 'tier' && u.tier === 0).map(u => u.need); // the same for every producer
+// Units owned at which a producer unlocks its next upgrade; undefined once it has them all.
+const nextNeed = owned => NEEDS.find(n => n > owned);
 let buyMode = 1;
 export const getBuyMode = () => buyMode; // the producer autobuyer buys in this amount
 let rows = [];

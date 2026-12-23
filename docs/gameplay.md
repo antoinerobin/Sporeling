@@ -2,6 +2,7 @@
 
 Everything here is taken from the rules in `src/game/`. Numbers use the in-game notation: K = thousand, M = million, B = billion, T = trillion, Qa = quadrillion, Qi = quintillion, Sx = sextillion.
 
+- [Getting started](#getting-started)
 - [Spores and tapping](#spores-and-tapping)
 - [Producers](#producers)
 - [Upgrades](#upgrades)
@@ -19,6 +20,20 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 - [Offline progress](#offline-progress)
 - [Saving](#saving)
 - [Controls](#controls)
+
+## Getting started
+
+**Hints.** The first time something appears (producers, upgrades, Sporulate, mutations, challenges, the Void, Panspermia), a one-sentence hint sits next to it. It goes away when you click it or use the thing, and never comes back. A tab with a hint inside has a yellow dot. *Options → Show hints* turns them all off, or back on. A save from before hints existed starts with those for what it already has marked as seen.
+
+**Next goal.** The box under the spore count shows the goal you would reach soonest at your current production, with your progress and the time left. Click it to jump to where it happens. It picks between:
+
+- the next producer you don't own;
+- the next feat paid in spores: owning N of a producer you have, or lifetime spores;
+- the Seeds for the cheapest mutation that sporulating now wouldn't pay for;
+- the next Void milestone, once the Void is unlocked;
+- the next Star Spore, once Panspermia is unlocked.
+
+For the last three, the time is how long the current run would need to earn enough by itself. Sporulating on the way usually makes it shorter.
 
 ## Spores and tapping
 
@@ -63,7 +78,7 @@ A producer appears once you own the previous one or have earned half its base co
 
 ## Upgrades
 
-Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price (the first 12, the rest under *Show more*), and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
+Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price (the first 12, the rest under *Show more*), and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first, whatever the filters show. Once there are at least six, filters appear above the list: *Hide bought* (on by default; bought ones otherwise go last), *Affordable only*, and sorting by price or by producer. They are saved with your game. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
 
 **Producer upgrades** (144): each producer has nine, each doubling that producer's output. They unlock at owned counts:
 
@@ -409,5 +424,7 @@ A *Welcome back* message tells you how long you were away and what you earned, p
 | Show the keyboard shortcuts | Click **?** at the top right | <kbd>?</kbd> |
 
 *Options* also picks how big numbers show: suffixes (1.23 M), scientific (1.23e6) or engineering (12.34e15, exponents in steps of 3). It has a switch to turn off visual effects (floating numbers, the glowcap bobbing, the Sporulate pulse, the mushroom's glow and sparks, and the falling petals, leaves and snow). *Sound* is off by default; turn it on for a pop on each tap, a chime when a glowcap appears and a jingle for each new feat. The game respects your system's light/dark and reduced-motion settings.
+
+*Options → Skip the confirm dialog* makes Sporulate, Return to the Void and Panspermia go ahead at once, each on its own switch, shown once you have that reset. Sporulate starts skipped once auto-sporulate is unlocked; the other two always start asking. A reset that would end a challenge always asks. A skipped Panspermia goes where auto-Panspermia would: the first world on offer you haven't mastered.
 
 *Options → Language* switches between English and French (the page reloads). The first time, the game picks your browser's language. Release notes stay in English.

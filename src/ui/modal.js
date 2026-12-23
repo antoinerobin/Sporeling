@@ -15,6 +15,7 @@ export function modal(title, body, actions) {
   return new Promise(resolve => {
     dlg.addEventListener('close', () => resolve(dlg.returnValue), { once: true });
     dlg.showModal();
+    dlg.querySelector('#modal-body input:checked, #modal-body textarea, #modal-actions button').focus(); // not the scrolling body
   });
 }
 

@@ -23,7 +23,9 @@
 .box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
 .box-head b { white-space: nowrap; }
 .box-head span { white-space: nowrap; }
-.goal { text-align: left; background: var(--panel-2); --bar: var(--spore); }
+.goal { text-align: left; background: var(--panel-2); --bar: var(--spore); cursor: pointer; }
+.goal:hover { border-color: var(--spore); }
+#goal-text { overflow-wrap: anywhere; }
 .goal.ready { border-color: var(--spore); }
 .void-box { --bar: var(--void); }
 .star-box { --bar: var(--glow); }

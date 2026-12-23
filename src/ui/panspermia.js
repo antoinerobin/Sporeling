@@ -27,7 +27,7 @@ export function initPanspermia() {
     const pending = G.starsPending(S);
     if (pending < 1) return;
     const pick = worldPicker();
-    const ans = await modal(t('Leave for a new world?'), [
+    const ans = G.skipsConfirm(S, 'star') && !S.challenge ? 'yes' : await modal(t('Leave for a new world?'), [
       pick.box,
       p(t('You will gain {gain}. Each one gives production ×3 while unspent, and +1 Spore of the Void per return, forever.', { gain: starName(pending) })),
       p(resets()),

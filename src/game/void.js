@@ -32,6 +32,9 @@ export const voidGain = s => { const n = voidPending(s); return n && n + s.starT
 // Seeds earned this cycle needed for the next Spore of the Void.
 export const nextVoidAt = s => seedsForVoid(s, Math.max(voidTarget(s), s.voidSpores) + 1);
 
+// Seeds needed this cycle for the next return to bring the total to `spores`.
+export const seedsForSpores = (s, spores) => seedsForVoid(s, Math.max(s.voidSpores + 1, spores - s.starTotal));
+
 // Trades Seeds, mutations and the run for Spores of the Void (kept forever, never spent). With the id of a Void challenge
 // (from startChallenge), starts the new cycle in it, even if no Spore of the Void is pending.
 export function goVoid(s, now, challenge = '') {

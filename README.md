@@ -25,6 +25,7 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
+- **Next goal and hints**: always see what is closest, and get one sentence about each new thing the first time it appears.
 - Light and dark themes, phone layout, keyboard play, screen reader announcements, reduced-motion support.
 - **Release notes** in the game: click the version number next to the title.
 
@@ -84,6 +85,12 @@ world 4: 19 Spores of the Void in 2h 18m, constellation cradle ebb
 
 It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
+After changing the page, the end-to-end check plays it in a headless Chrome, at phone, tablet and desktop sizes:
+
+```sh
+npm run e2e
+```
+
 ## Project layout
 
 | Path | What it holds |
@@ -94,7 +101,7 @@ It fails if the first Seed takes less than 15 or more than 75 minutes, if a seco
 | `src/game/releases.js` | Release notes shown in the game; the newest entry sets the version |
 | `src/ui/` | Rendering, input, saving, glowcaps, dialogs, one file per panel or concern |
 | `src/styles/` | Styles, light/dark themes, responsive layout, one file per part of the page |
-| `tests/` | Unit tests and the balance simulation |
+| `tests/` | Unit tests, the balance simulation and the end-to-end check |
 | `docs/` | [Gameplay reference](docs/gameplay.md) and [architecture notes](docs/architecture.md) |
 
 ## Branches, versions and deployment

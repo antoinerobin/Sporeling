@@ -50,6 +50,11 @@
         <div class="muted">spores</div>
         <div id="sps" class="sps">0 per second</div>
       </div>
+      <button type="button" class="box goal" id="goal" hidden>
+        <span class="box-head"><b>Next goal</b> <span id="goal-count" class="muted small"></span></span>
+        <span id="goal-text"></span>
+        <progress id="goal-bar" class="bar" max="1" aria-labelledby="goal-text"></progress>
+      </button>
 
       <button id="shroom" class="shroom" type="button" aria-label="Tap the mushroom">
         <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -93,18 +98,13 @@
         <div id="forage-info" class="muted small"></div>
       </div>
 
-      <div class="box goal" id="goal" hidden>
-        <div class="box-head"><b>Next goal</b> <span id="goal-count" class="muted small"></span></div>
-        <div id="goal-text"></div>
-        <progress id="goal-bar" class="bar" max="1" aria-labelledby="goal-text"></progress>
-      </div>
-
       <div class="box" id="challenge-box" hidden>
         <div id="challenge-info" class="small"></div>
         <progress id="challenge-bar" class="bar" max="1" aria-labelledby="challenge-info"></progress>
         <button id="challenge-quit" type="button" class="btn">Abandon challenge</button>
       </div>
       <div class="box" id="prestige-box" hidden>
+        <button type="button" class="tip" data-hint="sporulate" hidden>Sporulating starts your colony over, in exchange for Seeds that boost production for good.</button>
         <button id="prestige-btn" type="button" class="btn prestige-btn" disabled>Sporulate</button>
         <progress id="prestige-bar" class="bar" max="1" aria-labelledby="prestige-info"></progress>
         <div id="prestige-info" class="muted small lines"></div>
@@ -118,6 +118,7 @@
         </div>
       </div>
       <div class="box void-box" id="void-box" hidden>
+        <button type="button" class="tip" data-hint="void" hidden>The Void resets your Seeds and mutations too, for Spores of the Void that multiply everything.</button>
         <button id="void-btn" type="button" class="btn void-btn" disabled>Return to the Void</button>
         <progress id="void-bar" class="bar" max="1" aria-labelledby="void-info"></progress>
         <div id="void-info" class="muted small lines"></div>
@@ -135,6 +136,7 @@
         </details>
       </div>
       <div class="box star-box" id="star-box" hidden>
+        <button type="button" class="tip" data-hint="star" hidden>Panspermia leaves even the Void behind, for a new world and Star Spores.</button>
         <button id="star-btn" type="button" class="btn star-btn" disabled>Panspermia</button>
         <progress id="star-bar" class="bar" max="1" aria-labelledby="star-info"></progress>
         <div id="world-info" class="small"></div>
@@ -174,6 +176,7 @@
           <button type="button" data-mode="max" aria-keyshortcuts="4" title="Key 4" aria-pressed="false">Max</button>
         </div>
       </div>
+      <button type="button" class="tip" data-hint="producer" hidden>Producers make spores on their own, even while you rest. Buy one whenever you can.</button>
       <div id="producers" class="producers"></div>
     </section>
 
@@ -184,6 +187,12 @@
           <label class="check small" id="auto-upg-box" hidden><input type="checkbox" id="auto-upg"> Autobuy every 3 seconds</label>
           <button type="button" class="btn primary" id="buy-all" hidden>Buy all</button>
         </div>
+        <button type="button" class="tip" data-hint="upgrade" hidden>Upgrades multiply what you already own. They last until you sporulate.</button>
+        <div id="upg-filters" class="filters small" hidden>
+          <label class="check"><input type="checkbox" id="upg-hide" checked> Hide bought</label>
+          <label class="check"><input type="checkbox" id="upg-afford"> Affordable only</label>
+          <label>Sort by <select id="upg-sort"><option value="price">price</option><option value="producer">producer</option></select></label>
+        </div>
         <div id="upgrades" class="cards"></div>
         <button type="button" class="btn more" id="upg-more" hidden></button>
       </div>
@@ -192,6 +201,7 @@
           <h2>Mutations</h2>
           <button type="button" class="btn danger small" id="mut-reset">Reset mutations</button>
         </div>
+        <button type="button" class="tip" data-hint="mutations" hidden>Spend Seeds here on permanent perks, or keep them for their bonus.</button>
         <p id="mut-have" class="balance"></p>
         <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
         <div id="mutations" class="cards"></div>
@@ -207,6 +217,7 @@
       </div>
       <div class="tabpanel" id="tab-challenges" hidden>
         <div class="panel-head"><h2>Challenges</h2></div>
+        <button type="button" class="tip" data-hint="challenges" hidden>Each challenge is a run with a handicap. Finish it once for a lasting reward.</button>
         <p id="challenges-intro" class="muted small"></p>
         <div id="challenges" class="cards"></div>
         <div id="void-challenges-box" hidden>
@@ -235,6 +246,13 @@
           </select></label>
           <label class="field">Visual effects <input type="checkbox" id="opt-effects" checked></label>
           <label class="field">Sound <input type="checkbox" id="opt-sound"></label>
+          <label class="field">Show hints <input type="checkbox" id="opt-hints" checked></label>
+        </fieldset>
+        <fieldset class="options" id="skips" hidden><legend>Skip the confirm dialog</legend>
+          <label class="field">Sporulate <input type="checkbox" id="skip-sporulate"></label>
+          <label class="field">Return to the Void <input type="checkbox" id="skip-void"></label>
+          <label class="field">Panspermia (to the first world you haven't mastered) <input type="checkbox" id="skip-star"></label>
+          <p class="muted small">A reset that would end a challenge always asks.</p>
         </fieldset>
         <fieldset class="options"><legend>Your save</legend>
           <p class="muted small">Progress saves automatically every 10 seconds in this browser.</p>

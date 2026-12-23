@@ -1,6 +1,7 @@
 // The game state: a fresh one, and rebuilding one from a save.
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID } from './upgrades.js';
+import { HINTS, settleHints } from './hints.js';
 import { WORLD_BY_ID } from './worlds.js';
 import { STAR_BY_ID } from './panspermia.js';
 import { MUTATION_BY_ID } from './mutations.js';
@@ -51,7 +52,8 @@ export function newState(now) {
     runs: [], // last RUNS_MAX sporulations, oldest first: { sec, seeds }
     buffs: [],
     playTime: 0, startTime: now, runStart: now, lastSave: now,
-    settings: { notation: 'suffix', effects: true, sound: false },
+    hints: {}, // first-time hints dismissed or no longer needed
+    settings: { notation: 'suffix', effects: true, sound: false, hints: true, skip: {}, upgrades: { bought: false, affordable: false, sort: 'price' } },
   };
 }
 
@@ -113,6 +115,12 @@ export function restore(data, now) {
     if (data.settings.notation === 'sci' || data.settings.notation === 'eng') s.settings.notation = data.settings.notation;
     s.settings.effects = data.settings.effects !== false;
     s.settings.sound = data.settings.sound === true;
+    s.settings.hints = data.settings.hints !== false;
+    const { skip, upgrades } = data.settings;
+    for (const k of ['sporulate', 'void', 'star']) if (typeof skip?.[k] === 'boolean') s.settings.skip[k] = skip[k];
+    s.settings.upgrades = { bought: upgrades?.bought === true, affordable: upgrades?.affordable === true, sort: upgrades?.sort === 'producer' ? 'producer' : 'price' };
   }
+  s.hints = flags(data.hints, k => HINTS.some(h => h.id === k));
+  settleHints(s, !data.hints); // a save from before hints: skip those for what it already has
   return s;
 }

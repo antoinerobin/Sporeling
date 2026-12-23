@@ -3,5 +3,5 @@
 .options legend { padding: 0 0 8px; font-weight: 600; color: var(--muted); font-size: 13px; }
 .options p { grid-column: 1 / -1; margin: 0; }
 .options .btn { text-align: center; }
-.field { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; }
+.field { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
 .check { display: inline-flex; gap: 8px; align-items: center; }

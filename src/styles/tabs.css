@@ -4,6 +4,9 @@
 .tabs button:hover { color: var(--text); }
 .tabs button[aria-pressed="true"] { color: var(--text); background: var(--panel-2); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
 .tabs i { display: none; font-style: normal; }
+/* A dot on a tab with a hint inside. */
+.tabs button.new { position: relative; }
+.tabs button.new::after { content: ''; position: absolute; top: 5px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--spore); }
 .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; text-align: center; }
 .badge.soft { background: var(--line); color: var(--text); }
 .badge:empty { display: none; }

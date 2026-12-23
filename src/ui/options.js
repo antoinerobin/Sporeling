@@ -13,6 +13,7 @@ import { refreshAll } from './render.js';
 import { syncAutoSporulate } from './prestige.js';
 import { syncAutoVoid } from './void.js';
 import { syncAutoStar } from './panspermia.js';
+import { syncFilters } from './upgrades.js';
 
 const fmt = G.fmt, t = G.t;
 
@@ -21,10 +22,22 @@ export function applySettings() {
   $('opt-notation').value = S.settings.notation;
   $('opt-effects').checked = S.settings.effects;
   $('opt-sound').checked = S.settings.sound;
+  $('opt-hints').checked = S.settings.hints;
   document.body.classList.toggle('no-effects', !S.settings.effects);
   syncAutoSporulate();
   syncAutoVoid();
   syncAutoStar();
+  syncFilters();
+}
+
+// The skip switches, each shown once its reset exists (only rendered while the tab is open).
+const SKIPS = { sporulate: () => S.prestiges > 0, void: () => G.voidUnlocked(S), star: () => G.starsUnlocked(S) };
+export function renderOptions() {
+  for (const k in SKIPS) {
+    $(`skip-${k}`).checked = G.skipsConfirm(S, k);
+    $(`skip-${k}`).parentElement.hidden = !SKIPS[k]();
+  }
+  $('skips').hidden = !SKIPS.sporulate() && !SKIPS.void() && !SKIPS.star();
 }
 
 // Swaps in another state (import, backup, hard reset). The caller has already backed up the current one.
@@ -42,6 +55,8 @@ export function initOptions() {
   notation.addEventListener('change', () => { S.settings.notation = notation.value; applySettings(); refreshAll(); });
   fx.addEventListener('change', () => { S.settings.effects = fx.checked; applySettings(); });
   snd.addEventListener('change', () => { S.settings.sound = snd.checked; play('pop'); });
+  $('opt-hints').addEventListener('change', e => { S.settings.hints = e.target.checked; refreshAll(); });
+  for (const k in SKIPS) $(`skip-${k}`).addEventListener('change', e => { S.settings.skip[k] = e.target.checked; });
   lang.replaceChildren(...Object.entries(G.LANGS).map(([k, name]) => { const o = el('option', null, name); o.value = k; o.lang = k; return o; }));
   lang.value = G.lang;
   lang.addEventListener('change', () => { setLang(lang.value); save(); location.reload(); }); // every string is rebuilt on load

@@ -52,5 +52,13 @@
   .layout { grid-template: "colony" auto "main" auto / minmax(0, 1fr); gap: 10px; padding: 10px; }
   .layout[data-view="side"] .colony { display: none; }
   .panel { padding: 12px; }
+  /* Everything to press is at least 44px each way; 16px text keeps iOS from zooming into a field. */
+  .btn, .btn.small, .seg button, .auto-tog, .link-btn, .tip, .check, .filters label, .field, .auto-spor label, summary { min-height: 44px; }
+  .seg button, .auto-tog, .opt-btn { min-width: 44px; }
+  .colony summary, .options a.btn { display: flex; align-items: center; justify-content: center; }
+  .filters { gap: 0 16px; }
+  .filters label, .auto-spor label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .options .check input, .check input, .field input { width: 24px; height: 24px; flex: none; }
+  select, input[type="number"], dialog textarea { min-height: 44px; font-size: 16px; }
   .store .panel-head { position: sticky; top: var(--head); margin: -12px -12px 0; padding: 10px 12px; background: var(--panel); border-radius: var(--radius); z-index: 1; }
 }

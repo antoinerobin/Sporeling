@@ -17,7 +17,7 @@ function sync() {
   }
 }
 
-function open(name) {
+export function openTab(name) {
   scrolls[current()] = scrollY;
   main.dataset.view = name === 'growth' ? 'growth' : 'side';
   if (name !== 'growth') side = name;
@@ -31,7 +31,7 @@ export function initTabs() {
   wide = matchMedia('(min-width: 1180px)'); // the same breakpoint as layout.css
   main = document.querySelector('.layout');
   buttons = [...document.querySelectorAll('[data-tab]')];
-  for (const b of buttons) b.addEventListener('click', () => open(b.dataset.tab));
+  for (const b of buttons) b.addEventListener('click', () => openTab(b.dataset.tab));
   wide.addEventListener('change', sync);
   sync();
 }
@@ -43,5 +43,5 @@ export function renderTabs() {
   const seeds = S.prestiges > 0 || S.seedsTotal > 0 || G.seedsPending(S) > 0;
   const show = { mutations: seeds, challenges: S.prestiges > 0 };
   for (const b of buttons) if (b.dataset.tab in show) b.hidden = !show[b.dataset.tab];
-  if (show[side] === false) open('upgrades'); // a hard reset or an imported save
+  if (show[side] === false) openTab('upgrades'); // a hard reset or an imported save
 }

@@ -22,4 +22,6 @@ export * from './auto.js';
 export * from './stats.js';
 export * from './forage.js';
 export * from './achievements.js';
+export * from './hints.js';
+export * from './goals.js';
 export * from './state.js';

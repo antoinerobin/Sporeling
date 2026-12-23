@@ -54,6 +54,13 @@ export const upgradeCost = (s, u) => u.cost * (s.buffs.some(b => b.kind === 'dis
 
 export const availableUpgrades = s => UPGRADES.filter(u => upgradeUnlocked(s, u)).sort((a, b) => a.cost - b.cost);
 
+// The Upgrades tab's list, with the player's filters: { bought, affordable, sort: 'price' | 'producer' }. Bought ones go last.
+export function listUpgrades(s, { bought, affordable, sort }) {
+  const by = list => (sort === 'producer' ? list.sort((a, b) => (a.tier ?? TIERS.length) - (b.tier ?? TIERS.length) || a.cost - b.cost) : list.sort((a, b) => a.cost - b.cost));
+  const list = by(availableUpgrades(s).filter(u => !affordable || upgradeCost(s, u) <= s.spores));
+  return bought ? [...list, ...by(UPGRADES.filter(u => s.upgrades[u.id]))] : list;
+}
+
 export function buyUpgrade(s, id) {
   const u = UPGRADE_BY_ID[id];
   const cost = u && upgradeCost(s, u);

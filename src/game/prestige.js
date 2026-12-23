@@ -22,9 +22,10 @@ export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / 
 
 // seedEarned needed for the next Seed beyond those already pending.
 export function nextSeedAt(s) {
-  const have = s.seedsTotal + seedsPending(s);
-  return Math.pow((have + 1) / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
+  return earnedForSeeds(s, s.seedsTotal + seedsPending(s) + 1);
 }
+// seedEarned needed for `total` Seeds this Void cycle.
+export const earnedForSeeds = (s, total) => Math.pow(total / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
 
 // Resets spores, producers, upgrades and any run challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {

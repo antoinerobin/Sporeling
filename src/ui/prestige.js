@@ -19,11 +19,12 @@ export function initPrestige() {
   $('prestige-btn').addEventListener('click', async () => {
     const pending = G.seedsPending(S);
     if (pending < 1) return;
-    const ans = await modal(t('Sporulate?'), [
+    const ends = S.challenge && !G.inVoidChallenge(S); // ending a challenge always asks
+    const ans = G.skipsConfirm(S, 'sporulate') && !ends ? 'yes' : await modal(t('Sporulate?'), [
       p(t('Release your colony into the wind. You will gain {seeds} (+{p}% production while unspent).', { seeds: seeds(pending), p: fmt(pending * bonusPct(), 0) })),
       p([t('Spores, producers and upgrades reset.'), S.mutations.rootstock && t('Rootstock keeps 10% of each producer.'),
         S.mutations.memory && t('Muscle Memory keeps tap upgrades.'), t('Seeds, mutations and feats are kept.'),
-        S.challenge && !G.inVoidChallenge(S) && t('This ends the {name} challenge, unfinished.', { name: G.CHALLENGE_BY_ID[S.challenge].name })].filter(Boolean).join(' ')),
+        ends && t('This ends the {name} challenge, unfinished.', { name: G.CHALLENGE_BY_ID[S.challenge].name })].filter(Boolean).join(' ')),
     ], [{ label: t('Not yet'), value: 'no' }, { label: t('Sporulate'), value: 'yes', cls: 'prestige-btn' }]);
     if (ans === 'yes' && sporulate(false)) focusShroom();
   });

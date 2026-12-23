@@ -2,6 +2,13 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.10.0', date: '2026-12-23', notes: [
+    'Hints: one sentence next to each new thing the first time it appears. Click it, or just use the thing, and it goes away. Options can turn them off.',
+    'Next goal moved under your spore count and got smarter: it shows whichever is closest of the next producer, feat, mutation, Void milestone or Star Spore, and how long it takes. Click it to go there.',
+    'Skip the confirm dialog for Sporulate, Return to the Void or Panspermia, each on its own, in Options. Sporulate no longer asks once you have auto-sporulate, unless it would end a challenge.',
+    'Upgrade filters: hide or show bought ones, show only what you can afford, and sort by price or by producer.',
+    'Phones: every button is large enough for a thumb, and long dialogs keep their buttons on screen.',
+  ] },
   { version: '0.9.0', date: '2026-12-23', notes: [
     'Worlds: each Panspermia now offers three worlds drawn at random, each with a trait that lasts until you leave. Humid brings more glowcaps, Volcanic favours late producers, Frozen rewards time away, Lush makes producers cheaper.',
     'Each of them has a glowcap found nowhere else: Monsoon, Eruption, Thaw and Overgrowth.',

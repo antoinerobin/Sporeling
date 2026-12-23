@@ -62,7 +62,7 @@ A producer appears once you own the previous one or have earned half its base co
 
 ## Upgrades
 
-Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price, and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
+Upgrades are one-time purchases. They show up in the *Upgrades* tab, sorted by price (the first 12, the rest under *Show more*), and reset when you sporulate. *Buy all* buys every upgrade you can afford, cheapest first. Producer and upgrade prices you can't afford yet show how long until you can, at your current production.
 
 **Producer upgrades** (144): each producer has nine, each doubling that producer's output. They unlock at owned counts:
 
@@ -219,7 +219,7 @@ Spores of the Void unlock permanent perks, listed under the Void button with the
 
 ### Void challenges
 
-With 2 Spores of the Void, the *Mutations* tab lists three harder challenges. Each lasts a whole Void cycle: starting one returns you to the Void (for your pending Spores of the Void, if any), and sporulating doesn't end it. Earn the goal in Seeds during that cycle to complete it. The handicap then lifts and the cycle goes on.
+With 2 Spores of the Void, the *Challenges* tab lists three harder challenges. Each lasts a whole Void cycle: starting one returns you to the Void (for your pending Spores of the Void, if any), and sporulating doesn't end it. Earn the goal in Seeds during that cycle to complete it. The handicap then lifts and the cycle goes on.
 
 | Challenge | Handicap | Goal (Seeds this cycle) | Reward |
 | --- | --- | --- | --- |
@@ -247,7 +247,7 @@ Automation runs only while the game is open; offline progress is unchanged. The 
 
 ## Challenges
 
-After 5 sporulations, the *Mutations* tab lists three **challenges**. Starting one sporulates (for your pending Seeds, if any) into a run with a handicap. Earn the goal in spores during that run and the challenge is complete: the handicap lifts, the run goes on, and you unlock a mutation Seeds can't buy.
+After 5 sporulations, the *Challenges* tab lists three **challenges**. Starting one sporulates (for your pending Seeds, if any) into a run with a handicap. Earn the goal in spores during that run and the challenge is complete: the handicap lifts, the run goes on, and you unlock a mutation Seeds can't buy.
 
 | Challenge | Handicap | Goal (spores this run) | Reward mutation |
 | --- | --- | --- | --- |

@@ -16,15 +16,16 @@
 @keyframes fadeIn { from { opacity: 0; transform: scale(.4); } }
 @keyframes fadeOut { to { opacity: 0; transform: scale(.6); } }
 
-.toasts { pointer-events: none; position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 40; max-width: min(360px, calc(100vw - 32px)); }
+.toasts { pointer-events: none; position: fixed; left: 20px; bottom: 20px; display: grid; gap: 8px; z-index: 40; max-width: min(320px, calc(100vw - 32px)); }
+@media (max-width: 939px) { .toasts { inset: calc(var(--head) + 8px) 12px auto; max-width: none; } } /* clear of the buy buttons and the bottom bar */
 .toast {
-  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; padding: 9px 13px; font-size: 14px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .35); animation: fadeIn .25s ease-out;
 }
 .toast.glow { border-color: var(--glow); }
 .toast.out { animation: fadeOut .4s forwards; }
 
-body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body.no-effects .shroom svg, body.no-effects .sparks circle, body.no-effects .season .fall { animation: none !important; }
+body.no-effects .floater, body.no-effects .glowcap, body.no-effects .nudge, body.no-effects .hint, body.no-effects .shroom svg, body.no-effects .sparks circle, body.no-effects .season .fall { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .floater, .glowcap, .toast, .shroom, .shroom svg, .sparks circle, .season .fall, .nudge { animation: none !important; transition: none !important; }
 }

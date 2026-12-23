@@ -1,25 +1,31 @@
 // Redraws the page from S. Tabs that are closed are skipped.
 import { renderColony } from './colony.js';
+import { renderGoal } from './goal.js';
 import { renderProducers } from './producers.js';
 import { renderUpgrades, resetUpgrades } from './upgrades.js';
 import { renderPrestige } from './prestige.js';
 import { renderVoid } from './void.js';
-import { renderMutations } from './mutations.js';
+import { renderMutations, renderMutationBadge } from './mutations.js';
 import { renderChallenges, renderChallengeBar } from './challenges.js';
-import { renderFeats, resetFeats } from './feats.js';
+import { renderFeats, renderFeatBadge, resetFeats } from './feats.js';
 import { renderStats, resetStats } from './stats.js';
-import { tabOpen } from './tabs.js';
+import { tabOpen, renderTabs } from './tabs.js';
 
 export function render() {
   const now = Date.now();
+  renderTabs();
   renderColony(now);
+  renderGoal(now);
   renderProducers(now);
   renderUpgrades(now);
   renderPrestige(now);
   renderVoid();
   renderChallengeBar();
-  if (tabOpen('mutations')) { renderMutations(); renderChallenges(); }
+  renderMutationBadge();
+  if (tabOpen('mutations')) renderMutations();
+  if (tabOpen('challenges')) renderChallenges();
   if (tabOpen('achievements')) renderFeats();
+  renderFeatBadge();
   if (tabOpen('stats')) renderStats(now);
 }
 

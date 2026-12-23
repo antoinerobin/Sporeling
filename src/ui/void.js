@@ -1,7 +1,7 @@
 // Return to the Void: the button, its hint text, its confirmation, and auto-return. Hidden until unlocked.
 import * as G from '../game/index.js';
 const { t, tn } = G;
-import { $, p, el, setText } from './dom.js';
+import { $, p, el, setText, setBar } from './dom.js';
 import { S } from './state.js';
 import { modal } from './modal.js';
 import { toast } from './toast.js';
@@ -69,7 +69,8 @@ export function renderVoid() {
   $('auto-void').hidden = !G.autoUnlocked(S, 'void');
   btn.disabled = pending < 1;
   setText(btn, pending >= 1 ? t('Return to the Void for {gain}', { gain: voidName(pending) }) : t('Return to the Void'));
-  const have = S.voidSpores ? t('You have {have}: production ×{p}, Seeds ×{s}.', { have: voidName(S.voidSpores), p: fmt(G.voidMult(S.voidSpores)), s: fmt(G.seedMult(S)) }) + ' ' : '';
+  const have = S.voidSpores ? t('You have {have}: production ×{p}, Seeds ×{s}.', { have: voidName(S.voidSpores), p: fmt(G.voidMult(S.voidSpores)), s: fmt(G.seedMult(S)) }) + '\n' : '';
+  setBar($('void-bar'), S.seedsTotal / G.nextVoidAt(S));
   setText($('void-info'), have + t('Next at {n} Seeds earned since the last Void (now {now}).', { n: fmt(G.nextVoidAt(S), 0), now: fmt(S.seedsTotal, 0) }));
   renderPerks();
 }
@@ -80,6 +81,7 @@ function renderPerks() {
   const key = `${S.voidSpores}`;
   if (ul.dataset.key === key) return;
   ul.dataset.key = key;
+  setText($('void-perks-sum'), t('Void milestones: {n} / {all}', { n: G.VOID_MILESTONES.filter(m => S.voidSpores >= m.at).length, all: G.VOID_MILESTONES.length }));
   ul.replaceChildren(...G.VOID_MILESTONES.map(m => {
     const got = S.voidSpores >= m.at;
     const li = el('li', got ? 'got' : m.at === next ? 'next' : 'muted', `${got ? '✓' : m.at} · ${m.name}`);

@@ -143,9 +143,11 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `save.js` | localStorage save, backup slot, autosave, handing over to a newer tab |
 | `colony.js`, `producers.js`, `upgrades.js`, `mutations.js`, `feats.js`, `stats.js`, `options.js` | One per panel or tab |
 | `prestige.js`, `void.js` | Sporulate and Return to the Void: buttons, hints, confirmations; the auto-sporulate controls and `sporulate(auto)` |
-| `challenges.js` | The challenge list (Mutations tab), the active challenge under the mushroom, completion toasts |
+| `challenges.js` | The challenge list (Challenges tab), the active challenge under the mushroom, completion toasts |
 | `lang.js` | Picks the language (`sporeling-lang` in `localStorage`, else the browser's) and translates the static text of `index.html` on boot |
-| `glowcaps.js`, `keys.js`, `release-notes.js`, `tabs.js` | Glowcaps on screen, keyboard shortcuts, release notes, tab switching |
+| `goal.js` | The *Next goal* box: the first producer not owned yet, else the closest producer upgrade |
+| `glowcaps.js`, `keys.js`, `release-notes.js` | Glowcaps on screen, keyboard shortcuts, release notes |
+| `tabs.js` | Tab switching, and when the Mutations and Challenges tabs appear |
 | `offline.js` | Time away and the *Welcome back* dialog |
 | `render.js` | `render()` (everything, skipping closed tabs) and `refreshAll()` (render with caches dropped) |
 | `loop.js` | The game loop |
@@ -154,12 +156,16 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 
 1. Measures the real time since the last step (`dt`). If `dt` is over 300 seconds, the computer slept or the tab was frozen, so it's credited through `applyOffline` and a *Welcome back* dialog. Otherwise `tick` runs normally. Background tabs, which browsers throttle to about one step per minute, stay under that threshold and keep full speed.
 2. Runs the autobuyers (`autoBuy`, in the producer buy amount picked in the UI) and auto-sporulates, then auto-returns to the Void, if their rules are met.
-3. Completes the active challenge if its goal is reached, then checks feats, with a toast for each.
+3. Completes the active challenge if its goal is reached, then checks feats, with a toast for each (one for all of them when more than two unlock at once).
 4. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
 5. Autosaves every 10 seconds and updates the page title once a second.
 6. Re-renders the page if it's visible.
 
 When the tab becomes visible again, `step` also runs right away instead of waiting for the throttled interval, so the counter and any time-away gain show up at once.
+
+**Layout.** `src/styles/layout.css` has three widths. From 1180px: colony, Growth and side panel, each scrolling on its own when the window is at least 600px tall. From 940px: the colony, and one panel picked by the tabs, Growth included. Below that: one panel, the tabs as a bottom bar, and the spore count in the sticky top bar. `data-view` on `<main>` (`growth` or `side`) says which panel the narrower layouts show. The 1180px breakpoint is also in `tabs.js`.
+
+**Progressive disclosure.** The Sporulate box shows from 1% of the first Seed, the Mutations tab with the first Seed, the Challenges tab after the first sporulation, and the Void box once the Void unlocks. This is display only: no rule depends on it.
 
 **Rendering.** Producer rows and mutation cards are created once and updated in place. `setText` and `setClass` only touch the DOM when a value actually changes. The upgrade list is rebuilt only when the set of available upgrades changes, and keyboard focus is put back on the same upgrade afterwards. Feats and stats render only while their tab is open.
 

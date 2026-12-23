@@ -10,6 +10,7 @@ export function initReleaseNotes() {
   $('version-btn').textContent = 'v' + G.VERSION;
   $('version-btn').setAttribute('aria-label', G.t('Release notes, v{v}', { v: G.VERSION })); // contains the visible text
   $('version-btn').addEventListener('click', showReleaseNotes);
+  $('opt-notes').addEventListener('click', showReleaseNotes);
   // Remember the last version this player saw; first-time players get no toast.
   try {
     const seen = localStorage.getItem(SEEN_KEY);

@@ -1,7 +1,7 @@
-// Challenges: the list in the Mutations tab, the active one under the mushroom, and announcing completion.
+// Challenges: the list in their tab, the active one under the mushroom, and announcing completion.
 import * as G from '../game/index.js';
 const { t, tn } = G;
-import { $, p, setText, setClass } from './dom.js';
+import { $, p, setText, setClass, setBar } from './dom.js';
 import { S } from './state.js';
 import { card } from './card.js';
 import { modal } from './modal.js';
@@ -17,13 +17,14 @@ import { removeGlowcap } from './glowcaps.js';
 
 const fmt = G.fmt;
 const seeds = n => tn(n, '{n} Seed', '{n} Seeds', { n: fmt(n, 0) });
-const terms = c => `${c.rule} ${c.void ? t('Earn {n} Seeds in the cycle to unlock {reward}: {desc}', { n: fmt(c.goal, 0), reward: c.reward, desc: c.rewardDesc }) : t('Earn {n} spores in the run to unlock {reward}: {desc}', { n: fmt(c.goal), reward: c.reward, desc: c.rewardDesc })}`;
+const goalText = c => (c.void ? t('Earn {n} Seeds in the cycle to unlock {reward}: {desc}', { n: fmt(c.goal, 0), reward: c.reward, desc: c.rewardDesc }) : t('Earn {n} spores in the run to unlock {reward}: {desc}', { n: fmt(c.goal), reward: c.reward, desc: c.rewardDesc }));
+const terms = c => `${c.rule} ${goalText(c)}`;
 let cards = [];
 
 export function initChallenges() {
   cards = G.CHALLENGES.map(c => $(c.void ? 'void-challenges' : 'challenges').appendChild(card(c, '')));
 
-  $('tab-mutations').addEventListener('click', async e => {
+  $('tab-challenges').addEventListener('click', async e => {
     const c = G.CHALLENGE_BY_ID[e.target.closest('.card')?.dataset.id];
     if (!c || !G.canStartChallenge(S, c.id)) return;
     if (c.void) { startVoidChallenge(c); return; }
@@ -85,10 +86,11 @@ export function renderChallengeBar() {
   $('challenge-box').hidden = !c;
   if (!c) return;
   const vars = { name: c.name, rule: c.rule, n: fmt(G.challengeProgress(S), c.void ? 0 : 2), goal: fmt(c.goal) };
+  setBar($('challenge-bar'), G.challengeProgress(S) / c.goal);
   setText($('challenge-info'), c.void ? t('Challenge: {name}. {rule} {n} / {goal} Seeds this Void cycle.', vars) : t('Challenge: {name}. {rule} {n} / {goal} spores.', vars));
 }
 
-// The list in the Mutations tab (only rendered while that tab is open).
+// The list in the Challenges tab (only rendered while that tab is open).
 export function renderChallenges() {
   const open = G.challengesUnlocked(S);
   $('challenges').hidden = !open;
@@ -100,7 +102,8 @@ export function renderChallenges() {
     const b = cards[i], done = !!S.challengesDone[c.id], active = S.challenge === c.id;
     const can = G.canStartChallenge(S, c.id);
     setText(b.querySelector('.price'), t(done ? 'Completed' : active ? 'In progress' : can ? 'Start' : 'Not during a Void challenge'));
-    setText(b.querySelector('.desc'), terms(c));
+    setText(b.querySelector('.desc'), c.rule);
+    setText(b.querySelector('.note'), goalText(c));
     setClass(b, 'owned', done || active);
   });
 }

@@ -12,3 +12,6 @@ export function el(tag, cls, text) {
 }
 
 export const p = text => el('p', null, text);
+
+// A <progress max="1">, moved in steps of 0.1% so it isn't touched on every tick.
+export function setBar(bar, ratio) { const v = Math.round(Math.min(1, Math.max(0, ratio || 0)) * 1000) / 1000; if (bar.value !== v || !bar.hasAttribute('value')) bar.value = v; }

@@ -1,20 +1,34 @@
 /* The Growth column. */
-.producers { display: grid; gap: 8px; }
+.producers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .prod {
-  display: grid; grid-template-columns: 40px 1fr auto; gap: 4px 10px; align-items: center; text-align: left;
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px 92px; gap: 2px 10px; align-items: center; text-align: left;
+  background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; cursor: pointer; width: 100%; min-height: 60px;
 }
-.prod .icon { font-size: 26px; grid-row: span 2; text-align: center; }
-.prod .name { font-weight: 600; }
-.prod .owned { font-size: 22px; font-weight: 700; color: var(--muted); grid-row: span 2; font-variant-numeric: tabular-nums; }
-.prod .meta { font-size: 12px; color: var(--muted); }
-.prod .cost { color: var(--spore); font-variant-numeric: tabular-nums; }
+.prod .icon { font-size: 27px; grid-row: span 2; text-align: center; }
+.prod .name { font-weight: 600; align-self: end; }
+.prod .own { grid-row: span 2; width: 44px; display: grid; gap: 4px; justify-items: center; }
+.prod .own .bar { height: 4px; }
+.prod .owned { font-size: 21px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.prod .buy { grid-row: span 2; grid-column: 4; display: grid; justify-items: end; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prod .meta { grid-column: 2; grid-row: 2; align-self: start; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prod .wait { color: var(--spore); }
+.prod .wait:not(:empty):has(+ :not(:empty))::after { content: ' · '; color: var(--muted); }
+.prod .cost { color: var(--spore); font-weight: 700; }
+.prod .gain { font-size: 12px; color: var(--muted); }
 .prod.poor .cost { color: var(--danger); text-decoration: underline dotted; } /* not colour alone */
+.prod.poor { background: linear-gradient(90deg, color-mix(in srgb, var(--spore) 10%, transparent) var(--fill, 0%), transparent var(--fill, 0%)) var(--panel-2); } /* fills up as you save */
+.prod.poor .name, .prod.poor .icon { opacity: .75; }
+.prod:not(.poor) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .prod:not(.poor):hover { border-color: var(--accent); }
-.prod.mystery { cursor: default; opacity: .4; }
+.prod:not(.poor):active { transform: scale(.985); }
+.prod.mystery { cursor: default; opacity: .65; border-style: dashed; }
 .prod.best { border-color: var(--spore); }
-.prod.best .name::after { content: ' ★ ' attr(data-best); color: var(--spore); font-size: 12px; font-weight: 400; }
-.prow { display: flex; gap: 6px; }
+.prod.best .name::after { content: ' ★'; color: var(--spore); }
+.prod.best .meta::before { content: attr(data-best) ' · '; color: var(--spore); }
+@container (max-width: 440px) { .prod.best .meta::before { content: none; } } /* the ★ alone when it's tight */
+.prow { display: flex; gap: 6px; container-type: inline-size; }
 .prow .prod { flex: 1; min-width: 0; }
 .auto-tog { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; cursor: pointer; font-size: 12px; color: var(--muted); }
 .auto-tog[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+@container (max-width: 400px) { .prod { grid-template-columns: 28px minmax(0, 1fr) 40px 78px; column-gap: 8px; padding: 8px 10px; } .prod .own { width: 40px; } }

@@ -10,7 +10,7 @@ import { play } from './sound.js';
 import { render } from './render.js';
 
 let shroom, scenes, seasonScenes, shownSeason = -1;
-const streakText = k => tn(k, 'Streak: {k} day, +{p}% production.', 'Streak: {k} days, +{p}% production.', { k, p: Math.min(k, G.FORAGE_STREAK_MAX) });
+export const streakText = k => tn(k, 'Streak: {k} day, +{p}% production.', 'Streak: {k} days, +{p}% production.', { k, p: Math.min(k, G.FORAGE_STREAK_MAX) });
 
 export function initColony() {
   shroom = $('shroom');
@@ -43,7 +43,10 @@ export const focusShroom = () => shroom.focus();
 
 export function renderColony(now) {
   setText($('spores'), G.fmt(Math.floor(S.spores)));
-  setText($('sps'), t('{n} per second', { n: G.fmt(G.totalRate(S, now)) }));
+  const rate = G.fmt(G.totalRate(S, now));
+  setText($('sps'), t('{n} per second', { n: rate }));
+  setText($('mini-spores'), $('spores').textContent); setText($('mini-sps'), `+${rate}/s`); // phones: always in the top bar
+  setClass(shroom, 'hint', !S.clicks);
   setText($('tap-value'), G.tapsBlocked(S) ? t('Taps do nothing during Hands Tied') : t('+{n} per tap', { n: G.fmt(G.clickValue(S, now)) }));
   setClass(shroom, 'glowing', G.prodBuff(S, now) > 1);
   setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
@@ -59,7 +62,9 @@ export function renderColony(now) {
 function renderSeason() {
   const se = G.season(S), k = G.seasonIndex(S);
   const boosted = G.TIERS.filter((t, i) => G.seasonBoosted(S, i) && G.tierVisible(S, i)).map(t => t.name);
-  setText($('season'), `${se.icon} ${se.name}${boosted.length ? ': ' + boosted.join(', ') + ' ×2' : ''} · ${t('{time} left', { time: G.fmtTime(Math.ceil(G.seasonLeft(S))) })}`);
+  const n = boosted.length;
+  $('season').title = boosted.join(', ');
+  setText($('season'), `${se.icon} ${n ? tn(n, '{season}: {n} producer ×2', '{season}: {n} producers ×2', { season: se.name, n }) : se.name} · ${t('{time} left', { time: G.fmtTime(Math.ceil(G.seasonLeft(S))) })}`);
   // Announce a new season (a toast is a polite live region), but not the one the page loads in.
   if (shownSeason >= 0 && k !== shownSeason) toast(t('{icon} {season} has come.', { icon: se.icon, season: se.name }));
   shownSeason = k;

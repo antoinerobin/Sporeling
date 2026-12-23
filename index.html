@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sporeling</title>
   <meta name="description" content="An idle game about growing a fungal colony.">
   <meta property="og:type" content="website">
@@ -31,13 +31,19 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>Sporeling <button type="button" id="version-btn" class="version-btn" ></button></h1>
-    <span><span id="save-status" class="muted" role="status"></span> <a class="version-btn" href="https://github.com/antoinerobin/Sporeling/issues/new" target="_blank" rel="noopener">Feedback</a> <button type="button" id="keys-btn" class="version-btn" aria-keyshortcuts="?" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button></span>
+    <h1><span class="brand">Sporeling</span> <button type="button" id="version-btn" class="link-btn"></button></h1>
+    <div class="mini-bank" aria-hidden="true">🍄 <b id="mini-spores"></b> <span id="mini-sps" class="muted small"></span></div>
+    <div class="top-links">
+      <span id="save-status" class="muted small" role="status"></span>
+      <a class="link-btn wide-only" href="https://github.com/antoinerobin/Sporeling/issues/new" target="_blank" rel="noopener">Feedback</a>
+      <button type="button" id="keys-btn" class="link-btn wide-only" aria-keyshortcuts="?" title="Keyboard shortcuts (?)">Shortcuts</button>
+      <button type="button" class="btn opt-btn" data-tab="options" aria-controls="tab-options" aria-pressed="false">⚙️ <span>Options</span></button>
+    </div>
   </header>
 
   <div id="glow-layer" class="glow-layer"></div>
 
-  <main class="layout">
+  <main class="layout" data-view="growth">
     <section class="panel colony" aria-label="Colony">
       <div class="bank">
         <div id="spores" class="spores">0</div>
@@ -78,23 +84,29 @@
           <g class="sparks"><circle cx="30" cy="30" r="4"/><circle cx="170" cy="40" r="3"/><circle cx="100" cy="12" r="3.5"/><circle cx="186" cy="110" r="3"/><circle cx="14" cy="120" r="3.5"/><circle cx="150" cy="150" r="2.5"/><circle cx="50" cy="150" r="2.5"/></g>
         </svg>
       </button>
-      <div id="tap-value" class="muted small">+1 per tap</div>
-      <div id="season" class="small"></div>
-
-      <ul id="buffs" class="buffs" aria-label="Active effects"></ul>
-
-      <div class="forage">
+      <div class="colony-info">
+        <div id="tap-value" class="muted small">+1 per tap</div>
+        <div id="season" class="chip small"></div>
+        <ul id="buffs" class="buffs" aria-label="Active effects"></ul>
         <button id="forage-btn" type="button" class="btn">Forage</button>
         <div id="forage-info" class="muted small"></div>
       </div>
 
-      <div class="prestige" id="challenge-box" hidden>
+      <div class="box goal" id="goal" hidden>
+        <div class="box-head"><b>Next goal</b> <span id="goal-count" class="muted small"></span></div>
+        <div id="goal-text"></div>
+        <progress id="goal-bar" class="bar" max="1" aria-labelledby="goal-text"></progress>
+      </div>
+
+      <div class="box" id="challenge-box" hidden>
         <div id="challenge-info" class="small"></div>
+        <progress id="challenge-bar" class="bar" max="1" aria-labelledby="challenge-info"></progress>
         <button id="challenge-quit" type="button" class="btn">Abandon challenge</button>
       </div>
-      <div class="prestige">
+      <div class="box" id="prestige-box" hidden>
         <button id="prestige-btn" type="button" class="btn prestige-btn" disabled>Sporulate</button>
-        <div id="prestige-info" class="muted small"></div>
+        <progress id="prestige-bar" class="bar" max="1" aria-labelledby="prestige-info"></progress>
+        <div id="prestige-info" class="muted small lines"></div>
         <div id="auto-spor" class="auto-spor small" hidden>
           <label>Auto-sporulate <select id="auto-spor-mode">
             <option value="off">Off</option>
@@ -104,9 +116,10 @@
           <label id="auto-spor-n-box">N <input type="number" id="auto-spor-n" inputmode="decimal"></label>
         </div>
       </div>
-      <div class="prestige" id="void-box" hidden>
+      <div class="box void-box" id="void-box" hidden>
         <button id="void-btn" type="button" class="btn void-btn" disabled>Return to the Void</button>
-        <div id="void-info" class="muted small"></div>
+        <progress id="void-bar" class="bar" max="1" aria-labelledby="void-info"></progress>
+        <div id="void-info" class="muted small lines"></div>
         <div id="auto-void" class="auto-spor small" hidden>
           <label>Auto-return <select id="auto-void-mode">
             <option value="off">Off</option>
@@ -115,11 +128,23 @@
           </select></label>
           <label id="auto-void-n-box">N <input type="number" id="auto-void-n" inputmode="decimal"></label>
         </div>
-        <ul id="void-perks" class="void-perks small" aria-label="Void milestones"></ul>
+        <details class="small">
+          <summary id="void-perks-sum"></summary>
+          <ul id="void-perks" class="void-perks" aria-label="Void milestones"></ul>
+        </details>
       </div>
     </section>
 
-    <section class="panel store" aria-label="Producers">
+    <nav class="tabs" aria-label="Panels">
+      <button type="button" data-tab="growth" aria-controls="tab-growth" aria-pressed="true"><i aria-hidden="true">🌱</i><span>Growth</span></button>
+      <button type="button" data-tab="upgrades" aria-controls="tab-upgrades" aria-pressed="false"><i aria-hidden="true">⬆️</i><span>Upgrades</span> <span id="upg-badge" class="badge"></span></button>
+      <button type="button" data-tab="mutations" aria-controls="tab-mutations" aria-pressed="false" hidden><i aria-hidden="true">🧬</i><span>Mutations</span> <span id="mut-badge" class="badge soft"></span></button>
+      <button type="button" data-tab="challenges" aria-controls="tab-challenges" aria-pressed="false" hidden><i aria-hidden="true">🎯</i><span>Challenges</span></button>
+      <button type="button" data-tab="achievements" aria-controls="tab-achievements" aria-pressed="false"><i aria-hidden="true">🏅</i><span>Feats</span> <span id="feat-badge" class="badge"></span></button>
+      <button type="button" data-tab="stats" aria-controls="tab-stats" aria-pressed="false"><i aria-hidden="true">📊</i><span>Stats</span></button>
+    </nav>
+
+    <section class="panel store" id="tab-growth" aria-label="Producers">
       <div class="panel-head">
         <h2>Growth</h2>
         <div class="seg" role="group" aria-label="Buy amount">
@@ -133,58 +158,73 @@
     </section>
 
     <section class="panel side" aria-label="Details">
-      <div class="tabs" role="group" aria-label="Panels">
-        <button type="button" data-tab="upgrades" aria-controls="tab-upgrades" aria-pressed="true">Upgrades <span id="upg-badge" class="badge"></span></button>
-        <button type="button" data-tab="mutations" aria-controls="tab-mutations" aria-pressed="false">Mutations</button>
-        <button type="button" data-tab="achievements" aria-controls="tab-achievements" aria-pressed="false">Feats</button>
-        <button type="button" data-tab="stats" aria-controls="tab-stats" aria-pressed="false">Stats</button>
-        <button type="button" data-tab="options" aria-controls="tab-options" aria-pressed="false">Options</button>
-      </div>
       <div class="tabpanel" id="tab-upgrades">
-        <div class="upg-head">
-          <button type="button" class="btn buy-all" id="buy-all" hidden>Buy all</button>
+        <div class="panel-head">
+          <h2>Upgrades</h2>
           <label class="check small" id="auto-upg-box" hidden><input type="checkbox" id="auto-upg"> Autobuy every 3 seconds</label>
+          <button type="button" class="btn primary" id="buy-all" hidden>Buy all</button>
         </div>
         <div id="upgrades" class="cards"></div>
+        <button type="button" class="btn more" id="upg-more" hidden></button>
       </div>
       <div class="tabpanel" id="tab-mutations" hidden>
+        <div class="panel-head">
+          <h2>Mutations</h2>
+          <button type="button" class="btn danger small" id="mut-reset">Reset mutations</button>
+        </div>
+        <p id="mut-have" class="balance"></p>
         <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
         <div id="mutations" class="cards"></div>
-        <button type="button" class="btn danger mut-reset" id="mut-reset">Reset mutations</button>
-        <h3 class="feat-group challenges-head">Challenges</h3>
+      </div>
+      <div class="tabpanel" id="tab-challenges" hidden>
+        <div class="panel-head"><h2>Challenges</h2></div>
         <p id="challenges-intro" class="muted small"></p>
         <div id="challenges" class="cards"></div>
         <div id="void-challenges-box" hidden>
-          <h3 class="feat-group challenges-head">Void challenges</h3>
+          <h2>Void challenges</h2>
           <p class="muted small">Return to the Void into a whole cycle with a handicap, sporulations included. Earn the goal in Seeds for a stronger reward, kept forever.</p>
           <div id="void-challenges" class="cards"></div>
         </div>
       </div>
       <div class="tabpanel" id="tab-achievements" hidden>
-        <p id="ach-summary" class="muted small"></p>
+        <div class="panel-head"><h2>Feats</h2> <span id="ach-summary" class="muted small"></span></div>
+        <progress id="ach-bar" class="bar" max="1" aria-labelledby="ach-summary"></progress>
         <div id="achievements"></div>
       </div>
-      <div class="tabpanel" id="tab-stats" hidden><div id="chart" class="chart"></div><dl id="stats" class="stats"></dl><div id="runs"></div></div>
+      <div class="tabpanel" id="tab-stats" hidden>
+        <div class="panel-head"><h2>Stats</h2></div>
+        <div id="chart" class="chart"></div><dl id="stats" class="stats"></dl><div id="runs"></div>
+      </div>
       <div class="tabpanel" id="tab-options" hidden>
-        <div class="options">
-          <button type="button" class="btn" id="opt-save">Save now</button>
-          <button type="button" class="btn" id="opt-export">Export save</button>
-          <button type="button" class="btn" id="opt-import">Import save</button>
-          <button type="button" class="btn" id="opt-download">Download save file</button>
-          <button type="button" class="btn" id="opt-upload">Load save file</button>
-          <input type="file" id="opt-file" accept=".sporeling,.txt" hidden>
-          <button type="button" class="btn" id="opt-backup">Restore backup</button>
-          <label class="check">Numbers <select id="opt-notation">
+        <div class="panel-head"><h2>Options</h2></div>
+        <fieldset class="options"><legend>Display</legend>
+          <label class="field">Language <select id="opt-lang"></select></label>
+          <label class="field">Numbers <select id="opt-notation">
             <option value="suffix">Suffixes (1.23 M)</option>
             <option value="sci">Scientific (1.23e6)</option>
             <option value="eng">Engineering (12.34e15)</option>
           </select></label>
-          <label class="check">Language <select id="opt-lang"></select></label>
-          <label class="check"><input type="checkbox" id="opt-effects" checked> Visual effects</label>
-          <label class="check"><input type="checkbox" id="opt-sound"> Sound</label>
+          <label class="field">Visual effects <input type="checkbox" id="opt-effects" checked></label>
+          <label class="field">Sound <input type="checkbox" id="opt-sound"></label>
+        </fieldset>
+        <fieldset class="options"><legend>Your save</legend>
+          <p class="muted small">Progress saves automatically every 10 seconds in this browser.</p>
+          <button type="button" class="btn" id="opt-save">Save now</button>
+          <button type="button" class="btn" id="opt-backup">Restore backup</button>
+          <button type="button" class="btn" id="opt-download">Download save file</button>
+          <button type="button" class="btn" id="opt-upload">Load save file</button>
+          <input type="file" id="opt-file" accept=".sporeling,.txt" hidden>
+          <button type="button" class="btn" id="opt-export">Export save</button>
+          <button type="button" class="btn" id="opt-import">Import save</button>
+        </fieldset>
+        <fieldset class="options"><legend>About</legend>
+          <button type="button" class="btn" id="opt-notes">Release notes</button>
+          <a class="btn" href="https://github.com/antoinerobin/Sporeling/issues/new" target="_blank" rel="noopener">Feedback</a>
+          <p class="muted small">Visits and milestones are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
+        </fieldset>
+        <fieldset class="options danger-zone"><legend>Start over</legend>
           <button type="button" class="btn danger" id="opt-reset">Hard reset</button>
-        </div>
-        <p class="muted small">Progress saves automatically every 10 seconds in this browser. Visits and milestones are counted anonymously with GoatCounter: no cookies, nothing personal.</p>
+        </fieldset>
       </div>
     </section>
   </main>

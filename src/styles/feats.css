@@ -1,8 +1,12 @@
 /* The Feats tab. */
-.feat-group { margin: 12px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.feat-group:first-child { margin-top: 0; }
+.feat-group { margin-top: 14px; }
+.feat-group summary { display: grid; grid-template-columns: 1fr auto 80px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+.feat-group summary b::before { content: '▸ '; color: var(--muted); }
+.feat-group[open] summary b::before { content: '▾ '; }
+.feat-group { --bar: var(--spore); }
 .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.feat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+.feat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12px; }
 .feat b { display: block; font-size: 13px; }
-.feat.locked { color: var(--muted); border-style: dashed; }
-.feat.got { border-color: var(--spore); }
+.feat.locked { color: var(--muted); border-style: dashed; background: none; }
+.feat.got { border-color: color-mix(in srgb, var(--spore) 60%, var(--line)); }
+.feat.got b { color: var(--spore); }

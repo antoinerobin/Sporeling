@@ -1,7 +1,7 @@
 // Sporulate: the button, its hint text, its confirmation, and auto-sporulate.
 import * as G from '../game/index.js';
 const { t, tn } = G;
-import { $, p, setText, setClass } from './dom.js';
+import { $, p, setText, setClass, setBar } from './dom.js';
 import { S } from './state.js';
 import { modal } from './modal.js';
 import { toast } from './toast.js';
@@ -62,12 +62,15 @@ export function syncAutoSporulate() {
 export function renderPrestige(now) {
   const pending = G.seedsPending(S);
   const btn = $('prestige-btn');
+  $('prestige-box').hidden = !(S.prestiges || S.seedsTotal || S.seedEarned >= G.SEED_BASE / 100); // too far off to mention before
+  // Progress to the next Seed, counted in Seeds: spores would sit near 0 until the very end.
+  setBar($('prestige-bar'), Math.pow(S.seedEarned / G.SEED_BASE, G.SEED_EXP) * G.seedMult(S) - S.seedsTotal - pending);
   $('auto-spor').hidden = !G.autoUnlocked(S, 'sporulate');
   btn.disabled = pending < 1;
   setText(btn, pending >= 1 ? t('Sporulate for {seeds}', { seeds: seeds(pending) }) : t('Sporulate'));
   // Rule of thumb: sporulate once this run would at least double the Seeds you have earned.
   setClass(btn, 'nudge', pending >= Math.max(1, S.seedsTotal));
-  const have = S.seeds ? t('You have {seeds} (+{p}% production).', { seeds: seeds(S.seeds), p: fmt(S.seeds * bonusPct(), 0) }) + ' ' : '';
+  const have = S.seeds ? t('You have {seeds} (+{p}% production).', { seeds: seeds(S.seeds), p: fmt(S.seeds * bonusPct(), 0) }) + '\n' : '';
   const left = G.nextSeedAt(S) - S.seedEarned, rate = G.totalRate(S, now);
   const when = rate > 0 ? t(' in ~{time}', { time: left / rate > 100 * 86400 ? t('100d+') : G.fmtTime(Math.ceil(left / rate)) }) : '';
   setText($('prestige-info'), have + (pending >= 1

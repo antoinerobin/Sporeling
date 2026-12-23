@@ -1,17 +1,56 @@
-/* Top bar, the three-column grid and panels. */
-.topbar { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 20px 6px; }
+/* Top bar, the page layout at its three widths, and panels.
+   Wide (1180px and up): colony | Growth | tabs + side panel, each scrolling on its own.
+   Medium: colony | tabs + one panel. Phones: one panel, tabs as a bottom bar, the bank in the top bar. */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: var(--head); padding: 0 20px; }
 .topbar h1 { font-size: 22px; letter-spacing: .04em; }
-.version-btn { background: none; border: 0; padding: 0 4px; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; cursor: pointer; text-decoration: underline dotted; }
-.version-btn:hover { color: var(--text); }
+.top-links { display: flex; align-items: center; gap: 12px; }
+.link-btn { background: none; border: 0; padding: 4px; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; cursor: pointer; text-decoration: underline dotted; }
+.link-btn:hover { color: var(--text); }
+.opt-btn { padding: 6px 12px; font-size: 14px; }
+.opt-btn[aria-pressed="true"] { border-color: var(--accent); }
+.mini-bank { display: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mini-bank b { color: var(--spore); font-size: 20px; }
 
-.layout {
-  display: grid; gap: 14px; padding: 8px 20px 24px;
-  grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.2fr) minmax(300px, 1.2fr);
-  align-items: start;
-}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; min-height: 36px; }
+
+.layout { display: grid; gap: 14px; padding: 0 20px 20px; align-items: start; }
 .layout > * { min-width: 0; }
-@media (max-width: 1050px) { .layout { grid-template-columns: 1fr 1fr; } .colony { grid-column: 1 / -1; } }
-@media (max-width: 680px) { .layout { grid-template-columns: 1fr; padding: 8px 12px 24px; } }
+.colony { grid-area: colony; }
+.tabs { grid-area: tabs; }
+.store, .side { grid-area: main; }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+@media (min-width: 1180px) {
+  .layout {
+    grid-template: "colony store tabs" auto "colony store side" minmax(0, 1fr) / minmax(280px, 1fr) minmax(380px, 1.25fr) minmax(400px, 1.3fr);
+    row-gap: 10px;
+  }
+  .store { grid-area: store; }
+  .side { grid-area: side; }
+  .tabs [data-tab="growth"] { display: none; }
+}
+/* Tall enough to scroll inside the panels instead of the page, so the bank and the mushroom never leave the screen. */
+@media (min-width: 1180px) and (min-height: 600px) {
+  .layout { height: calc(100vh - var(--head)); align-items: stretch; }
+  .panel { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .store .panel-head { position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 10px; background: var(--panel); z-index: 1; }
+}
+@media (max-width: 1179px) {
+  .layout[data-view="growth"] .side, .layout[data-view="side"] .store { display: none; }
+}
+@media (min-width: 940px) and (max-width: 1179px) {
+  .layout { grid-template: "colony tabs" auto "colony main" 1fr / 300px 1fr; row-gap: 10px; }
+  .colony { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+@media (max-width: 939px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .topbar { position: sticky; top: 0; z-index: 10; padding: 0 12px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .topbar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topbar h1 button, .wide-only, .opt-btn span, .colony .bank { display: none; }
+  .opt-btn { padding: 8px 12px; }
+  .mini-bank { display: block; }
+  .layout { grid-template: "colony" auto "main" auto / minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .layout[data-view="side"] .colony { display: none; }
+  .panel { padding: 12px; }
+  .store .panel-head { position: sticky; top: var(--head); margin: -12px -12px 0; padding: 10px 12px; background: var(--panel); border-radius: var(--radius); z-index: 1; }
+}

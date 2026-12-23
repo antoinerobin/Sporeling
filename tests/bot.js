@@ -17,17 +17,16 @@ export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1) {
       const rate = Math.max(G.sps(state, now), 0.5); // bot taps ~0.5/s at the very start only
       let best = null;
       const before = G.baseSps(state);
-      const consider = (cost, apply, label) => {
-        const c = JSON.parse(JSON.stringify(state)); apply(c);
-        const delta = G.baseSps(c) - before;
+      const consider = (cost, apply, undo) => {
+        apply(); const delta = G.baseSps(state) - before; undo();
         if (delta <= 0) return;
         const score = Math.max(0, cost - state.spores) / rate + cost / delta;
-        if (!best || score < best.score) best = { score, cost, apply, label };
+        if (!best || score < best.score) best = { score, cost, apply };
       };
-      G.TIERS.forEach((tier, i) => { if (G.tierVisible(state, i)) consider(G.costOf(state, i, 1), x => { x.owned[tier.id]++; }, tier.id); });
-      G.availableUpgrades(state).forEach(u => consider(u.cost, x => { x.upgrades[u.id] = true; }, u.id));
+      G.TIERS.forEach((tier, i) => { if (G.tierVisible(state, i)) consider(G.costOf(state, i, 1), () => { state.owned[tier.id]++; }, () => { state.owned[tier.id]--; }); });
+      G.availableUpgrades(state).forEach(u => consider(u.cost, () => { state.upgrades[u.id] = true; }, () => { delete state.upgrades[u.id]; }));
       if (!best || best.cost > state.spores) break;
-      state.spores -= best.cost; best.apply(state);
+      state.spores -= best.cost; best.apply();
     }
     if (G.sps(state, now) === 0) G.click(state, now);
     G.autoBuy(state, 1, now); // after the bot's own pick, in the default ×1; a no-op until unlocked and toggled on

@@ -6,6 +6,12 @@ import { earn } from './earning.js';
 import { fmt } from './format.js';
 import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
+import { VOID_PERK_AT } from './prestige.js';
+
+export const riftOdds = s => (!s.voidSpores ? 0 : s.voidSpores >= VOID_PERK_AT.rift ? 0.04 : 0.02);
+
+// Lightless: no glowcaps appear.
+export const glowcapsBlocked = s => s.challenge === 'dark';
 
 export function glowDelayMs(s, rng) {
   let sec = 60 + rng() * 120;
@@ -20,10 +26,11 @@ export function collectGlowcap(s, now, rng) {
   s.glowSeasons |= 1 << seasonIndex(s);
   const timed = kind => { const ms = BUFFS[kind].ms * buffDurMult(s); addBuff(s, kind, now + ms); return Math.round(ms / 1000); };
   let roll = rng();
-  // Void Rift: 2% once you own a Spore of the Void; the other effects share the remaining 98% as before.
-  if (s.voidSpores) {
-    if (roll < 0.02) return { msg: t('Void Rift! Production ×{m} for {s}s', { m: 1 + s.voidSpores, s: timed('rift') }) };
-    roll = (roll - 0.02) / 0.98;
+  // Void Rift: 2% once you own a Spore of the Void (4% with 8); the other effects share the rest as before.
+  const rift = riftOdds(s);
+  if (rift) {
+    if (roll < rift) return { msg: t('Void Rift! Production ×{m} for {s}s', { m: 1 + s.voidSpores, s: timed('rift') }) };
+    roll = (roll - rift) / (1 - rift);
   }
   // Odds out of 100; the season doubles its effect's weight.
   const table = [['prod', 45], ['windfall', 35], ['storm', 10], ['growth', 4], ['discount', 3], ['chain', 3]]

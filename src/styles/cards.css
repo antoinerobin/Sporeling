@@ -13,5 +13,5 @@
 .card.owned .price { color: var(--accent); }
 .upg-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .mut-reset { margin-top: 12px; }
-.challenges-head { margin-top: 20px; }
+.challenges-head, #void-challenges-box { margin-top: 20px; }
 .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }

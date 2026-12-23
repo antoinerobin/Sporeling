@@ -7,7 +7,7 @@ import { t, localize } from './i18n.js';
 export const UPGRADES = [];
 const TIER_STEPS = [ // [owned needed, cost × base cost, adjective]
   [1, 10, 'Moist'], [5, 25, 'Branching'], [25, 300, 'Dense'], [50, 1e4, 'Deep-rooted'],
-  [100, 1e7, 'Ancient'], [150, 1e10, 'Mythic'], [200, 1e13, 'Eternal'],
+  [100, 1e7, 'Ancient'], [150, 1e10, 'Mythic'], [200, 1e13, 'Eternal'], [250, 1e16, 'Boundless'], [300, 1e19, 'Timeless'],
 ];
 TIERS.forEach((p, i) => TIER_STEPS.forEach(([need, mult, adj], k) => UPGRADES.push({
   id: `t${i}u${k}`, kind: 'tier', tier: i, need, cost: p.cost * mult,
@@ -29,7 +29,8 @@ TIERS.slice(0, -SYNERGY_GAP).forEach((p, i) => {
 [['Symbiotic Touch', 1e5], ['Shared Hunger', 1e7], ['Root Handshake', 1e9], ['One With the Mat', 1e11], ['Total Communion', 1e13]]
   .forEach(([name, cost], k) => UPGRADES.push({ id: `s${k}`, kind: 'clickSps', cost, name, desc: 'Each tap also yields +1% of your spores/sec.' }));
 [['Leaf Litter', 5e4], ['Rich Compost', 5e6], ['Rainy Season', 5e8], ['Nutrient Web', 5e10],
- ['Old Growth', 5e12], ['Primordial Ooze', 5e14], ['Starfall Soil', 5e16]]
+ ['Old Growth', 5e12], ['Primordial Ooze', 5e14], ['Starfall Soil', 5e16],
+ ['Stellar Humus', 5e18], ['Dark Loam', 5e20]]
   .forEach(([name, cost], k) => UPGRADES.push({ id: `g${k}`, kind: 'global', cost, name, desc: 'All production ×1.5.' }));
 UPGRADES.push({ id: 'glow0', kind: 'glowRate', cost: 1e6, name: 'Glow Bait', desc: 'Glowcaps appear 30% more often.' });
 UPGRADES.push({ id: 'glow1', kind: 'glowTime', cost: 1e8, name: 'Lingering Light', desc: 'Glowcap effects last 50% longer.' });

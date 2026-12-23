@@ -92,3 +92,52 @@ test('restore keeps known challenges only', () => {
   assert.strictEqual(old.challenge, '');
   assert.deepStrictEqual(old.challengesDone, {});
 });
+
+// A state with Void challenges unlocked, 10 K Seeds earned and nothing pending.
+function voidReady() {
+  const s = ready(); s.voidSpores = 2; s.voids = 2; s.seedsTotal = s.seeds = 1e4;
+  s.mutations = { headstart: true, dormancy: true, hyperbloom: true };
+  return s;
+}
+
+test('Void challenges: unlock at 2, start a new cycle, survive sporulating, end on a return to the Void', () => {
+  const s = voidReady(); s.voidSpores = 1;
+  assert.strictEqual(G.startChallenge(s, 'dark', 0), -1);
+  s.voidSpores = 2;
+  assert.strictEqual(G.startChallenge(s, 'dark', 5), 0, 'starts with no Spore of the Void pending');
+  assert(s.challenge === 'dark' && s.seedsTotal === 0 && s.voidStart === 5 && s.voids === 2 && !s.voidRuns.length && s.mutations.headstart);
+  assert.strictEqual(G.startChallenge(s, 'thin', 0), -1, 'no run challenge inside a Void challenge');
+  s.seedEarned = 1e3 * G.SEED_BASE; assert(G.prestige(s, 0) > 0); assert.strictEqual(s.challenge, 'dark');
+  G.resetMutations(s, 0); assert.strictEqual(s.challenge, 'dark');
+  s.runEarned = 1e40; assert.strictEqual(G.checkChallenge(s), null, 'the goal is Seeds, not spores');
+  s.seedsTotal = G.CHALLENGE_BY_ID.dark.goal;
+  assert.strictEqual(G.restore(JSON.parse(JSON.stringify(s)), 0).challenge, 'dark');
+  assert.strictEqual(G.checkChallenge(s).id, 'dark');
+  assert(s.challengesDone.dark && s.challenge === '' && G.ACHIEVEMENTS.find(a => a.id === 'vdark').test(s));
+  s.seedsTotal = 1e5; assert.strictEqual(G.startChallenge(s, 'pure', 0), 1, 'pending Spores of the Void are gained');
+  s.seedsTotal = 1e6; G.goVoid(s, 0); assert(s.challenge === '' && !s.challengesDone.pure);
+});
+
+test('Unaltered: no mutations at all; Fertile Void doubles Seeds', () => {
+  const s = voidReady(); s.roots = 5; s.voidSpores = 4; G.startChallenge(s, 'pure', 0);
+  s.seeds = 1e4;
+  assert(!Object.keys(s.mutations).length && s.roots === 0 && !G.buyMutation(s, 'headstart') && s.seeds === 1e4);
+  G.abandonChallenge(s); assert(G.buyMutation(s, 'headstart'));
+  const m = G.seedMult(s); s.challengesDone.pure = true; assert.strictEqual(G.seedMult(s), 2 * m);
+});
+
+test('Shallow Roots: only the first 7 producers, autobuyer included; Deep Memory ×3', () => {
+  const s = voidReady(); G.startChallenge(s, 'shallow', 0);
+  s.spores = s.runEarned = 1e20; G.TIERS.forEach(x => { s.auto.tiers[x.id] = true; });
+  G.autoBuy(s, 1, 0);
+  assert.deepStrictEqual(G.TIERS.map(x => s.owned[x.id] > 0), G.TIERS.map((x, i) => i < G.SHALLOW_TIERS));
+  G.abandonChallenge(s); const m = G.globalMult(s); s.challengesDone.shallow = true;
+  assert(Math.abs(G.globalMult(s) / m - 3) < 1e-12);
+});
+
+test('Lightless: no glowcaps or feat bonus; Afterglow adds 1% per feat', () => {
+  const s = voidReady(); assert(!G.glowcapsBlocked(s)); G.startChallenge(s, 'dark', 0);
+  assert(G.glowcapsBlocked(s) && G.featBonus(s) === 0);
+  G.abandonChallenge(s); s.challengesDone.dark = true;
+  assert.strictEqual(G.featBonus(s), 0.02); s.mutations.mycorrhiza = true; assert.strictEqual(G.featBonus(s), 0.03);
+});

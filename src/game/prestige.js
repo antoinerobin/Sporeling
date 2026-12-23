@@ -1,18 +1,19 @@
 // First prestige layer: sporulate for Seeds.
 import { TIERS } from './tiers.js';
-import { UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
+import { UPGRADES, UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
 import { mutationRefund, applyHeadstart } from './mutations.js';
 import { bestValueTier, buyTier } from './producers.js';
 import { seasonIndex } from './seasons.js';
+import { inVoidChallenge } from './challenge-list.js';
 
 export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first Seed
 export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
 export const RUNS_MAX = 10;   // sporulations kept in s.runs
 // Spores of the Void needed for each permanent perk (the automation ones are AUTO_UNLOCK in auto.js).
-export const VOID_PERK_AT = { keep: 2, headstart: 3, roots: 4 };
+export const VOID_PERK_AT = { keep: 2, headstart: 3, roots: 4, keepMore: 5, moist: 6, rift: 8, rootsMore: 10 };
 
-// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%.
-export const seedMult = s => 1 + 0.5 * s.voidSpores;
+// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, and Fertile Void doubles them.
+export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1);
 export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
 
 // seedEarned needed for the next Seed beyond those already pending.
@@ -21,13 +22,14 @@ export function nextSeedAt(s) {
   return Math.pow((have + 1) / seedMult(s), 1 / SEED_EXP) * SEED_BASE;
 }
 
-// Resets spores, producers, upgrades and any challenge, keeping what the owned mutations keep.
+// Resets spores, producers, upgrades and any run challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {
   s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.runStart = now; s.runPlay = s.playTime; s.history = []; s.historyAt = 0;
-  s.challenge = ''; // any new run ends a challenge; startChallenge sets it again
+  if (!inVoidChallenge(s)) s.challenge = ''; // any new run ends a run challenge; startChallenge sets it again
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};
   if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
+  if (s.voidSpores >= VOID_PERK_AT.moist) for (const u of UPGRADES) if (u.kind === 'tier' && u.need === 1) keep[u.id] = true;
   s.upgrades = keep;
   if (s.mutations.headstart) applyHeadstart(s);
   if (s.voidSpores >= VOID_PERK_AT.headstart) voidHeadstart(s);

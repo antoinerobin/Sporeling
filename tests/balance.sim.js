@@ -40,13 +40,13 @@ test('balance: first runs, later runs and the Void', () => {
     G.prestige(s, 0);
   }
 
-  // Return to the Void after run 10: with the climb, four Void cycles. The three after the climb run with every autobuyer and auto-sporulate on
-  // (doubling Seeds) as they unlock. Each needs 10× the Seeds of the last: it should beat the cycle before
+  // Return to the Void after run 10: with the climb, eight Void cycles. Those after the climb run with every autobuyer and auto-sporulate on
+  // (doubling Seeds) as they unlock. Each needs more Seeds than the last: it should beat the cycle before
   // (the first one: the climb from a fresh game) without becoming trivial, automation included.
   assert(G.goVoid(s, 0) === 1, 'run 10 should reach the first Spore of the Void');
   s.auto = { tiers: Object.fromEntries(G.TIERS.map(x => [x.id, true])), upgrades: true, sporulate: 'seeds', seedsX: 1, minutes: 30 };
   let prev = climb;
-  for (let cycle = 2; cycle <= 4; cycle++) {
+  for (let cycle = 2; cycle <= 8; cycle++) {
     let t = 0, runs = 0;
     while (G.voidPending(s) < 1 && runs < 60) {
       t += doublingRun(s, TAPS);
@@ -56,19 +56,32 @@ test('balance: first runs, later runs and the Void', () => {
     assert(G.voidPending(s) >= 1, `void cycle ${cycle} stalled`);
     // 10% slack: seasons (×2 to every 4th producer, 15 minutes each) shift where a cycle's runs land.
     assert(t <= prev * 1.1, `void cycle ${cycle} should not take much longer than the one before`);
-    assert(t > 3600, `void cycle ${cycle} should take more than an hour`);
+    const floor = cycle < 4 ? 3600 : 1200; // late cycles may get short, not trivial
+    assert(t > floor, `void cycle ${cycle} should take more than ${fmtT(floor)}`);
     prev = t;
     G.goVoid(s, 0);
+    if (cycle === 2) voidChallenges(s);
   }
 });
 
 // Each challenge, tried from a copy of the state the moment challenges unlock, should be a real effort
 // but not a wall: between 10 minutes and 6 hours.
 function challenges(s) {
-  for (const c of G.CHALLENGES) {
+  for (const c of G.CHALLENGES.filter(c => !c.void)) {
     const x = structuredClone(s); buyMutations(x); G.startChallenge(x, c.id, 0);
     const { t } = run(x, 6 * 3600, st => G.checkChallenge(st), TAPS, 10);
     console.log(`challenge ${c.name} (after ${s.prestiges} sporulations): ${fmtT(t)}`);
     assert(t > 600 && t < 6 * 3600, `challenge ${c.name} should take 10 minutes to 6 hours`);
+  }
+}
+
+// Each Void challenge, tried from a copy of the state with 2 Spores of the Void, when they unlock: a long cycle, not a wall.
+function voidChallenges(s) {
+  for (const c of G.CHALLENGES.filter(c => c.void)) {
+    const x = structuredClone(s); G.startChallenge(x, c.id, 0);
+    let t = 0;
+    while (!G.checkChallenge(x) && t < 12 * 3600) { t += doublingRun(x, TAPS); G.prestige(x, 0); }
+    console.log(`void challenge ${c.name} (${c.goal} Seeds): ${fmtT(t)}`);
+    assert(t > 3600 && t < 12 * 3600, `void challenge ${c.name} should take 1 to 12 hours`);
   }
 }

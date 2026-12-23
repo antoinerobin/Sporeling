@@ -31,11 +31,26 @@ test('auto-sporulate', () => {
   s.challenge = ''; s.auto.sporulate = 'off'; assert(!G.autoSporulateDue(s, 30 * 60000));
 });
 
+test('auto-return to the Void', () => {
+  const s = G.newState(0);
+  s.voidSpores = 3; s.seedsTotal = 3e6; s.auto.void = 'spores';
+  assert(G.voidPending(s) === 2 && !G.autoVoidDue(s, 0)); // locked until the 4th
+  s.voidSpores = 4; assert(G.voidPending(s) === 1 && G.autoVoidDue(s, 0));
+  s.auto.voidN = 2; assert(!G.autoVoidDue(s, 0));
+  s.auto.void = 'time'; s.auto.hours = 2;
+  assert(!G.autoVoidDue(s, 1.9 * 3600e3) && G.autoVoidDue(s, 2 * 3600e3));
+  for (const id of ['still', 'dark']) { s.challenge = id; assert(!G.autoVoidDue(s, 9e9)); } // never ends a challenge
+  s.challenge = ''; s.seedsTotal = 2.9e6; assert(!G.autoVoidDue(s, 9e9)); // nothing pending
+  // Auto-sporulate does fire during a Void challenge, which it doesn't end.
+  s.seedsTotal = 0; s.seedEarned = 1e12; s.auto.sporulate = 'seeds'; s.challenge = 'dark';
+  assert(G.autoSporulateDue(s, 0));
+});
+
 test('automation settings survive a save and are sanitised', () => {
   const s = G.newState(0);
-  s.auto = { tiers: { hypha: true, bogus: true }, upgrades: true, sporulate: 'time', seedsX: 1e9, minutes: 45 };
+  s.auto = { tiers: { hypha: true, bogus: true }, upgrades: true, sporulate: 'time', seedsX: 1e9, minutes: 45, void: 'time', voidN: 2.5, hours: 1e9 };
   const back = G.restore(JSON.parse(JSON.stringify(s)), 0);
-  assert.deepStrictEqual(back.auto, { tiers: { hypha: true }, upgrades: true, sporulate: 'time', seedsX: G.SEEDS_X[1], minutes: 45 });
-  const bad = G.restore({ ...JSON.parse(JSON.stringify(s)), auto: { sporulate: 'always', seedsX: -1, upgrades: 'yes' } }, 0);
+  assert.deepStrictEqual(back.auto, { tiers: { hypha: true }, upgrades: true, sporulate: 'time', seedsX: G.SEEDS_X[1], minutes: 45, void: 'time', voidN: 2, hours: G.HOURS[1] });
+  const bad = G.restore({ ...JSON.parse(JSON.stringify(s)), auto: { sporulate: 'always', seedsX: -1, upgrades: 'yes', void: 'always', voidN: -1, hours: 'x' } }, 0);
   assert.deepStrictEqual(bad.auto, G.newState(0).auto);
 });

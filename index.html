@@ -54,6 +54,8 @@
           </defs>
           <!-- Scenery, behind the mushroom: each layer shows while its producer is owned (src/ui/colony.js). -->
           <g class="scene" data-tier="singular" hidden><circle cx="100" cy="76" r="94" fill="none" stroke="#b58cff" stroke-width="3" stroke-dasharray="40 14" opacity=".5"/></g>
+          <g class="scene" data-tier="mother" hidden><ellipse cx="100" cy="76" rx="99" ry="74" fill="#ffd9a0" opacity=".1"/><path d="M100 1 L100 12 M44 14 L50 24 M156 14 L150 24 M6 46 L16 51 M194 46 L184 51" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+          <g class="scene" data-tier="eclipse" hidden><circle cx="30" cy="42" r="14" fill="#ffb45c"/><circle cx="34" cy="39" r="13" fill="#2a2140"/></g>
           <g class="scene stars" data-tier="cosmic" hidden><circle cx="24" cy="30" r="2.5"/><circle cx="176" cy="22" r="3"/><circle cx="150" cy="8" r="2"/><circle cx="52" cy="10" r="2"/><circle cx="190" cy="50" r="1.8"/><circle cx="8" cy="60" r="1.8"/></g>
           <g class="scene" data-tier="grove" hidden><path d="M14 180 L16 70 M186 180 L184 76" stroke="#d9c9a8" stroke-width="5"/><path d="M2 74 Q16 46 30 74 Z M170 80 Q184 52 198 80 Z" fill="#8a6a4a"/></g>
           <g class="scene" data-tier="mat" hidden fill="none" stroke="#e9dcc4" stroke-width="2" opacity=".7"><path d="M100 180 Q70 188 40 182 Q20 179 6 188 M100 180 Q130 188 160 182 Q180 178 194 186 M95 182 Q80 194 60 199 M105 182 Q122 194 142 199"/></g>
@@ -105,6 +107,14 @@
       <div class="prestige" id="void-box" hidden>
         <button id="void-btn" type="button" class="btn void-btn" disabled>Return to the Void</button>
         <div id="void-info" class="muted small"></div>
+        <div id="auto-void" class="auto-spor small" hidden>
+          <label>Auto-return <select id="auto-void-mode">
+            <option value="off">Off</option>
+            <option value="spores">when N Spores of the Void are pending</option>
+            <option value="time">when the cycle lasts N hours</option>
+          </select></label>
+          <label id="auto-void-n-box">N <input type="number" id="auto-void-n" inputmode="decimal"></label>
+        </div>
         <ul id="void-perks" class="void-perks small" aria-label="Void milestones"></ul>
       </div>
     </section>
@@ -144,6 +154,11 @@
         <h3 class="feat-group challenges-head">Challenges</h3>
         <p id="challenges-intro" class="muted small"></p>
         <div id="challenges" class="cards"></div>
+        <div id="void-challenges-box" hidden>
+          <h3 class="feat-group challenges-head">Void challenges</h3>
+          <p class="muted small">Return to the Void into a whole cycle with a handicap, sporulations included. Earn the goal in Seeds for a stronger reward, kept forever.</p>
+          <div id="void-challenges" class="cards"></div>
+        </div>
       </div>
       <div class="tabpanel" id="tab-achievements" hidden>
         <p id="ach-summary" class="muted small"></p>

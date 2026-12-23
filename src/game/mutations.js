@@ -29,9 +29,12 @@ export function applyHeadstart(s) {
   s.owned.puffball = Math.max(s.owned.puffball, 5);
 }
 
+// Unaltered: nothing can be bought.
+export const mutationsBlocked = s => s.challenge === 'pure';
+
 export function buyMutation(s, id) {
   const m = MUTATION_BY_ID[id];
-  if (!m || (!m.repeatable && s.mutations[id]) || s.seeds < mutationCost(s, m)) return false;
+  if (!m || mutationsBlocked(s) || (!m.repeatable && s.mutations[id]) || s.seeds < mutationCost(s, m)) return false;
   s.seeds -= mutationCost(s, m);
   if (m.repeatable) s.roots++;
   else s.mutations[id] = true;

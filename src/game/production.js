@@ -8,8 +8,12 @@ import { seasonBoosted } from './seasons.js';
 export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
 
 export const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10); // per unspent Seed
-export const featBonus = s => (s.mutations.mycorrhiza ? 0.02 : 0.01); // per feat
+// Per feat: 1%, 2% with Mycorrhiza, 1% more with Afterglow, none during Lightless.
+export const featBonus = s => (s.challenge === 'dark' ? 0 : (s.mutations.mycorrhiza ? 0.02 : 0.01) + (s.challengesDone.dark ? 0.01 : 0));
 export const forageBonus = s => 0.01 * Math.min(s.forageStreak, 30); // daily forage streak (forage.js)
+
+// Production from n Spores of the Void: ×2 each, ×4 from the 6th on, or the later Void cycles stall.
+export const voidMult = n => Math.pow(2, n + Math.max(0, n - 5));
 
 export function globalMult(s) {
   let m = (1 + seedBonus(s) * s.seeds) * (1 + featBonus(s) * Object.keys(s.achievements).length);
@@ -17,25 +21,32 @@ export function globalMult(s) {
   m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
   if (s.mutations.hyperbloom) m *= 3;
   m *= Math.pow(1.25, s.roots);
-  m *= Math.pow(2, s.voidSpores);
+  m *= voidMult(s.voidSpores);
   if (s.challengesDone.thin) m *= 2; // Rich Soil
+  if (s.challengesDone.shallow) m *= 3; // Deep Memory
   if (s.challenge === 'thin') m *= 0.5;
   return m;
 }
 
-// Production of one unit of tier i, before buffs (the season's ×2 included).
-export function tierUnitRate(s, i) {
-  let m = Math.pow(2, countKind(s, u => u.kind === 'tier' && u.tier === i));
-  if (seasonBoosted(s, i)) m *= 2;
-  for (const id in s.upgrades) { const u = UPGRADE_BY_ID[id]; if (u.kind === 'synergy' && u.tier === i) m *= 1 + 0.01 * s.owned[TIERS[u.src].id]; }
-  return TIERS[i].rate * m * globalMult(s);
+// Each tier's output per unit from its upgrades, synergies and the season, before the global multiplier. One pass over
+// the upgrades for all tiers: this runs many times a second.
+function tierRates(s) {
+  const r = TIERS.map((t, i) => t.rate * (seasonBoosted(s, i) ? 2 : 1));
+  for (const id in s.upgrades) {
+    const u = UPGRADE_BY_ID[id];
+    if (u.kind === 'tier') r[u.tier] *= 2;
+    else if (u.kind === 'synergy') r[u.tier] *= 1 + 0.01 * s.owned[TIERS[u.src].id];
+  }
+  return r;
 }
+
+// Production of one unit of tier i, before buffs (the season's ×2 included).
+export const tierUnitRate = (s, i) => tierRates(s)[i] * globalMult(s);
 
 // Spores/sec from producers, before buffs.
 export function baseSps(s) {
-  let total = 0;
-  TIERS.forEach((t, i) => { if (s.owned[t.id]) total += s.owned[t.id] * tierUnitRate(s, i); });
-  return total;
+  const r = tierRates(s);
+  return TIERS.reduce((sum, t, i) => sum + s.owned[t.id] * r[i], 0) * globalMult(s);
 }
 
 export const sps = (s, now) => baseSps(s) * prodBuff(s, now);

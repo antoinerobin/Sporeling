@@ -6,8 +6,8 @@ import { ACHIEVEMENT_IDS } from './achievements.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { RUNS_MAX } from './prestige.js';
 import { HISTORY_MAX } from './stats.js';
-import { CHALLENGE_BY_ID } from './challenges.js';
-import { SEEDS_X, MINUTES, clamp } from './auto.js';
+import { CHALLENGE_BY_ID } from './challenge-list.js';
+import { SEEDS_X, MINUTES, VOID_N, HOURS, clamp } from './auto.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
 export const SAVE_VERSION = 4;
@@ -29,7 +29,7 @@ export function newState(now) {
     voidSpores: 0, voids: 0, // second prestige layer
     voidStart: now, bestVoid: 0, bareVoid: false, // this Void cycle's start, fastest cycle (sec), a Void with no mutations
     cycleRuns: 0, voidRuns: [], // sporulations this Void cycle; last RUNS_MAX cycles, oldest first: { sec, runs, seeds, gain }
-    auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30 }, // automation toggles (src/game/auto.js)
+    auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30, void: 'off', voidN: 1, hours: 2 }, // automation toggles (src/game/auto.js)
     autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
     challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
@@ -84,6 +84,9 @@ export function restore(data, now) {
     if (a.sporulate === 'seeds' || a.sporulate === 'time') s.auto.sporulate = a.sporulate;
     if (num(a.seedsX)) s.auto.seedsX = clamp(a.seedsX, SEEDS_X);
     if (num(a.minutes)) s.auto.minutes = clamp(a.minutes, MINUTES);
+    if (a.void === 'spores' || a.void === 'time') s.auto.void = a.void;
+    if (num(a.voidN)) s.auto.voidN = clamp(Math.floor(a.voidN), VOID_N);
+    if (num(a.hours)) s.auto.hours = clamp(a.hours, HOURS);
   }
   if (data.settings) {
     if (data.settings.notation === 'sci' || data.settings.notation === 'eng') s.settings.notation = data.settings.notation;

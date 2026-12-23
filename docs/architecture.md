@@ -41,8 +41,9 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `glowcaps.js` | When glowcaps appear and what catching one does |
 | `prestige.js` | Seeds and sporulating |
 | `void.js` | The second prestige layer and `VOID_MILESTONES` |
-| `challenges.js` | Challenge runs and their reward mutations |
-| `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-sporulate |
+| `challenge-list.js` | `CHALLENGES`: the data of the run and Void challenges, and `inVoidChallenge` |
+| `challenges.js` | Starting, abandoning and completing challenges |
+| `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-sporulate (the auto-return rule is in `void.js`) |
 | `stats.js` | The production history and the day streak |
 | `forage.js` | The daily forage and its streak |
 | `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
@@ -53,11 +54,11 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 
 | Export | Contents |
 | --- | --- |
-| `TIERS` | The 14 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text; `void: true` hides one until the first Spore of the Void |
-| `UPGRADES` / `UPGRADE_BY_ID` | All 127 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
+| `TIERS` | The 16 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text; `void: n` hides one until you own n Spores of the Void |
+| `UPGRADES` / `UPGRADE_BY_ID` | All 177 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 13 mutations: `id`, `name`, `cost` (in Seeds), `desc`; *Deep Roots* has `repeatable: true` |
-| `ACHIEVEMENTS` | The 85 feats (11 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
-| `CHALLENGES` / `CHALLENGE_BY_ID` | The 3 challenges: `id`, `name`, `rule` (the handicap), `goal` (spores this run), `reward` and `rewardDesc` (the mutation it unlocks). Ids are stored in saves |
+| `ACHIEVEMENTS` | The 132 feats (11 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `CHALLENGES` / `CHALLENGE_BY_ID` | The 3 run challenges and 3 Void challenges (`void: true`): `id`, `name`, `rule` (the handicap), `goal` (spores this run, or Seeds this Void cycle), `reward` and `rewardDesc` (the mutation it unlocks). Ids are stored in saves |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `VOID_MILESTONES` | Every Void perk, `{ at, name }` sorted by `at` (Spores of the Void needed), for the panel and its toasts; thresholds come from `AUTO_UNLOCK` and `VOID_PERK_AT` (`prestige.js`) |
 | `SEASONS`, `SEASON_SEC` | The four seasons (`name`, `icon`, `glow`: the glowcap effect whose odds double) and their length, 900 seconds of play |
@@ -65,7 +66,7 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 
 Upgrade `kind` is one of `tier`, `synergy` (+1% to `tier` per `src` producer owned), `click` (tap ×2), `clickSps` (+1% of spores/sec per tap), `global` (all production ×1.5), `glowRate`, `glowTime`. Effects are computed from the kinds you own, so a new upgrade of an existing kind needs no extra code.
 
-Upgrade ids (`t{tier}u{step}`, `c0`–`c4`, `s0`–`s4`, `g0`–`g6`, `glow0`, `glow1`) are stored in saves. Don't rename or reuse them.
+Upgrade ids (`t{tier}u{step}`, `c0`–`c4`, `s0`–`s4`, `g0`–`g8`, `glow0`, `glow1`) are stored in saves. Don't rename or reuse them.
 
 ### State
 
@@ -93,9 +94,9 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `voidSpores` / `voids` | Spores of the Void / returns to the Void |
 | `voidStart`, `bestVoid`, `bareVoid` | Start of this Void cycle (epoch ms), fastest cycle in seconds (0 = none yet), whether a return to the Void happened with no Seed spent; for the Void feats |
 | `cycleRuns`, `voidRuns` | Sporulations this Void cycle; last 10 Void cycles, oldest first: `{ sec, runs, seeds, gain }` (length, sporulations, Seeds earned, Spores of the Void gained) |
-| `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
-| `challenge` | Id of the active challenge, `''` if none. Every new run clears it; `startChallenge` sets it after |
-| `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `upgradeUnlocked`, `upgradeCost`) |
+| `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes, void: 'off' \| 'spores' \| 'time', voidN, hours }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
+| `challenge` | Id of the active challenge, `''` if none. Every new run clears it, unless it's a Void challenge, which only `goVoid` clears; `startChallenge` sets it |
+| `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `featBonus`, `seedMult`, `tierLocked`, `mutationsBlocked`, `glowcapsBlocked`, `upgradeUnlocked`, `upgradeCost`) |
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount' \| 'rift', mult, until, name }` (*Void Rift*'s `mult` is 1 + Spores of the Void when caught), `until` in epoch ms |
 | `playTime` | Seconds of credited play, including offline time. The season comes from it |
 | `startTime`, `runStart`, `lastSave` | Epoch ms timestamps |
@@ -117,9 +118,9 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Daily forage | `forageReady(s, date)`, `forageGain(s)` (30 minutes of base production, at least 100), `forage(s, date)` (returns the gain, 0 if already done today), `expireForage(s, date)`, `forageBonus(s)` (production, 1% per streak day up to 30%) |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, chain }`: the message to show, and whether another glowcap should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
-| The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `goVoid(s, now)` (records the cycle in `voidRuns`, keeps what the milestones keep) |
-| Challenges | `challengesUnlocked`, `startChallenge(s, id, now)` (sporulates into it; returns the Seeds gained, or -1), `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
-| Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate')` (needs 1, 2 or 3 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a challenge) |
+| The Void | `voidUnlocked`, `voidPending`, `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `voidMult(n)` (production from n Spores of the Void), `goVoid(s, now, challenge)` (records the cycle in `voidRuns`, keeps what the milestones keep; with a Void challenge id, starts the cycle in it even with nothing pending), `autoVoidDue(s, now)` (never during a challenge) |
+| Challenges | `challengesUnlocked`, `voidChallengesUnlocked`, `canStartChallenge(s, id)`, `startChallenge(s, id, now)` (sporulates or returns to the Void into it; returns what was gained, or -1), `challengeProgress(s)`, `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
+| Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate' \| 'void')` (needs 1, 2, 3 or 4 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a run challenge) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
 | Formatting | `fmt(n, decimals)`, `fmtTime(seconds)`, `setNotation('suffix' \| 'sci' \| 'eng')` |
@@ -152,7 +153,7 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 **Loop.** `setInterval(step, 100)` in `loop.js`. Each step:
 
 1. Measures the real time since the last step (`dt`). If `dt` is over 300 seconds, the computer slept or the tab was frozen, so it's credited through `applyOffline` and a *Welcome back* dialog. Otherwise `tick` runs normally. Background tabs, which browsers throttle to about one step per minute, stay under that threshold and keep full speed.
-2. Runs the autobuyers (`autoBuy`, in the producer buy amount picked in the UI) and auto-sporulates if its rule is met.
+2. Runs the autobuyers (`autoBuy`, in the producer buy amount picked in the UI) and auto-sporulates, then auto-returns to the Void, if their rules are met.
 3. Completes the active challenge if its goal is reached, then checks feats, with a toast for each.
 4. Spawns a glowcap if one is due (not while the tab is hidden or a dialog is open).
 5. Autosaves every 10 seconds and updates the page title once a second.
@@ -201,17 +202,18 @@ The tests use only Node's built-in test runner and `assert`, and are instant. Th
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
 2. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
    Right when challenges unlock (after run 5), each challenge is played from a copy of that state and must complete in 10 minutes to 6 hours.
-3. **The Void**: after run 10 the bot returns to the Void, turns on every autobuyer and auto-sporulate (Seeds ×1) as they unlock, and plays three more Void cycles. The autobuyer buys ×1 after the bot's own pick each step. Each cycle must take more than an hour and at most 10% longer than the one before (seasons shift where runs land) (the first: the climb from a fresh game to the end of run 10), so automation can't trivialise the Void.
+3. **The Void**: after run 10 the bot returns to the Void, turns on every autobuyer and auto-sporulate (Seeds ×1) as they unlock, and plays seven more Void cycles (to the 8th). The autobuyer buys ×1 after the bot's own pick each step. Each cycle must take more than an hour (20 minutes from the 4th) and at most 10% longer than the one before (seasons shift where runs land) (the first: the climb from a fresh game to the end of run 10), so automation can't trivialise the Void.
+   With 2 Spores of the Void, each Void challenge is played from a copy of that state and must complete in 1 to 12 hours.
 
 Run it after any change to numbers in `src/game/`.
 
 ## Common changes
 
 - **Rebalance a producer or upgrade.** Edit its numbers in `TIERS`, `TIER_STEPS` or the upgrade lists in `src/game/tiers.js` and `src/game/upgrades.js`, then run `npm run balance`.
-- **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets seven producer upgrades, three feats and a row in the UI.
+- **Add a producer.** Append to `TIERS` with a new `id`. It automatically gets nine producer upgrades, a synergy, five feats and a row in the UI. Add scenery as a `<g class="scene" data-tier="id">` in `index.html` if you like.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
-- **Add a challenge.** Append to `CHALLENGES` in `src/game/challenges.js`, then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
+- **Add a challenge.** Append to `CHALLENGES` in `src/game/challenge-list.js` (`void: true` for one that lasts a Void cycle), then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
 - **Add a feat.** Call `ach(id, name, desc, test, hidden?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).
 - **Translate a new string.** Wrap the English in `t('…', { vars })` (`tn` for singular/plural), or for a data table call `localize(LIST, 'field', …)` so the field translates on read. Static text in `index.html` is translated on boot as is. Add the French to `src/game/lang/fr.js`: `npm test` (tests/i18n.test.js) lists every key it can't find there and checks the `{placeholders}` match. Keys must be literals for the test to see them.
 - **Add a language.** Add a table under `src/game/lang/`, register it in `TABLES` and `LANGS` in `src/game/i18n.js`, and extend the test to check it.

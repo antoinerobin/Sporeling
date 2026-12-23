@@ -41,10 +41,12 @@ export function initMutations() {
 }
 
 export function renderMutations() {
+  const blocked = G.mutationsBlocked(S);
   G.MUTATIONS.forEach((m, i) => {
     const c = cards[i], owned = !m.repeatable && !!S.mutations[m.id], cost = G.mutationCost(S, m);
     let price = owned ? t('Owned') : seeds(cost);
-    if (!owned && S.seeds >= cost) {
+    if (blocked) price = t('None during {name}', { name: G.CHALLENGE_BY_ID[S.challenge].name });
+    else if (!owned && S.seeds >= cost) {
       // Production change if bought, counting the bonus lost from the Seeds spent.
       const after = { ...S, seeds: S.seeds - cost, roots: S.roots + (m.repeatable ? 1 : 0), mutations: { ...S.mutations, [m.id]: !m.repeatable } };
       const r = G.globalMult(after) / G.globalMult(S);
@@ -53,7 +55,7 @@ export function renderMutations() {
     if (m.repeatable) setText(c.querySelector('.title'), t('{name} · level {n}', { name: m.name, n: S.roots }));
     setText(c.querySelector('.price'), price);
     setClass(c, 'owned', owned);
-    setClass(c, 'poor', !owned && S.seeds < cost);
+    setClass(c, 'poor', !owned && (blocked || S.seeds < cost));
   });
   $('mut-reset').disabled = !G.mutationRefund(S);
 }

@@ -29,10 +29,10 @@ test('Void milestones: kept mutations, Deep Roots and a head start', () => {
   G.goVoid(s, 0); // 2: Spore Bank and Dormancy kept
   assert.deepStrictEqual(s.mutations, { headstart: true, dormancy: true });
   assert(s.roots === 0 && s.owned.hypha === 10 && s.spores === 0);
-  s.voidSpores = 3; s.seedsTotal = 1e7; s.roots = 30;
+  s.voidSpores = 3; s.seedsTotal = 1e6; s.roots = 30;
   G.goVoid(s, 0); // 4: 10% of Deep Roots, and every run starts with 1 Seed's worth of producers
   assert(s.roots === 3 && s.spores < G.SEED_BASE / 10 && s.owned.hypha > 10 && G.TIERS.filter(t => s.owned[t.id]).length >= 4);
-  assert(G.VOID_MILESTONES.length === 6 && G.VOID_MILESTONES.every((m, i, a) => !i || a[i - 1].at <= m.at));
+  assert(G.VOID_MILESTONES.length === 11 && G.VOID_MILESTONES.every((m, i, a) => !i || a[i - 1].at <= m.at));
 });
 
 test('Void cycles in run history', () => {
@@ -46,10 +46,32 @@ test('Void cycles in run history', () => {
   assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, version: 3, prestiges: 7 }, 0).cycleRuns, 7); // migrated
 });
 
-test('the 14th producer appears only after the Void', () => {
-  const s = G.newState(0), i = G.TIERS.length - 1;
-  s.owned[G.TIERS[i - 1].id] = 1; s.runEarned = 1e30;
-  assert(G.TIERS[i].void && G.tierLocked(s, i) && !G.tierVisible(s, i));
-  s.voidSpores = 1; assert(G.tierVisible(s, i));
-  assert(G.UPGRADE_BY_ID[`y${i - 4}`].src === i); // its synergy
+test('later Void milestones: more kept mutations, Moist upgrades, 25% of Deep Roots', () => {
+  const s = G.newState(0), all = () => ({ headstart: true, dormancy: true, memory: true, thrift: true, vigor: true });
+  s.voidSpores = 4; s.seedsTotal = 3e6; s.mutations = all(); G.goVoid(s, 0);
+  assert.deepStrictEqual(s.mutations, { headstart: true, dormancy: true, memory: true, thrift: true });
+  assert(!s.upgrades.t0u0);
+  s.seedsTotal = 9e6; G.goVoid(s, 0); assert.strictEqual(s.voidSpores, 6);
+  assert(G.TIERS.every((x, i) => s.upgrades[`t${i}u0`]) && Object.keys(s.upgrades).length === G.TIERS.length);
+  s.voidSpores = 9; s.seedsTotal = 1e6 * 3 ** 6; s.roots = 30; G.goVoid(s, 0);
+  assert(s.voidSpores === 10 && s.roots === 7);
+});
+
+test('the Spore of the Void curve: ×10 Seeds up to the 4th, then ×3; production ×2 each, ×4 from the 6th', () => {
+  const s = G.newState(0), at = [1e3, 1e4, 1e5, 1e6, 3e6, 9e6, 2.7e7, 8.1e7];
+  at.forEach((n, i) => {
+    s.voidSpores = i; s.seedsTotal = n - 1; assert(G.voidPending(s) === 0 && G.nextVoidAt(s) === n);
+    s.seedsTotal = n; assert.strictEqual(G.voidPending(s), 1);
+  });
+  assert.deepStrictEqual([0, 1, 5, 6, 8].map(G.voidMult), [1, 2, 32, 128, 2048]);
+});
+
+test('Void producers appear with their Spore of the Void', () => {
+  for (const [id, need] of [['abyss', 1], ['eclipse', 3], ['mother', 5]]) {
+    const s = G.newState(0), i = G.TIERS.findIndex(x => x.id === id);
+    s.owned[G.TIERS[i - 1].id] = 1; s.runEarned = s.spores = 1e30; s.voidSpores = need - 1;
+    assert(G.tierLocked(s, i) && !G.tierVisible(s, i) && G.buyTier(s, i, 1) === 0);
+    s.voidSpores = need; assert(G.tierVisible(s, i) && G.buyTier(s, i, 1) === 1);
+    assert(G.UPGRADE_BY_ID[`y${i - 4}`].src === i); // its synergy
+  }
 });

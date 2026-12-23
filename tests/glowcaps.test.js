@@ -29,6 +29,10 @@ test('Void Rift: 2% once you own a Spore of the Void', () => {
   assert.match(G.collectGlowcap(s, 0, () => 0.02).msg, /Bioluminescence/);
   assert.strictEqual(G.sps(s, 1000) / base, 28); // stacks with Bioluminescence
   assert.strictEqual(G.collectGlowcap(s, 0, () => 0.999).chain, true);
+  s.buffs = []; s.voidSpores = 8;
+  assert.match(G.collectGlowcap(s, 0, () => 0.039).msg, /Void Rift/); // twice as often from the 8th
+  assert.match(G.collectGlowcap(s, 0, () => 0.04).msg, /Bioluminescence/);
+  s.buffs = []; s.voidSpores = 3; G.collectGlowcap(s, 0, () => 0.01);
   const back = G.restore(JSON.parse(JSON.stringify(s)), 1000);
   assert.strictEqual(G.buffMult(back, 'rift', 1000), 4);
 });

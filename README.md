@@ -10,15 +10,16 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 
 ## Features
 
-- **14 producers**, from a humble Hypha to the Abyssal Bloom that only grows after the Void, with buy ×1 / ×10 / ×100 / Max.
-- **127 upgrades**: producer milestones, producer synergies, stronger taps, taps that scale with your production, colony-wide boosts.
+- **16 producers**, from a humble Hypha to the Mother Spore that only grows deep into the Void, with buy ×1 / ×10 / ×100 / Max.
+- **177 upgrades**: producer milestones, producer synergies, stronger taps, taps that scale with your production, colony-wide boosts.
 - **Glowcaps**: glowing mushrooms that pop up at random. Catch one for a production frenzy, a windfall of spores, or a tap storm.
 - **Seasons**: every 15 minutes the forest turns, doubling a different set of producers and favouring a different glowcap.
 - **Daily forage**: once a day, a bonus of 30 minutes of production. Come back on consecutive days for up to +30% production.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
-- **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, a head start on every run, and mutations kept through the Void.
+- **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, auto-return, a head start on every run, and mutations kept through the Void.
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
-- **74 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger permanent rewards.
+- **121 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
@@ -70,11 +71,13 @@ run 1: 10 Seeds at 1h 18m, 22 achievements
 run 2 (6 seeds unspent): reached run-1 total in 44m 52s
 run 3: 12 → 24 Seeds in 1h 53m, 4 mutations, Deep Roots 0
 …
-void cycle 2: 15 runs, 4h 10m to 17764 Seeds (fresh climb: 15h 9m)
+void cycle 2: 15 runs, 6h 14m to 18425 Seeds (previous: 11h 39m)
+…
+void cycle 8: 17 runs, 33m 20s to 123035330 Seeds (previous: 36m 30s)
 ✔ balance: first runs, later runs and the Void
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if a Void cycle is trivial or slower than the climb it replaces. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if one of the first eight Void cycles is trivial or slower than the one before. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 ## Project layout
 

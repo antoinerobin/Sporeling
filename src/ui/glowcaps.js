@@ -21,7 +21,7 @@ export const glowcapOut = () => !!glowEl && !glowEl.disabled;
 export function catchGlowcap() { if (glowcapOut()) glowEl.click(); }
 
 export function maybeSpawnGlowcap(now) {
-  if (!glowEl && now >= nextGlow && !document.hidden && !modalOpen()) spawn();
+  if (!glowEl && now >= nextGlow && !document.hidden && !modalOpen() && !G.glowcapsBlocked(S)) spawn();
 }
 
 function spawn() {

@@ -1,6 +1,7 @@
 // Buying producers: prices, visibility and value for money.
 import { TIERS } from './tiers.js';
 import { baseSps } from './production.js';
+import { SHALLOW_TIERS } from './challenge-list.js';
 
 export const growth = s => (s.mutations.thrift ? 1.14 : 1.15); // price ratio per unit owned
 
@@ -23,7 +24,7 @@ export function buyTier(s, i, mode) {
   const n = mode === 'max' ? maxAffordable(s, i) : mode;
   if (n < 1) return 0;
   const cost = costOf(s, i, n);
-  if (cost > s.spores) return 0;
+  if (tierLocked(s, i) || cost > s.spores) return 0;
   s.spores -= cost;
   s.owned[TIERS[i].id] += n;
   return n;
@@ -38,8 +39,8 @@ export function purchaseGain(s, i, n) {
   return after - before;
 }
 
-// A Void producer stays hidden, even as ???, until you own a Spore of the Void.
-export const tierLocked = (s, i) => !!TIERS[i].void && !s.voidSpores;
+// A Void producer stays hidden, even as ???, until you own enough Spores of the Void; Shallow Roots hides the later ones.
+export const tierLocked = (s, i) => s.voidSpores < (TIERS[i].void || 0) || (s.challenge === 'shallow' && i >= SHALLOW_TIERS);
 
 export function tierVisible(s, i) {
   if (tierLocked(s, i)) return false;

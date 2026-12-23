@@ -2,6 +2,15 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.7.0', date: '2026-12-23', notes: [
+    'Two producers past Abyssal Bloom: Eclipse Cap (3 Spores of the Void) and Mother Spore (5), each with its upgrades, synergy, feats and scenery.',
+    'Void challenges, from 2 Spores of the Void: three handicaps that last a whole Void cycle, for ×2 Seeds, ×3 production and stronger feats, forever.',
+    'More Void milestones at 5, 6, 8 and 10 Spores of the Void: two more mutations kept, Moist upgrades from the start of every run, Void Rift twice as often, and 25% of Deep Roots kept.',
+    'Auto-return to the Void (4th Spore of the Void): once N are pending, or after N hours.',
+    'Later Void cycles no longer stall: Spores of the Void past the 4th need ×3 Seeds each instead of ×10, and from the 6th on each gives ×4 production instead of ×2.',
+    'Producer upgrades at 250 and 300 owned, and two more colony-wide upgrades.',
+    '47 more feats: 150 and 200 of each producer, up to 1 No lifetime spores, 8 and 10 Spores of the Void, a Void cycle under 30 minutes, each Void challenge, and the new producers.',
+  ] },
   { version: '0.6.0', date: '2026-12-23', notes: [
     'French: the whole game is translated, picked from your browser\'s language the first time. Options has a Language picker. Release notes stay in English.',
     'Save files: Options can download your save as a .sporeling file and load one back, next to the text export and import.',

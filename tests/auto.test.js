@@ -48,9 +48,9 @@ test('auto-return to the Void', () => {
 
 test('automation settings survive a save and are sanitised', () => {
   const s = G.newState(0);
-  s.auto = { tiers: { hypha: true, bogus: true }, upgrades: true, sporulate: 'time', seedsX: 1e9, minutes: 45, void: 'time', voidN: 2.5, hours: 1e9 };
+  s.auto = { tiers: { hypha: true, bogus: true }, upgrades: true, sporulate: 'time', seedsX: 1e9, minutes: 45, void: 'time', voidN: 2.5, hours: 1e9, star: 'stars', starN: 3.5, worldHours: 0.01 };
   const back = G.restore(JSON.parse(JSON.stringify(s)), 0);
-  assert.deepStrictEqual(back.auto, { tiers: { hypha: true }, upgrades: true, sporulate: 'time', seedsX: G.SEEDS_X[1], minutes: 45, void: 'time', voidN: 2, hours: G.HOURS[1] });
-  const bad = G.restore({ ...JSON.parse(JSON.stringify(s)), auto: { sporulate: 'always', seedsX: -1, upgrades: 'yes', void: 'always', voidN: -1, hours: 'x' } }, 0);
+  assert.deepStrictEqual(back.auto, { tiers: { hypha: true }, upgrades: true, sporulate: 'time', seedsX: G.SEEDS_X[1], minutes: 45, void: 'time', voidN: 2, hours: G.HOURS[1], star: 'stars', starN: 3, worldHours: G.HOURS[0] });
+  const bad = G.restore({ ...JSON.parse(JSON.stringify(s)), auto: { sporulate: 'always', seedsX: -1, upgrades: 'yes', void: 'always', voidN: -1, hours: 'x', star: 1, starN: 'x', worldHours: -1 } }, 0);
   assert.deepStrictEqual(bad.auto, G.newState(0).auto);
 });

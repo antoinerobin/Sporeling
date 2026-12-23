@@ -12,6 +12,7 @@ import { resetClock } from './loop.js';
 import { refreshAll } from './render.js';
 import { syncAutoSporulate } from './prestige.js';
 import { syncAutoVoid } from './void.js';
+import { syncAutoStar } from './panspermia.js';
 
 const fmt = G.fmt, t = G.t;
 
@@ -23,6 +24,7 @@ export function applySettings() {
   document.body.classList.toggle('no-effects', !S.settings.effects);
   syncAutoSporulate();
   syncAutoVoid();
+  syncAutoStar();
 }
 
 // Swaps in another state (import, backup, hard reset). The caller has already backed up the current one.

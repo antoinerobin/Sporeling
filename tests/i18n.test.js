@@ -39,6 +39,8 @@ function touchData() {
   read(G.SEASONS, 'name');
   read(Object.values(G.BUFFS), 'name');
   read(G.VOID_MILESTONES, 'name');
+  read(G.STAR_MILESTONES, 'name');
+  read(G.STARS, 'name', 'desc');
   for (const sec of [5, 125, 7300, 200000]) G.fmtTime(sec);
 }
 

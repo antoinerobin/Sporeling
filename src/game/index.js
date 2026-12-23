@@ -14,6 +14,7 @@ export * from './earning.js';
 export * from './glowcaps.js';
 export * from './prestige.js';
 export * from './void.js';
+export * from './panspermia.js';
 export * from './challenge-list.js';
 export * from './challenges.js';
 export * from './auto.js';

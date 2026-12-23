@@ -1,4 +1,4 @@
-// Balance simulation (npm run balance, local only: npm test and CI skip it): one player from a fresh game through ten sporulations and a return to the Void.
+// Balance simulation (npm run balance, local only: npm test and CI skip it): one player from a fresh game through ten sporulations, eight Void cycles and four worlds.
 // Prints each milestone, so you can watch the curve after changing numbers. TAPS=0 tests pure idle play.
 import { test } from 'node:test';
 import assert from 'node:assert';
@@ -8,7 +8,7 @@ import { run, doublingRun, buyMutations } from './bot.js';
 const fmtT = G.fmtTime;
 const TAPS = +(process.env.TAPS ?? 3);
 
-test('balance: first runs, later runs and the Void', () => {
+test('balance: first runs, later runs, the Void and Panspermia', () => {
   const s = G.newState(0);
   const first = run(s, 6 * 3600, st => G.seedsPending(st) >= 1, TAPS);
   console.log(`run 1: 1M at ${fmtT(first.marks[1e6])}, first Seed at ${fmtT(first.t)}`);
@@ -60,7 +60,26 @@ test('balance: first runs, later runs and the Void', () => {
     assert(t > floor, `void cycle ${cycle} should take more than ${fmtT(floor)}`);
     prev = t;
     G.goVoid(s, 0);
+    climb += t;
     if (cycle === 2) voidChallenges(s);
+  }
+
+  // On to Panspermia, then three more worlds, lighting stars as they become affordable (the bot catches no glowcap and
+  // does no challenge, so not those two). The first should take 3 to 4 days at 6 to 8 hours of play a day.
+  let last = Infinity;
+  for (let world = 1; world <= 4; world++) {
+    let t = world === 1 ? climb : 0;
+    while (G.starsPending(s) < 1 && t < 60 * 3600) {
+      while (G.voidPending(s) < 1 && t < 60 * 3600) { t += doublingRun(s, TAPS); G.prestige(s, 0); }
+      G.goVoid(s, 0);
+    }
+    console.log(`world ${world}: ${s.voidSpores} Spores of the Void in ${fmtT(t)}, constellation ${Object.keys(s.stars).join(' ') || 'empty'}`);
+    if (world === 1) assert(t > 18 * 3600 && t < 32 * 3600, 'the first Panspermia should take 18 to 32 hours of play');
+    assert(t > 3600, `world ${world} should take more than an hour`);
+    assert(t <= last, `world ${world} should not take longer than the one before`);
+    last = t;
+    G.panspermia(s, 0);
+    for (const id of ['cradle', 'ebb', 'sky']) G.buyStar(s, id);
   }
 });
 

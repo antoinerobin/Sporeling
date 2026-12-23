@@ -12,11 +12,11 @@ import { focusShroom } from './colony.js';
 import { refreshAll } from './render.js';
 
 const fmt = G.fmt;
-const voidName = n => tn(n, '{n} Spore of the Void', '{n} Spores of the Void', { n: fmt(n, 0) });
+export const voidName = n => tn(n, '{n} Spore of the Void', '{n} Spores of the Void', { n: fmt(n, 0) });
 
 export function initVoid() {
   $('void-btn').addEventListener('click', async () => {
-    const pending = G.voidPending(S);
+    const pending = G.voidGain(S);
     if (pending < 1) return;
     const v = S.voidSpores + pending;
     const ans = await modal(t('Return to the Void?'), [
@@ -47,7 +47,7 @@ export function returnToVoid() {
 export function announceVoid(before) {
   track('void');
   toast(t('Into the Void: +{gain}. Production ×{p}.', { gain: voidName(S.voidSpores - before), p: fmt(G.voidMult(S.voidSpores)) }));
-  for (const m of G.VOID_MILESTONES) if (before < m.at && S.voidSpores >= m.at) toast(t('Unlocked: {name}.', { name: m.name }));
+  for (const m of G.VOID_MILESTONES) if (before < m.at && S.voidSpores >= m.at && S.starTotal < m.stars) toast(t('Unlocked: {name}.', { name: m.name }));
   checkAch(); save(); refreshAll();
 }
 
@@ -65,27 +65,26 @@ export function syncAutoVoid() {
 export function renderVoid() {
   $('void-box').hidden = !G.voidUnlocked(S);
   if ($('void-box').hidden) return;
-  const pending = G.voidPending(S), btn = $('void-btn');
+  const pending = G.voidGain(S), btn = $('void-btn');
   $('auto-void').hidden = !G.autoUnlocked(S, 'void');
   btn.disabled = pending < 1;
   setText(btn, pending >= 1 ? t('Return to the Void for {gain}', { gain: voidName(pending) }) : t('Return to the Void'));
   const have = S.voidSpores ? t('You have {have}: production ×{p}, Seeds ×{s}.', { have: voidName(S.voidSpores), p: fmt(G.voidMult(S.voidSpores)), s: fmt(G.seedMult(S)) }) + '\n' : '';
   setBar($('void-bar'), S.seedsTotal / G.nextVoidAt(S));
   setText($('void-info'), have + t('Next at {n} Seeds earned since the last Void (now {now}).', { n: fmt(G.nextVoidAt(S), 0), now: fmt(S.seedsTotal, 0) }));
-  renderPerks();
+  renderMilestones('void-perks', G.VOID_MILESTONES, m => G.milestoneReached(S, m), 'Void milestones: {n} / {all}', voidName);
 }
 
-// Milestones: reached ones ticked, the next count's highlighted as the goal of this cycle.
-function renderPerks() {
-  const ul = $('void-perks'), next = G.VOID_MILESTONES.find(m => S.voidSpores < m.at)?.at;
-  const key = `${S.voidSpores}`;
-  if (ul.dataset.key === key) return;
-  ul.dataset.key = key;
-  setText($('void-perks-sum'), t('Void milestones: {n} / {all}', { n: G.VOID_MILESTONES.filter(m => S.voidSpores >= m.at).length, all: G.VOID_MILESTONES.length }));
-  ul.replaceChildren(...G.VOID_MILESTONES.map(m => {
-    const got = S.voidSpores >= m.at;
+// A milestone list (`id`, and its summary `id-sum`): reached ones ticked, the next count's highlighted as the goal.
+export function renderMilestones(id, list, reached, summary, name) {
+  const ul = $(id), next = list.find(m => !reached(m))?.at, n = list.filter(reached).length;
+  if (ul.dataset.key === String(n)) return;
+  ul.dataset.key = n;
+  setText($(id + '-sum'), t(summary, { n, all: list.length }));
+  ul.replaceChildren(...list.map(m => {
+    const got = reached(m);
     const li = el('li', got ? 'got' : m.at === next ? 'next' : 'muted', `${got ? '✓' : m.at} · ${m.name}`);
-    li.setAttribute('aria-label', got ? t('{name}: unlocked', { name: m.name }) : t('{name}: at {at}', { name: m.name, at: voidName(m.at) }));
+    li.setAttribute('aria-label', got ? t('{name}: unlocked', { name: m.name }) : t('{name}: at {at}', { name: m.name, at: name(m.at) }));
     return li;
   }));
 }

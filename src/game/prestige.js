@@ -11,9 +11,13 @@ export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away afte
 export const RUNS_MAX = 10;   // sporulations kept in s.runs
 // Spores of the Void needed for each permanent perk (the automation ones are AUTO_UNLOCK in auto.js).
 export const VOID_PERK_AT = { keep: 2, headstart: 3, roots: 4, keepMore: 5, moist: 6, rift: 8, rootsMore: 10 };
+// Star Spores earned for each Panspermia milestone: automation kept, Void perks kept, auto-return kept, auto-Panspermia.
+export const STAR_PERK_AT = { auto: 1, perks: 2, void: 3, star: 5 };
+export const hasPerk = (s, perk) => s.voidSpores >= VOID_PERK_AT[perk] || s.starTotal >= STAR_PERK_AT.perks;
 
-// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, and Fertile Void doubles them.
-export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1);
+// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, Fertile Void doubles them, and
+// each level of Deep Sky triples them.
+export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1) * Math.pow(3, s.sky);
 export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
 
 // seedEarned needed for the next Seed beyond those already pending.
@@ -29,10 +33,10 @@ export function newRun(s, now) {
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};
   if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;
-  if (s.voidSpores >= VOID_PERK_AT.moist) for (const u of UPGRADES) if (u.kind === 'tier' && u.need === 1) keep[u.id] = true;
+  if (hasPerk(s, 'moist')) for (const u of UPGRADES) if (u.kind === 'tier' && u.need === 1) keep[u.id] = true;
   s.upgrades = keep;
   if (s.mutations.headstart) applyHeadstart(s);
-  if (s.voidSpores >= VOID_PERK_AT.headstart) voidHeadstart(s);
+  if (hasPerk(s, 'headstart')) voidHeadstart(s);
 }
 
 // Spends 1 Seed's worth of spores (SEED_BASE) on producers, best value first; what can't buy one more stays banked.

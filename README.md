@@ -17,9 +17,10 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Daily forage**: once a day, a bonus of 30 minutes of production. Come back on consecutive days for up to +30% production.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
 - **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, auto-return, a head start on every run, and mutations kept through the Void.
+- **Panspermia**, a third prestige layer: leave for a new world, and trade the Void's gifts for Star Spores and a permanent constellation.
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
-- **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger permanent rewards.
-- **121 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger rewards.
+- **125 feats** (achievements) plus 11 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
@@ -59,7 +60,7 @@ The game rules live in `src/game/`, which also loads in Node. The tests in `test
 npm test
 ```
 
-The balance check plays a simulated player from a fresh game to the Void. It is slow, so it runs only locally, when you add or rebalance a game feature:
+The balance check plays a simulated player from a fresh game through four worlds. It is slow, so it runs only locally, when you add or rebalance a game feature:
 
 ```sh
 npm run balance
@@ -74,10 +75,13 @@ run 3: 12 → 24 Seeds in 1h 53m, 4 mutations, Deep Roots 0
 void cycle 2: 15 runs, 6h 14m to 18425 Seeds (previous: 11h 39m)
 …
 void cycle 8: 17 runs, 33m 20s to 123035330 Seeds (previous: 36m 30s)
-✔ balance: first runs, later runs and the Void
+world 1: 10 Spores of the Void in 1d 0h, constellation empty
+…
+world 4: 19 Spores of the Void in 2h 18m, constellation cradle ebb
+✔ balance: first runs, later runs, the Void and Panspermia
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if one of the first eight Void cycles is trivial or slower than the one before. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, or if one of the first eight Void cycles or four worlds is trivial or slower than the one before. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 ## Project layout
 

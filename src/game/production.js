@@ -22,6 +22,7 @@ export function globalMult(s) {
   if (s.mutations.hyperbloom) m *= 3;
   m *= Math.pow(1.25, s.roots);
   m *= voidMult(s.voidSpores);
+  m *= Math.pow(3, s.starSpores);
   if (s.challengesDone.thin) m *= 2; // Rich Soil
   if (s.challengesDone.shallow) m *= 3; // Deep Memory
   if (s.challenge === 'thin') m *= 0.5;

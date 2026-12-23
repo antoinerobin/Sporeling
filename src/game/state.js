@@ -1,6 +1,7 @@
 // The game state: a fresh one, and rebuilding one from a save.
 import { TIERS } from './tiers.js';
 import { UPGRADE_BY_ID } from './upgrades.js';
+import { STAR_BY_ID } from './panspermia.js';
 import { MUTATION_BY_ID } from './mutations.js';
 import { ACHIEVEMENT_IDS } from './achievements.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
@@ -10,11 +11,12 @@ import { CHALLENGE_BY_ID } from './challenge-list.js';
 import { SEEDS_X, MINUTES, VOID_N, HOURS, clamp } from './auto.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 const MIGRATIONS = {
   1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
   2: d => ({ ...d, seedEarned: d.lifetimeEarned }), // v2 had no Void: Seeds counted every spore ever earned
   3: d => ({ ...d, cycleRuns: d.voids ? 0 : d.prestiges }), // v3 didn't count sporulations per Void cycle
+  4: d => ({ ...d, worldStart: d.startTime, worldCycles: d.voids }), // v4 had no Panspermia: everything so far is the first world
 };
 
 export function newState(now) {
@@ -29,7 +31,11 @@ export function newState(now) {
     voidSpores: 0, voids: 0, // second prestige layer
     voidStart: now, bestVoid: 0, bareVoid: false, // this Void cycle's start, fastest cycle (sec), a Void with no mutations
     cycleRuns: 0, voidRuns: [], // sporulations this Void cycle; last RUNS_MAX cycles, oldest first: { sec, runs, seeds, gain }
-    auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30, void: 'off', voidN: 1, hours: 2 }, // automation toggles (src/game/auto.js)
+    starSpores: 0, starTotal: 0, worlds: 0, // third prestige layer: unspent / earned Star Spores, Panspermias
+    stars: {}, sky: 0, // the constellation, and its repeatable star's level
+    worldStart: now, bestWorld: 0, worldCycles: 0, // this world's start, fastest world (sec), returns to the Void in this world
+    worldRuns: [], // last RUNS_MAX worlds, oldest first: { sec, cycles, spores, gain }
+    auto: { tiers: {}, upgrades: false, sporulate: 'off', seedsX: 1, minutes: 30, void: 'off', voidN: 1, hours: 2, star: 'off', starN: 1, worldHours: 24 }, // automation toggles (src/game/auto.js)
     autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
     challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
@@ -52,24 +58,27 @@ export function restore(data, now) {
   const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
   for (let v = Math.floor(num(data.version)) || 1; v < SAVE_VERSION; v++) data = MIGRATIONS[v](data);
   for (const k of ['spores', 'runEarned', 'lifetimeEarned', 'seedEarned', 'clicks', 'clickEarned', 'glowcaps', 'glowMissed',
-    'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids', 'cycleRuns']) s[k] = num(data[k]);
+    'seeds', 'seedsTotal', 'prestiges', 'lastGain', 'dayStreak', 'playTime', 'voidSpores', 'voids', 'cycleRuns', 'bestWorld']) s[k] = num(data[k]);
   s.runPlay = typeof data.runPlay === 'number' ? Math.min(num(data.runPlay), s.playTime) : s.playTime; // older saves: the run starts now
   for (const k of ['glowSeasons', 'sporSeasons']) s[k] = Math.floor(num(data[k])) & 15;
   s.forageStreak = Math.min(Math.floor(num(data.forageStreak)), 1e4);
   if (typeof data.forageDay === 'string' && data.forageDay.length < 40) s.forageDay = data.forageDay;
+  for (const k of ['starSpores', 'starTotal', 'worlds', 'sky', 'worldCycles']) s[k] = Math.floor(num(data[k]));
   if (Array.isArray(data.history)) s.history = data.history.slice(-HISTORY_MAX).map(num);
   if (Array.isArray(data.runs)) s.runs = data.runs.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), seeds: num(r.seeds) }));
   if (Array.isArray(data.voidRuns)) s.voidRuns = data.voidRuns.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), runs: num(r.runs), seeds: num(r.seeds), gain: num(r.gain) }));
+  if (Array.isArray(data.worldRuns)) s.worldRuns = data.worldRuns.slice(-RUNS_MAX).filter(r => r && typeof r === 'object').map(r => ({ sec: num(r.sec), cycles: num(r.cycles), spores: num(r.spores), gain: num(r.gain) }));
   if (typeof data.lastDay === 'string' && data.lastDay.length < 40) s.lastDay = data.lastDay;
   s.runClicks = num(data.runClicks);
   s.bestVoid = num(data.bestVoid);
   s.bareVoid = data.bareVoid === true;
   s.roots = Math.floor(num(data.roots));
-  for (const k of ['startTime', 'runStart', 'lastSave', 'voidStart']) if (num(data[k])) s[k] = data[k];
+  for (const k of ['startTime', 'runStart', 'lastSave', 'voidStart', 'worldStart']) if (num(data[k])) s[k] = data[k];
   if (data.owned) for (const t of TIERS) s.owned[t.id] = Math.floor(num(data.owned[t.id]));
   const flags = (src, valid) => Object.fromEntries(Object.keys(src || {}).filter(k => valid(k) && src[k]).map(k => [k, true]));
   s.upgrades = flags(data.upgrades, k => k in UPGRADE_BY_ID);
   s.mutations = flags(data.mutations, k => k in MUTATION_BY_ID && !MUTATION_BY_ID[k].repeatable);
+  s.stars = flags(data.stars, k => Object.hasOwn(STAR_BY_ID, k) && !STAR_BY_ID[k].repeatable);
   s.achievements = flags(data.achievements, k => ACHIEVEMENT_IDS.has(k));
   s.challengesDone = flags(data.challengesDone, k => Object.hasOwn(CHALLENGE_BY_ID, k));
   if (Object.hasOwn(CHALLENGE_BY_ID, data.challenge) && !s.challengesDone[data.challenge]) s.challenge = data.challenge;
@@ -87,6 +96,9 @@ export function restore(data, now) {
     if (a.void === 'spores' || a.void === 'time') s.auto.void = a.void;
     if (num(a.voidN)) s.auto.voidN = clamp(Math.floor(a.voidN), VOID_N);
     if (num(a.hours)) s.auto.hours = clamp(a.hours, HOURS);
+    if (a.star === 'stars' || a.star === 'time') s.auto.star = a.star;
+    if (num(a.starN)) s.auto.starN = clamp(Math.floor(a.starN), VOID_N);
+    if (num(a.worldHours)) s.auto.worldHours = clamp(a.worldHours, HOURS);
   }
   if (data.settings) {
     if (data.settings.notation === 'sci' || data.settings.notation === 'eng') s.settings.notation = data.settings.notation;

@@ -21,6 +21,8 @@ test('old saves are migrated', () => {
   assert.strictEqual(G.restore({ owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 7); // v1
   assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 0, clicks: 7 }, 0).runClicks, 0);
   assert.strictEqual(G.restore({ version: 2, owned: {}, lifetimeEarned: 5 }, 0).seedEarned, 5); // v2: no Void yet
+  const v4 = G.restore({ version: 4, owned: {}, lifetimeEarned: 5, startTime: 7, voids: 3 }, 99); // v4: no Panspermia yet
+  assert(v4.worldStart === 7 && v4.worldCycles === 3);
   assert.strictEqual(G.newState(0).version, G.SAVE_VERSION);
 });
 

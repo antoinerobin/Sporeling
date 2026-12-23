@@ -7,7 +7,7 @@
 .sps { font-variant-numeric: tabular-nums; }
 .shroom {
   width: 210px; height: 210px; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
-  background: radial-gradient(circle at 50% 60%, rgba(159, 211, 107, .18), transparent 65%);
+  background: radial-gradient(circle at 50% 60%, var(--sky, rgba(159, 211, 107, .18)), transparent 65%);
   transition: transform .06s ease; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .shroom svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
@@ -26,6 +26,7 @@
 .goal { text-align: left; background: var(--panel-2); --bar: var(--spore); }
 .goal.ready { border-color: var(--spore); }
 .void-box { --bar: var(--void); }
+.star-box { --bar: var(--glow); }
 .lines { white-space: pre-line; }
 .shroom .stars { fill: var(--spore); }
 /* Glowcap buffs: Bioluminescence glows, Spore Storm sparks. */
@@ -47,6 +48,7 @@
 .auto-spor label { max-width: 100%; }
 .void-perks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; text-align: left; }
 .void-perks .got { color: var(--void); }
+.star-box .void-perks .got { color: var(--glow); }
 .void-perks .next { font-weight: 700; }
 @media (max-width: 939px) {
   .colony { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px; }

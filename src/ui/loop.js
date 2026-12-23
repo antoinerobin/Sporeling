@@ -10,6 +10,7 @@ import { render } from './render.js';
 import { getBuyMode } from './producers.js';
 import { sporulate } from './prestige.js';
 import { returnToVoid } from './void.js';
+import { leaveWorld } from './panspermia.js';
 
 let lastTime = Date.now(), titleAt = 0;
 export const resetClock = () => { lastTime = Date.now(); };
@@ -24,6 +25,7 @@ function step() {
   if (G.autoBuy(S, getBuyMode(), now)) checkAch();
   if (G.autoSporulateDue(S, now)) sporulate(true);
   if (G.autoVoidDue(S, now)) returnToVoid();
+  if (G.autoStarDue(S, now)) leaveWorld();
   G.markDay(S, new Date(now));
   G.sampleHistory(S, now);
   checkChallenge();

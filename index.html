@@ -133,6 +133,23 @@
           <ul id="void-perks" class="void-perks" aria-label="Void milestones"></ul>
         </details>
       </div>
+      <div class="box star-box" id="star-box" hidden>
+        <button id="star-btn" type="button" class="btn star-btn" disabled>Panspermia</button>
+        <progress id="star-bar" class="bar" max="1" aria-labelledby="star-info"></progress>
+        <div id="star-info" class="muted small lines"></div>
+        <div id="auto-star" class="auto-spor small" hidden>
+          <label>Auto-Panspermia <select id="auto-star-mode">
+            <option value="off">Off</option>
+            <option value="stars">when N Star Spores are pending</option>
+            <option value="time">when the world lasts N hours</option>
+          </select></label>
+          <label id="auto-star-n-box">N <input type="number" id="auto-star-n" inputmode="decimal"></label>
+        </div>
+        <details class="small">
+          <summary id="star-perks-sum"></summary>
+          <ul id="star-perks" class="void-perks" aria-label="Panspermia milestones"></ul>
+        </details>
+      </div>
     </section>
 
     <nav class="tabs" aria-label="Panels">
@@ -175,6 +192,15 @@
         <p id="mut-have" class="balance"></p>
         <p class="muted small">Spend Seeds on permanent mutations. Spent Seeds no longer boost production — choose wisely.</p>
         <div id="mutations" class="cards"></div>
+        <div id="stars-box" hidden>
+          <div class="panel-head">
+            <h2>Constellation</h2>
+            <button type="button" class="btn danger small" id="star-reset">Reset constellation</button>
+          </div>
+          <p id="stars-have" class="balance"></p>
+          <p class="muted small">Light permanent stars with Star Spores. Spent ones no longer boost production, but still count for milestones and returns to the Void.</p>
+          <div id="stars" class="cards"></div>
+        </div>
       </div>
       <div class="tabpanel" id="tab-challenges" hidden>
         <div class="panel-head"><h2>Challenges</h2></div>
@@ -182,7 +208,7 @@
         <div id="challenges" class="cards"></div>
         <div id="void-challenges-box" hidden>
           <h2>Void challenges</h2>
-          <p class="muted small">Return to the Void into a whole cycle with a handicap, sporulations included. Earn the goal in Seeds for a stronger reward, kept forever.</p>
+          <p class="muted small">Return to the Void into a whole cycle with a handicap, sporulations included. Earn the goal in Seeds for a stronger reward, kept through the Void.</p>
           <div id="void-challenges" class="cards"></div>
         </div>
       </div>

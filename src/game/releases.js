@@ -2,6 +2,14 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.8.0', date: '2026-12-23', notes: [
+    'Panspermia, a third reset above the Void: from 10 Spores of the Void, leave for a new world and earn Star Spores. The first comes at 10, then one more every 3.',
+    'Each Star Spore gives production ×3 while unspent, and +1 Spore of the Void every time you return to the Void, even once spent.',
+    'Panspermia resets the Void with everything under it, challenge rewards included. Feats, Star Spores, automation settings and statistics stay.',
+    'The constellation, under Mutations: five permanent stars to light with Star Spores, such as starting each world with 3 Spores of the Void, or keeping challenge rewards. You can reset it at the cost of your current world.',
+    'Panspermia milestones at 1, 2, 3 and 5 Star Spores: automation and Void perks from the first run of every world, then auto-Panspermia.',
+    'Four new feats, a list of your last 10 worlds in Stats, and a different sky in each world.',
+  ] },
   { version: '0.7.1', date: '2026-12-23', notes: [
     'A new interface, with the same rules and the same saves.',
     'Phones: a bottom bar switches between panels, and your spores stay in view at the top. Tablets keep the mushroom next to the open panel. On a computer, each column scrolls on its own.',

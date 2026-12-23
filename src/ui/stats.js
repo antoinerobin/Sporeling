@@ -24,6 +24,7 @@ export function renderStats(now) {
     [t('Sporulations'), String(S.prestiges)],
     [t('Seeds (unspent / earned)'), `${S.seeds} / ${S.seedsTotal}`],
     ...(G.voidUnlocked(S) ? [[t('Spores of the Void'), fmt(S.voidSpores, 0)], [t('Returns to the Void'), fmt(S.voids, 0)]] : []),
+    ...(G.starsUnlocked(S) ? [[t('Star Spores (unspent / earned)'), `${S.starSpores} / ${S.starTotal}`], [t('Worlds left behind'), fmt(S.worlds, 0)]] : []),
     [t('This run'), G.fmtTime((now - S.runStart) / 1000)],
     [t('Time played'), G.fmtTime(S.playTime)],
   ];
@@ -32,7 +33,7 @@ export function renderStats(now) {
   renderRuns();
 }
 
-// Last sporulations and returns to the Void, newest first. A falling Seeds/hour means Seeds have stopped scaling.
+// Last sporulations, returns to the Void and worlds, newest first. A falling Seeds/hour means Seeds have stopped scaling.
 function renderRuns() {
   
   $('runs').replaceChildren(...[
@@ -40,6 +41,8 @@ function renderRuns() {
       S.runs.map(r => [G.fmtTime(r.sec), fmt(r.seeds, 0), r.sec ? fmt(r.seeds / r.sec * 3600) : '—'])),
     table(tn(S.voidRuns.length, 'Last {n} Void cycle', 'Last {n} Void cycles', { n: S.voidRuns.length }), [t('Cycle length'), t('Sporulations'), t('Seeds'), t('Spores of the Void')],
       S.voidRuns.map(r => [G.fmtTime(r.sec), fmt(r.runs, 0), fmt(r.seeds, 0), '+' + fmt(r.gain, 0)])),
+    table(tn(S.worldRuns.length, 'Last {n} world', 'Last {n} worlds', { n: S.worldRuns.length }), [t('World length'), t('Void cycles'), t('Spores of the Void'), t('Star Spores')],
+      S.worldRuns.map(r => [G.fmtTime(r.sec), fmt(r.cycles, 0), fmt(r.spores, 0), '+' + fmt(r.gain, 0)])),
   ].filter(Boolean));
 }
 

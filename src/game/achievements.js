@@ -37,6 +37,9 @@ ach('vFast', 'Quick Return', 'Complete a Void cycle in under 2 hours.', s => s.b
 ach('vHalf', 'Blink of the Void', 'Complete a Void cycle in under 30 minutes.', s => s.bestVoid > 0 && s.bestVoid < 1800);
 CHALLENGES.filter(c => c.void).forEach(c => ach(`v${c.id}`, () => c.reward, () => t('Complete the {name} challenge.', { name: c.name }), s => s.challengesDone[c.id]));
 ach('vBare', 'Empty-Handed', 'Return to the Void with no mutations bought.', s => s.bareVoid, true);
+[[1, 'Panspermia'], [3, 'Star Gardener'], [10, 'Galactic Mycelium']]
+  .forEach(([n, name]) => ach(`w${n}`, name, () => tn(n, 'Earn {n} Star Spore.', 'Earn {n} Star Spores.', { n }), s => s.starTotal >= n));
+ach('wFast', 'One-Day World', 'Panspermia within 24 hours of reaching a world.', s => s.bestWorld > 0 && s.bestWorld < 86400);
 ach('sGlow', 'Four Lights', 'Catch a glowcap in every season.', s => s.glowSeasons === 15);
 ach('sSpor', 'Turn of the Year', 'Sporulate in every season.', s => s.sporSeasons === 15);
 ach('sYear', 'Full Circle', 'Stay in one run for a whole year (four seasons).', s => s.playTime - s.runPlay >= 4 * SEASON_SEC, true);

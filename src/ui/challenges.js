@@ -53,7 +53,7 @@ export function initChallenges() {
 }
 
 async function startVoidChallenge(c) {
-  const pending = G.voidPending(S);
+  const pending = G.voidGain(S);
   const ans = await modal(t('Start {name}?', { name: c.name }), [
     p(terms(c)),
     p((pending >= 1 ? t('This returns to the Void for {n}: Seeds, mutations and the current run reset.', { n: tn(pending, '{n} Spore of the Void', '{n} Spores of the Void', { n: fmt(pending, 0) }) })
@@ -95,7 +95,7 @@ export function renderChallenges() {
   const open = G.challengesUnlocked(S);
   $('challenges').hidden = !open;
   setText($('challenges-intro'), open
-    ? t('Sporulate into a run with a handicap. Reach the goal to unlock a mutation Seeds can\'t buy, kept forever, even through the Void.')
+    ? t('Sporulate into a run with a handicap. Reach the goal to unlock a mutation Seeds can\'t buy, kept even through the Void.')
     : t('Challenges unlock after {at} sporulations ({n} / {at}).', { at: G.CHALLENGES_AT, n: fmt(S.prestiges, 0) }));
   $('void-challenges-box').hidden = !G.voidChallengesUnlocked(S);
   G.CHALLENGES.forEach((c, i) => {

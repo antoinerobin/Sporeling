@@ -54,6 +54,7 @@ export function renderColony(now) {
   for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
   const k = G.seasonIndex(S);
   for (const g of seasonScenes) { const on = +g.dataset.season === k; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
+  shroom.style.setProperty('--sky', S.worlds ? `hsl(${(95 + S.worlds * 137) % 360} 65% 60% / .32)` : ''); // each new world has its own sky
   renderSeason();
   renderForage();
   renderBuffs(now);

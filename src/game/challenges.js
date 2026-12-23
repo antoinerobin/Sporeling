@@ -1,5 +1,6 @@
 // Challenge runs: sporulate into a run with a handicap (or return to the Void into a cycle with one), reach the goal,
-// and unlock a reward Seeds can't buy. Completed challenges (s.challengesDone) are kept forever, through the Void too.
+// and unlock a reward Seeds can't buy. Completed challenges (s.challengesDone) are kept through the Void, and
+// through Panspermia with Long Memory.
 import { prestige, newRun } from './prestige.js';
 import { goVoid } from './void.js';
 import { CHALLENGE_BY_ID, inVoidChallenge } from './challenge-list.js';

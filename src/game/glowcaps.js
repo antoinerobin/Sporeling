@@ -6,9 +6,9 @@ import { earn } from './earning.js';
 import { fmt } from './format.js';
 import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
-import { VOID_PERK_AT } from './prestige.js';
+import { hasPerk } from './prestige.js';
 
-export const riftOdds = s => (!s.voidSpores ? 0 : s.voidSpores >= VOID_PERK_AT.rift ? 0.04 : 0.02);
+export const riftOdds = s => (!s.voidSpores ? 0 : hasPerk(s, 'rift') ? 0.04 : 0.02);
 
 // Lightless: no glowcaps appear.
 export const glowcapsBlocked = s => s.challenge === 'dark';
@@ -17,6 +17,7 @@ export function glowDelayMs(s, rng) {
   let sec = 60 + rng() * 120;
   if (s.upgrades.glow0) sec /= 1.3;
   if (s.mutations.glowlure) sec /= 2;
+  if (s.stars.lantern) sec /= 2;
   return sec * 1000;
 }
 

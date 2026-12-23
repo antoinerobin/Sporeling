@@ -9,6 +9,7 @@
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .prestige-btn:not(:disabled), .primary:not(:disabled) { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 .void-btn:not(:disabled) { background: color-mix(in srgb, var(--void) 16%, var(--panel-2)); border-color: var(--void); color: var(--void); font-weight: 700; }
+.star-btn:not(:disabled) { background: color-mix(in srgb, var(--glow) 14%, var(--panel-2)); border-color: var(--glow); color: var(--glow); font-weight: 700; }
 .prestige-btn.nudge:not(:disabled) { animation: nudge 2s ease-in-out infinite; }
 @keyframes nudge { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); } }
 

@@ -5,6 +5,7 @@ import { renderProducers } from './producers.js';
 import { renderUpgrades, resetUpgrades } from './upgrades.js';
 import { renderPrestige } from './prestige.js';
 import { renderVoid } from './void.js';
+import { renderPanspermia, renderStars } from './panspermia.js';
 import { renderMutations, renderMutationBadge } from './mutations.js';
 import { renderChallenges, renderChallengeBar } from './challenges.js';
 import { renderFeats, renderFeatBadge, resetFeats } from './feats.js';
@@ -20,9 +21,10 @@ export function render() {
   renderUpgrades(now);
   renderPrestige(now);
   renderVoid();
+  renderPanspermia();
   renderChallengeBar();
   renderMutationBadge();
-  if (tabOpen('mutations')) renderMutations();
+  if (tabOpen('mutations')) { renderMutations(); renderStars(); }
   if (tabOpen('challenges')) renderChallenges();
   if (tabOpen('achievements')) renderFeats();
   renderFeatBadge();

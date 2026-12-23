@@ -8,7 +8,7 @@ import { play } from './sound.js';
 import { track } from './analytics.js';
 
 // Feat groups, keyed by the first letter of the feat id (see src/game/achievements.js).
-export const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', m: 'Mutations', v: 'The Void', s: 'Seasons', h: 'Hidden' };
+export const FEAT_GROUPS = { e: 'Lifetime spores', k: 'Taps', r: 'Spores per second', o: 'Producers', p: 'Sporulations', l: 'Glowcaps', m: 'Mutations', v: 'The Void', w: 'Worlds', s: 'Seasons', h: 'Hidden' };
 let shownCount = -1, fresh = 0; // fresh: feats unlocked since the tab was last open
 const closed = new Set(); // groups the player folded
 export const resetFeats = () => { shownCount = -1; };

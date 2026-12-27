@@ -49,6 +49,29 @@ test('the three resets, with and without their dialogs', async () => {
   await p.close();
 });
 
+test('symbionts: welcoming, feeding, replacing and auto-feed', async () => {
+  const save = lateSave(); save.seedEarned = 0;
+  const p = await browser.open({ save }), card = i => `#symbionts > :nth-child(${i})`, active = async () => (await p.state()).symbionts;
+  const hidden = id => p.evaluate(`return document.querySelector('[data-symbiont="${id}"]').hasAttribute('hidden')`); // checkVisibility() says true for a hidden SVG group
+  await p.click('[data-tab="symbionts"]');
+  assert(await p.visible('[data-hint="symbionts"]') && await hidden('ants'));
+  for (const i of [1, 2, 3]) await p.click(`${card(i)} > .btn:not([hidden])`);
+  assert.deepStrictEqual(await active(), { springtail: 0, ants: 0, beetle: 0 });
+  assert(!(await p.visible('[data-hint="symbionts"]')) && !(await hidden('ants')) && await hidden('oak'));
+  await p.click(`${card(2)} > .btn`); assert.strictEqual((await active()).ants, 1);
+  // Oak Roots for the ants: asks, as they lose a level. For the beetles, still at level 0, it doesn't.
+  const swap = name => p.evaluate(`[...document.querySelectorAll('${card(4)} > .swap')].find(b => b.checkVisibility() && b.textContent.includes('${name}')).click(); await new Promise(r => setTimeout(r, 60));`);
+  assert.match(await p.text(`${card(4)} > .swap:not([hidden])`), /production ×/);
+  await swap('Leafcutter'); assert(await p.visible('#modal')); await p.click('#modal-actions button'); assert.strictEqual((await active()).ants, 1);
+  await swap('Beetles'); assert(!(await p.visible('#modal'))); assert.deepStrictEqual(await active(), { springtail: 0, ants: 1, oak: 0 });
+  await p.evaluate(`const e = document.querySelector('#auto-feed'); e.value = '50'; e.dispatchEvent(new Event('change', { bubbles: true }));`);
+  await p.until(`document.querySelector('#sym-larder').checkVisibility()`);
+  assert.strictEqual((await p.state()).auto.feed, 50);
+  await p.until(`(await import('/src/ui/state.js')).S.symbionts.oak > 0`);
+  assert.deepStrictEqual(p.errors, []);
+  await p.close();
+});
+
 test('upgrade filters are applied and remembered', async () => {
   const save = lateSave(); save.upgrades = { c0: true }; save.seedEarned = 0;
   const p = await browser.open({ save });
@@ -68,6 +91,7 @@ for (const [width, height] of [[320, 568], [375, 667], [599, 900], [768, 1024], 
   test(`layout at ${width}×${height}, ${lang}`, async () => {
     const save = lateSave(); save.seedEarned = 1e60; save.starTotal = 5; save.voidSpores = 30; save.auto.sporulate = 'time'; save.auto.void = 'time'; save.auto.star = 'time';
     save.auto.minutes = 1e4; save.auto.hours = save.auto.worldHours = 1e3; save.hints = { producer: true };
+    save.symbionts = { springtail: 12, ants: 21, beetle: 7 }; save.auto.feed = 25; save.larder = 1e20;
     const p = await browser.open({ width, height, save, lang });
     const check = async where => {
       const bad = await p.evaluate(`
@@ -88,7 +112,7 @@ for (const [width, height] of [[320, 568], [375, 667], [599, 900], [768, 1024], 
       const nav = await p.evaluate(`const r = document.querySelector('nav.tabs').getBoundingClientRect(); return innerHeight - r.bottom`);
       assert(Math.abs(nav) < 1, 'the tabs sit at the bottom, within reach of a thumb');
     }
-    for (const tab of ['growth', 'upgrades', 'mutations', 'challenges', 'achievements', 'stats', 'options']) {
+    for (const tab of ['growth', 'upgrades', 'mutations', 'challenges', 'symbionts', 'achievements', 'stats', 'options']) {
       if (tab === 'growth' && width >= 1180) continue;
       await p.click(`[data-tab="${tab}"]`);
       await p.evaluate(`document.querySelectorAll('details').forEach(d => { d.open = true; })`);

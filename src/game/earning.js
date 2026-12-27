@@ -1,6 +1,8 @@
 // Gaining spores: taps, time passing, and time away.
-import { baseSps, baseClickValue, clickValue, totalRate, autotapPerSec, FROZEN } from './production.js';
+import { baseSps, baseTotalRate, clickValue, totalRate, FROZEN } from './production.js';
 import { seasonLeft } from './seasons.js';
+import { symbiontOffline } from './symbionts.js';
+import { stockLarder } from './auto.js';
 
 const OFFLINE_MIN_SECONDS = 30;
 
@@ -31,17 +33,18 @@ export function tick(s, dt, now) {
     s.buffs = s.buffs.filter(b => b.until > t);
     const nextEnd = s.buffs.reduce((m, b) => Math.min(m, b.until), Infinity);
     const span = Math.min(dt, (nextEnd - t) / 1000, seasonLeft(s));
-    earn(s, totalRate(s, t) * span);
+    const gain = totalRate(s, t) * span;
+    earn(s, gain); stockLarder(s, gain);
     s.playTime += span; t += span * 1000; dt -= span;
   }
   s.buffs = s.buffs.filter(b => b.until > now);
 }
 
 // Offline gains run at 50% (100% with Dormancy), for at most 24h (72h with Dormancy, ×2 with Deep Hibernation).
-// Frozen doubles them (undoing its slower production first), and mastering it adds a quarter.
-export const offlineEfficiency = s => (s.mutations.dormancy ? 1 : 0.5) * (s.world === 'frozen' ? 2 / FROZEN : 1) * (s.mastered.frozen ? 1.25 : 1);
+// Frozen doubles them (undoing its slower production first), and mastering it adds a quarter. Oak Roots add 10% per level.
+export const offlineEfficiency = s => (s.mutations.dormancy ? 1 : 0.5) * (s.world === 'frozen' ? 2 / FROZEN : 1) * (s.mastered.frozen ? 1.25 : 1) * symbiontOffline(s);
 // Spores/sec while away, Twitching Cap included.
-export const offlineRate = s => (baseSps(s) + baseClickValue(s) * autotapPerSec(s)) * offlineEfficiency(s);
+export const offlineRate = s => baseTotalRate(s) * offlineEfficiency(s);
 
 // Grants gains for time away. Returns { gain, seconds } (seconds = credited, after cap).
 export function applyOffline(s, seconds) {

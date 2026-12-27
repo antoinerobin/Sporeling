@@ -7,6 +7,7 @@ import { seedsPending } from './prestige.js';
 import { voidUnlocked } from './void.js';
 import { starsUnlocked } from './panspermia.js';
 import { challengesUnlocked } from './challenges.js';
+import { symbiontsUnlocked } from './symbionts.js';
 
 // show: the thing is there. used: the player has found out by themselves.
 export const HINTS = [
@@ -15,6 +16,7 @@ export const HINTS = [
   { id: 'sporulate',  show: s => seedsPending(s) > 0, used: s => s.prestiges > 0 },
   { id: 'mutations',  show: s => s.seeds > 0, used: s => MUTATIONS.some(m => mutationOwned(s, m)) || s.voids > 0 },
   { id: 'challenges', show: s => challengesUnlocked(s), used: s => !!s.challenge || Object.keys(s.challengesDone).length > 0 },
+  { id: 'symbionts',  show: s => symbiontsUnlocked(s), used: s => Object.keys(s.symbionts).length > 0 },
   { id: 'void',       show: s => voidUnlocked(s), used: s => s.voids > 0 },
   { id: 'star',       show: s => starsUnlocked(s), used: s => s.worlds > 0 },
 ];

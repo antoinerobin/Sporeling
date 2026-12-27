@@ -1,6 +1,7 @@
 // Second prestige layer: return to the Void for Spores of the Void.
 import { newRun, hasPerk, VOID_PERK_AT, STAR_PERK_AT, RUNS_MAX } from './prestige.js';
 import { AUTO_UNLOCK, AUTO_STARS, AUTO_NAMES, autoUnlocked } from './auto.js';
+import { resetSymbionts } from './symbionts.js';
 import { localize } from './i18n.js';
 
 export const VOID_SEEDS = 1000; // Seeds earned (this Void cycle) for the first Spore of the Void
@@ -10,6 +11,7 @@ export const VOID_MILESTONES = [
   ...Object.keys(AUTO_UNLOCK).map(k => ({ at: AUTO_UNLOCK[k], stars: AUTO_STARS[k], get name() { return AUTO_NAMES[k]; } })),
   { at: VOID_PERK_AT.keep, name: 'Keep Spore Bank and Dormancy through a return to the Void' },
   { at: VOID_PERK_AT.headstart, name: "Start each run with 1 Seed's worth of producers" },
+  { at: VOID_PERK_AT.slot, name: 'A third symbiont' },
   { at: VOID_PERK_AT.roots, name: 'Keep 10% of Deep Roots levels through a return to the Void' },
   { at: VOID_PERK_AT.keepMore, name: 'Keep Muscle Memory and Efficient Growth through a return to the Void' },
   { at: VOID_PERK_AT.moist, name: 'Start each run with every Moist upgrade' },
@@ -54,6 +56,7 @@ export function goVoid(s, now, challenge = '') {
   s.mutations = Object.fromEntries(keep.filter(id => s.mutations[id]).map(id => [id, true]));
   s.roots = pure ? 0 : Math.floor(s.roots * (has('rootsMore') ? 0.25 : has('roots') ? 0.1 : 0));
   s.seeds = 0; s.seedsTotal = 0; s.seedEarned = 0;
+  resetSymbionts(s);
   newRun(s, now);
   return gain;
 }

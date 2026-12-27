@@ -32,7 +32,7 @@ test('Void milestones: kept mutations, Deep Roots and a head start', () => {
   s.voidSpores = 3; s.seedsTotal = 1e6; s.roots = 30;
   G.goVoid(s, 0); // 4: 10% of Deep Roots, and every run starts with 1 Seed's worth of producers
   assert(s.roots === 3 && s.spores < G.SEED_BASE / 10 && s.owned.hypha > 10 && G.TIERS.filter(t => s.owned[t.id]).length >= 4);
-  assert(G.VOID_MILESTONES.length === 11 && G.VOID_MILESTONES.every((m, i, a) => !i || a[i - 1].at <= m.at));
+  assert(G.VOID_MILESTONES.length === 13 && G.VOID_MILESTONES.every((m, i, a) => !i || a[i - 1].at <= m.at));
 });
 
 test('Void cycles in run history', () => {

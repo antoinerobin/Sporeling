@@ -11,6 +11,7 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 - [Daily forage](#daily-forage)
 - [Sporulating and Seeds](#sporulating-and-seeds)
 - [Mutations](#mutations)
+- [Symbionts](#symbionts)
 - [The Void](#the-void)
 - [Panspermia](#panspermia)
 - [Automation](#automation)
@@ -23,7 +24,7 @@ Everything here is taken from the rules in `src/game/`. Numbers use the in-game 
 
 ## Getting started
 
-**Hints.** The first time something appears (producers, upgrades, Sporulate, mutations, challenges, the Void, Panspermia), a one-sentence hint sits next to it. It goes away when you click it or use the thing, and never comes back. A tab with a hint inside has a yellow dot. *Options → Show hints* turns them all off, or back on. A save from before hints existed starts with those for what it already has marked as seen.
+**Hints.** The first time something appears (producers, upgrades, Sporulate, mutations, challenges, symbionts, the Void, Panspermia), a one-sentence hint sits next to it. It goes away when you click it or use the thing, and never comes back. A tab with a hint inside has a yellow dot. *Options → Show hints* turns them all off, or back on. A save from before hints existed starts with those for what it already has marked as seen.
 
 **Next goal.** The box under the spore count shows the goal you would reach soonest at your current production, with your progress and the time left. Click it to jump to where it happens. It picks between:
 
@@ -70,6 +71,8 @@ Each one you own makes the next more expensive by ×1.15 (×1.14 with the *Effic
 base cost × r^k × (r^n − 1) / (r − 1)        r = 1.15
 ```
 
+*Springtails*, a [symbiont](#symbionts), take 1% off per level.
+
 The buy buttons at the top of the column switch between ×1, ×10, ×100 and Max (as many as you can afford).
 
 Each producer shows what the next purchase adds, for example "+3.60/s (+12.5%)", counting synergies. The producer with the most production gained per spore for one more unit is marked **★ best value**.
@@ -110,7 +113,7 @@ Every other upgrade appears once you've earned a quarter of its price this run.
 
 ## Glowcaps
 
-A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with each of the *Glowlure* mutation, *Lantern Star* and the Humid [world](#worlds). Glowcaps don't appear while the tab is hidden or a dialog is open. While one is out, the tab title starts with ✨ Glowcap!, so you notice it if you switch to another tab.
+A glowing mushroom appears somewhere on screen every 60 to 180 seconds and stays for 13 seconds. The wait is divided by 1.3 with *Glow Bait* and by 2 with each of the *Glowlure* mutation, *Lantern Star* and the Humid [world](#worlds), and by 1 + 0.05 per level of *Fungus Beetles* ([symbionts](#symbionts)). Glowcaps don't appear while the tab is hidden or a dialog is open. While one is out, the tab title starts with ✨ Glowcap!, so you notice it if you switch to another tab.
 
 Catch one by clicking it or pressing <kbd>G</kbd>. You get one of:
 
@@ -199,6 +202,29 @@ Mutations are permanent and cost Seeds. Spent Seeds stop giving their production
 
 *Deep Roots* is a Seed sink for late runs. It only beats keeping Seeds once you have a lot of them: with 300 unspent Seeds, the first level (100 Seeds) loses 1,000% of Seed bonus to gain ×1.25, so the card shows a production drop. The card shows the change before you buy, like every mutation.
 
+## Symbionts
+
+After 10 sporulations, the *Symbionts* tab lists four partner organisms. Welcome one into a free slot, then feed it spores to level it up:
+
+| Symbiont | Effect per level |
+| --- | --- |
+| 🦗 Springtails | Producer prices −1% (they multiply: ×0.99 per level) |
+| 🐜 Leafcutter Ants | Tap power ×1.25, *Twitching Cap*'s taps included |
+| 🪲 Fungus Beetles | Glowcaps appear 5% more often (they add up: ×1.5 at level 10) |
+| 🌳 Oak Roots | Offline gains +10% (they add up: ×2 at level 10) |
+
+```
+cost of the next level = 10 B × 10 ^ level
+```
+
+- Only active symbionts have an effect. **Levels are kept when you sporulate**, and start over at 0 when you return to the Void or leave for another world. The same symbionts stay active, as far as there are slots for them.
+- You start with **two slots**. A third opens with 3 Spores of the Void (or 2 Star Spores earned, like the other [Void milestones](#void-milestones)), a fourth with *Kinship*, a star of the [constellation](#constellation).
+- Once every slot is taken, the other symbionts can replace an active one. It's free, but the one that leaves loses its levels. Each *Replace* button shows how your production (and prices, taps, glowcaps or offline gains) would change, and a dialog asks first if there are levels to lose.
+- **Auto-feed** is unlocked by a Void milestone: see [Automation](#automation).
+- Each active symbiont shows around the mushroom: springtails hopping, a trail of ants, a beetle on the cap, roots in the ground. They hold still with reduced motion or visual effects off.
+
+In the balance simulation, symbionts make the 2nd to 8th Void cycles about 7% shorter in all, and none of them less than half as long as before.
+
 ## The Void
 
 Once you've earned 1,000 Seeds, a second button appears under Sporulate: **Return to the Void**. It's a bigger reset, for when Seeds stop scaling (the run history in *Stats* shows when Seeds per hour stops rising).
@@ -215,9 +241,9 @@ Seeds needed for the nth Spore of the Void = 1,000 × 10^(n − 1)       up to t
 
 Seeds are those earned since the last Void. You get the difference between the total they are worth and the Spores of the Void you have, so the first comes at 1 K Seeds, then 10 K, 100 K, 1 M, 3 M, 9 M, 27 M, 81 M and so on. The first ones need ten times the Seeds each because each doubles production; past the 4th, that pace made cycles longer and longer, so the steps drop to ×3.
 
-**Returning to the Void resets** everything a sporulation resets, plus your Seeds (spent and unspent, and the count toward the next Seed starts again from zero) and every mutation (see the milestones below for what you keep). **It keeps** feats, Spores of the Void, statistics, the run history and settings.
+**Returning to the Void resets** everything a sporulation resets, plus your Seeds (spent and unspent, and the count toward the next Seed starts again from zero), your [symbionts](#symbionts)' levels and every mutation (see the milestones below for what you keep). **It keeps** feats, Spores of the Void, statistics, the run history and settings.
 
-In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 11.5 hours of play. With the autobuyers and auto-sporulate on as they unlock, the next cycles take about 6 hours (to 10 K Seeds), 1.5 hours (100 K) and 50 minutes (1 M), then 55 minutes for the 5th and about 35 minutes for the 6th to 8th.
+In the balance simulation, the climb from a fresh game to the first Spore of the Void takes about 9 hours of play. With the autobuyers and auto-sporulate on as they unlock, the next cycles take about 4h 20m (to 10 K Seeds), 1.5 hours (100 K) and 45 minutes (1 M), then 35 minutes for the 5th and a little over 20 minutes for the 6th to 8th.
 
 The *Stats* tab lists your last 10 Void cycles: length, sporulations in the cycle, Seeds earned and Spores of the Void gained.
 
@@ -228,8 +254,8 @@ Spores of the Void unlock perks, listed under the Void button with the next one 
 | Spores of the Void | Perk |
 | --- | --- |
 | 1 | Producer autobuyer (see [Automation](#automation)), and the 14th producer, *Abyssal Bloom* |
-| 2 | Upgrade autobuyer; *Spore Bank* and *Dormancy* are kept through a return to the Void |
-| 3 | *Eclipse Cap*, the 15th producer; auto-sporulate; every run starts with 1 Seed's worth of producers: 20 M spores spent on the best value producer, one at a time, with the change left in your bank |
+| 2 | Upgrade autobuyer; auto-feed for [symbionts](#symbionts); *Spore Bank* and *Dormancy* are kept through a return to the Void |
+| 3 | *Eclipse Cap*, the 15th producer; a third [symbiont](#symbionts) slot; auto-sporulate; every run starts with 1 Seed's worth of producers: 20 M spores spent on the best value producer, one at a time, with the change left in your bank |
 | 4 | Auto-return to the Void; 10% of your *Deep Roots* levels (rounded down) are kept through a return to the Void |
 | 5 | *Mother Spore*, the 16th producer; *Muscle Memory* and *Efficient Growth* are kept through a return to the Void |
 | 6 | Every run starts with the *Moist* upgrade of every producer (not in *Bare Hyphae*) |
@@ -249,7 +275,7 @@ With 2 Spores of the Void, the *Challenges* tab lists three harder challenges. E
 - Rewards are kept through the Void, and each challenge can be completed once. [Panspermia](#panspermia) resets them, unless you own *Long Memory*.
 - Returning to the Void again ends the challenge unfinished. **Abandon challenge** lifts the handicap for the rest of the cycle, with no reward.
 - [Run challenges](#challenges) can't be started during a Void challenge. Auto-sporulate works; auto-return waits.
-- In the balance simulation, with 2 Spores of the Void, they take about 2.5 hours (*Unaltered*), 4.5 hours (*Shallow Roots*) and 3 hours (*Lightless*).
+- In the balance simulation, with 2 Spores of the Void, they take about 1.5 hours (*Unaltered*), 4 hours (*Shallow Roots*) and 6 hours (*Lightless*).
 
 ## Panspermia
 
@@ -268,7 +294,7 @@ Each Star Spore gives:
 
 **Panspermia resets** everything a return to the Void resets, plus your Spores of the Void, the Void milestones and your [challenge](#challenges) rewards. **It keeps** feats, Star Spores, the constellation, automation settings, statistics, the run history and settings. Offline progress is unchanged.
 
-In the balance simulation, the first Panspermia takes about 24 hours of play from a fresh game, or 3 to 4 days at 6 to 8 hours a day. The next three worlds take about 3h 35m, 3h and 2h 20m.
+In the balance simulation, the first Panspermia takes about 18 hours of play from a fresh game, or about 3 days at 6 to 8 hours a day. The next three worlds take about 2h 10m, 1h 45m and 1h 20m.
 
 The *Stats* tab lists your last 10 worlds: length, Void cycles, Spores of the Void reached and Star Spores gained.
 
@@ -288,7 +314,7 @@ You start on Earth, which has no trait. Each Panspermia offers three worlds draw
 - *Eruption*'s free units only work on producers you already own, and are lost when the run ends.
 - *Reset constellation* starts over in the same kind of world. Auto-Panspermia goes to the first world on offer you haven't mastered, or the first one if you have mastered all three.
 - Each world tints the sky and the ground around the mushroom.
-- In the balance simulation, with every glowcap caught, 8 Spores of the Void take 2h 52m on Earth after a first Panspermia, 24% less on Humid, 11% less on Volcanic, 2% more on Frozen and 18% more on Lush. Frozen makes up for it while you're away.
+- In the balance simulation, with every glowcap caught, 8 Spores of the Void take 1h 44m on Earth after a first Panspermia, 11% less on Humid, 10% more on Volcanic, 8% more on Frozen and 18% more on Lush. Frozen makes up for it while you're away.
 
 ### Panspermia milestones
 
@@ -296,7 +322,7 @@ These count Star Spores earned, spent or not:
 
 | Star Spores earned | Perk |
 | --- | --- |
-| 1 | Producer autobuyer, upgrade autobuyer and auto-sporulate from the first run of every world |
+| 1 | Producer autobuyer, upgrade autobuyer, auto-feed and auto-sporulate from the first run of every world |
 | 2 | Every [Void milestone](#void-milestones) perk from the first run of every world. The producers that need Spores of the Void still do |
 | 3 | Auto-return to the Void from the first run of every world |
 | 5 | Auto-Panspermia: when N Star Spores are pending, or once the world has lasted N hours with at least one pending. Never during a challenge |
@@ -309,6 +335,7 @@ Under the mutations, Star Spores light permanent stars. Each one you can afford 
 | --- | --- | --- | --- |
 | Void Cradle | 1 | | Every world starts with 3 Spores of the Void (applied right away too). They count on the curve: the next one is the 4th |
 | Lantern Star | 1 | | Glowcaps appear twice as often (stacks with *Glowlure*) |
+| Kinship | 2 | Lantern Star | One more [symbiont](#symbionts) can be active |
 | Long Memory | 1 | Void Cradle | Challenge rewards are kept through Panspermia |
 | Gentle Ebb | 2 | Void Cradle | Spores of the Void need a third of the Seeds |
 | Deep Sky | 2, then +1 per level | Gentle Ebb | Every sporulation gives ×3 Seeds per level. You can level it forever |
@@ -323,6 +350,7 @@ Spores of the Void unlock automation. [Panspermia](#panspermia) takes it away wi
 | --- | --- | --- |
 | 1 | **Producer autobuyer** | An *Auto* toggle next to each producer. Ten times a second, each toggled producer is bought in the amount picked above the list (×1, ×10, ×100 or Max), most expensive first, whenever you can afford it. |
 | 2 | **Upgrade autobuyer** | *Autobuy every 3 seconds*, next to *Buy all* in the Upgrades tab: runs *Buy all* every 3 seconds. Off by default, so you can still wait for *Bargain Bloom*. |
+| 2 | **Auto-feed** | In the *Symbionts* tab. Sets aside 10%, 25% or 50% of everything your producers and *Twitching Cap* earn, and feeds the active symbiont with the lowest level as soon as that pays for it. Off by default. What is set aside is kept through sporulations, also counts when you feed by hand, and is lost when you return to the Void. It still counts as earned, so Seeds are unaffected. |
 | 3 | **Auto-sporulate** | Under Sporulate. Either when the Seeds you would get reach N × the Seeds earned so far (N = 1 is the "double your Seeds" rule the Sporulate pulse uses), or once the run has lasted N minutes. It never fires during a run challenge, which sporulating would end unfinished. |
 | 4 | **Auto-return to the Void** | Under Return to the Void. Either when N Spores of the Void are pending, or once the cycle has lasted N hours and at least one is pending. It never fires during a challenge. |
 
@@ -341,11 +369,11 @@ After 5 sporulations, the *Challenges* tab lists three **challenges**. Starting 
 - *Reset mutations* and the Void don't remove rewards; [Panspermia](#panspermia) does, unless you own *Long Memory*. Each challenge can be completed once.
 - Mutations you own still apply during a challenge.
 - **Abandon challenge**, under the mushroom, lifts the handicap for the rest of the run, with no reward. Sporulating, resetting mutations or returning to the Void also ends a challenge unfinished. You can start it again later.
-- In the balance simulation, each challenge takes about 1.5 to 2 hours right after it unlocks, about as long as a normal run at that point. Later runs make them much faster.
+- In the balance simulation, each challenge takes about 1 to 1.5 hours right after it unlocks, about as long as a normal run at that point. Later runs make them much faster.
 
 ## Feats
 
-There are 131 feats, plus 12 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 140 feats, plus 12 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -358,6 +386,7 @@ There are 131 feats, plus 12 hidden ones. Each one adds +1% production (+2% with
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
 | The Void | 1, 3, 5, 8 and 10 Spores of the Void (Into the Dark, Hollow Echo, Abyssal, Event Horizon, Heart of the Void), a Void cycle under 2 hours (Quick Return) and under 30 minutes (Blink of the Void), and each of the three Void challenges. A cycle runs from one return to the Void to the next; the first one starts with the game |
 | Worlds | 1, 3 and 10 Star Spores earned (Panspermia, Star Gardener, Galactic Mycelium), and a world under 24 hours (One-Day World), offline time included; master each of the five worlds, and all of them (Planetarium); and a hidden one |
+| Symbionts | Level 10 and level 25 of each symbiont (Well-fed, Thriving), and all four active at once (Full House) |
 | Seasons | Catch a glowcap in every season (Four Lights), sporulate in every season (Turn of the Year), and a hidden one |
 
 The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its own count. Locked feats show their condition but hide their name. Hidden feats hide both until you unlock them.
@@ -384,7 +413,7 @@ one producer      = base output × 2 ^ (its producer upgrades)
 spores per second = Σ owned × one producer × active Bioluminescence (×7)
 
 tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spores per second)
-                  × active Spore Storm (×50), × 0.5 on Humid
+                  × active Spore Storm (×50), × 0.5 on Humid, × 1.25 ^ (Leafcutter Ants level)
 ```
 
 The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second (four with *No-Hands*).
@@ -396,6 +425,7 @@ When you come back after at least 30 seconds away, you get your production for t
 - **50%** of your base production (no glowcap effects), for up to **24 hours**.
 - With *Dormancy*: **100%**, for up to **72 hours**.
 - On Frozen, offline gains are ×2 (its slower production doesn't apply), and ×1.25 everywhere once Frozen is mastered.
+- *Oak Roots* add 10% per level.
 - *Deep Hibernation* doubles the time limit.
 - *Twitching Cap* taps count too.
 - Seasons keep turning, and each one boosts its producers for the time it lasts.

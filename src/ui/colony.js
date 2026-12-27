@@ -9,13 +9,14 @@ import { checkAch } from './feats.js';
 import { play } from './sound.js';
 import { render } from './render.js';
 
-let shroom, scenes, seasonScenes, shownSeason = -1;
+let shroom, scenes, seasonScenes, symbiontScenes, shownSeason = -1;
 export const streakText = k => tn(k, 'Streak: {k} day, +{p}% production.', 'Streak: {k} days, +{p}% production.', { k, p: Math.min(k, G.FORAGE_STREAK_MAX) });
 
 export function initColony() {
   shroom = $('shroom');
   scenes = [...shroom.querySelectorAll('.scene')];
   seasonScenes = [...shroom.querySelectorAll('.season')];
+  symbiontScenes = [...shroom.querySelectorAll('.symbiont-scene')];
   $('forage-btn').addEventListener('click', () => {
     const gain = G.forage(S, new Date());
     if (!gain) return;
@@ -52,6 +53,7 @@ export function renderColony(now) {
   setClass(shroom, 'storm', G.buffMult(S, 'click', now) > 1);
   // Each scenery layer shows while its producer is owned.
   for (const g of scenes) { const on = S.owned[g.dataset.tier] > 0; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
+  for (const g of symbiontScenes) { const on = G.symbiontActive(S, g.dataset.symbiont); if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
   const k = G.seasonIndex(S);
   for (const g of seasonScenes) { const on = +g.dataset.season === k; if (g.hasAttribute('hidden') === on) g.toggleAttribute('hidden', !on); }
   shroom.style.setProperty('--sky', S.world === 'earth' ? '' : `color-mix(in srgb, ${G.WORLD_BY_ID[S.world].sky} 38%, transparent)`); // each world has its own sky and ground

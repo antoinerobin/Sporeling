@@ -2,19 +2,23 @@
 import { TIERS } from './tiers.js';
 import { baseSps } from './production.js';
 import { SHALLOW_TIERS } from './challenge-list.js';
+import { symbiontPrice } from './symbionts.js';
 
 export const growth = s => (s.mutations.thrift ? 1.14 : 1.15) - (s.world === 'lush' ? 0.01 : 0); // price ratio per unit owned
 // Eruption: free units left, only for producers already owned (or each would unlock the next, all the way up).
 export const freeUnits = (s, i) => (s.owned[TIERS[i].id] ? s.freeUnits : 0);
 
+// Price of the next unit of tier i. Springtails make them all cheaper.
+const unitCost = (s, i) => TIERS[i].cost * Math.pow(growth(s), s.owned[TIERS[i].id]) * symbiontPrice(s);
+
 // Price of the next n units of tier i, the free ones first.
 export function costOf(s, i, n) {
-  const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
+  const r = growth(s), base = unitCost(s, i);
   return base * (Math.pow(r, n) - Math.pow(r, Math.min(n, freeUnits(s, i)))) / (r - 1);
 }
 
 export function maxAffordable(s, i) {
-  const r = growth(s), base = TIERS[i].cost * Math.pow(r, s.owned[TIERS[i].id]);
+  const r = growth(s), base = unitCost(s, i);
   const free = freeUnits(s, i);
   if (!free && s.spores < base) return 0;
   let n = Math.floor(Math.log(s.spores * (r - 1) / base + Math.pow(r, free)) / Math.log(r) + 1e-9);

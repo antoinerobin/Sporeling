@@ -29,3 +29,8 @@
 .balance { margin: 0; font-weight: 600; color: var(--spore); }
 #void-challenges-box, #stars-box { margin-top: 24px; }
 .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+/* Symbionts: a box each, with its buttons. */
+.symbiont.active { border-color: var(--accent); background: var(--panel-2); }
+.symbiont .note { color: var(--accent); }
+.symbiont .btn { width: 100%; }
+.symbiont .swap { text-align: left; font-size: 13px; }

@@ -38,10 +38,11 @@ export function initTabs() {
 
 export const tabOpen = name => side === name && (wide.matches || main.dataset.view === 'side');
 
-// Mutations and Challenges appear once they mean something: with the first Seed, and after the first sporulation.
+// Mutations, Challenges and Symbionts appear once they mean something: with the first Seed, after the first sporulation,
+// and once unlocked.
 export function renderTabs() {
   const seeds = S.prestiges > 0 || S.seedsTotal > 0 || G.seedsPending(S) > 0;
-  const show = { mutations: seeds, challenges: S.prestiges > 0 };
+  const show = { mutations: seeds, challenges: S.prestiges > 0, symbionts: G.symbiontsUnlocked(S) };
   for (const b of buttons) if (b.dataset.tab in show) b.hidden = !show[b.dataset.tab];
   if (show[side] === false) openTab('upgrades'); // a hard reset or an imported save
 }

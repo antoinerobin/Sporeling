@@ -9,6 +9,7 @@ import { SEASON_SEC } from './seasons.js';
 import { t, tn } from './i18n.js';
 import { WORLDS, MASTERY_AT } from './worlds.js';
 import { CHALLENGES } from './challenge-list.js';
+import { SYMBIONTS, symbiontLevel, symbiontActive } from './symbionts.js';
 
 export const ACHIEVEMENTS = [];
 // name and desc are English text (translated on read) or functions, for composed text and numbers that follow
@@ -50,6 +51,9 @@ ach('wBare', 'Hermit World', 'Master a world without any Void challenge reward.'
 ach('sGlow', 'Four Lights', 'Catch a glowcap in every season.', s => s.glowSeasons === 15);
 ach('sSpor', 'Turn of the Year', 'Sporulate in every season.', s => s.sporSeasons === 15);
 ach('sYear', 'Full Circle', 'Stay in one run for a whole year (four seasons).', s => s.playTime - s.runPlay >= 4 * SEASON_SEC, true);
+SYMBIONTS.forEach(c => [[10, 'Well-fed {symbiont}'], [25, 'Thriving {symbiont}']].forEach(([n, name]) =>
+  ach(`y${c.id}${n}`, () => t(name, { symbiont: c.name }), () => t('Feed {symbiont} to level {n}.', { n, symbiont: c.name }), s => symbiontLevel(s, c.id) >= n)));
+ach('yAll', 'Full House', 'Have all four symbionts active at once.', s => SYMBIONTS.every(c => symbiontActive(s, c.id)));
 // Hidden feats: name and condition stay secret until unlocked.
 ach('hAnswer', 'The Answer', 'Own exactly 42 Hyphae.', s => s.owned.hypha === 42, true);
 ach('hNight', 'Night Shift', 'Tend the colony between 3 and 4 a.m.', () => new Date().getHours() === 3, true);

@@ -16,12 +16,13 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Seasons**: every 15 minutes the forest turns, doubling a different set of producers and favouring a different glowcap.
 - **Daily forage**: once a day, a bonus of 30 minutes of production. Come back on consecutive days for up to +30% production.
 - **Prestige (Sporulate)**: reset for Seeds, each worth +10% production, or spend them on 13 permanent **Mutations**, one of which levels forever.
-- **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-sporulate, auto-return, a head start on every run, and mutations kept through the Void.
+- **The Void**, a second prestige layer: once Seeds stop scaling, trade Seeds and mutations for Spores of the Void, which double production and boost Seed gains for good, and unlock permanent milestones: autobuyers for producers and upgrades, auto-feed for symbionts, auto-sporulate, auto-return, a head start on every run, and mutations kept through the Void.
 - **Panspermia**, a third prestige layer: leave for a new world, and trade the Void's gifts for Star Spores and a permanent constellation.
 - **5 worlds**: each Panspermia offers three, with their own trait, glowcap and sky. Master one for a bonus everywhere.
+- **4 symbionts**: partner organisms to feed with spores, for cheaper producers, stronger taps, more glowcaps or better offline gains. Pick two at first, up to four.
 - **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
 - **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger rewards.
-- **131 feats** (achievements) plus 12 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **140 feats** (achievements) plus 12 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
@@ -69,21 +70,20 @@ npm run balance
 ```
 
 ```
-run 1: 1M at 12m 37s, first Seed at 21m 36s
-run 1: 10 Seeds at 1h 18m, 22 achievements
-run 2 (6 seeds unspent): reached run-1 total in 44m 52s
-run 3: 12 → 24 Seeds in 1h 53m, 4 mutations, Deep Roots 0
+run 1: 1M at 10m 23s, first Seed at 17m 48s
+run 1: 10 Seeds at 53m 41s, 20 achievements
+run 2 (6 seeds unspent): reached run-1 total in 30m 51s
+run 3: 12 → 24 Seeds in 1h 23m, 4 mutations, Deep Roots 0
 …
-void cycle 2: 15 runs, 6h 14m to 18425 Seeds (previous: 11h 39m)
+void cycle 2: 14 runs, 4h 21m to 10459 Seeds (previous: 9h 9m, before symbionts: 4h 42m), symbionts {"ants":9,"springtail":8}
 …
-void cycle 8: 17 runs, 33m 20s to 123035330 Seeds (previous: 36m 30s)
-world 1: 10 Spores of the Void in 1d 0h, constellation empty
+world 1: 10 Spores of the Void in 18h 11m, constellation empty
 …
-world 4: 19 Spores of the Void in 2h 18m, constellation cradle ebb
+world 4: 19 Spores of the Void in 1h 18m, constellation cradle ebb
 ✔ balance: first runs, later runs, the Void and Panspermia
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, if symbionts more than halve a Void cycle, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 After changing the page, the end-to-end check plays it in a headless Chrome, at phone, tablet and desktop sizes:
 

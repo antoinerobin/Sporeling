@@ -1,6 +1,7 @@
 // Third prestige layer: Panspermia sends the colony to a new world for Star Spores, which grow a permanent constellation.
 import { newRun, RUNS_MAX, STAR_PERK_AT } from './prestige.js';
 import { autoWorld, worldChoices } from './worlds.js';
+import { resetSymbionts } from './symbionts.js';
 import { localize } from './i18n.js';
 
 export const STAR_AT = 10;  // Spores of the Void in one world for the first Star Spore
@@ -9,7 +10,7 @@ export const STAR_STEP = 3; // more for each one after it
 const CRADLE = 3; // Spores of the Void at the start of a world with Void Cradle
 
 export const STAR_MILESTONES = [
-  { at: STAR_PERK_AT.auto, name: 'Autobuyers and auto-sporulate from the first run of every world' },
+  { at: STAR_PERK_AT.auto, name: 'Autobuyers, auto-feed and auto-sporulate from the first run of every world' },
   { at: STAR_PERK_AT.perks, name: 'Every Void milestone perk from the first run of every world' },
   { at: STAR_PERK_AT.void, name: 'Auto-return to the Void from the first run of every world' },
   { at: STAR_PERK_AT.star, name: 'Auto-Panspermia' },
@@ -20,6 +21,7 @@ localize(STAR_MILESTONES, 'name');
 export const STARS = [
   { id: 'cradle',  name: 'Void Cradle',   cost: 1, desc: 'Every world starts with 3 Spores of the Void (this one too).' },
   { id: 'lantern', name: 'Lantern Star',  cost: 1, desc: 'Glowcaps appear twice as often.' },
+  { id: 'kinship', name: 'Kinship',       cost: 2, needs: 'lantern', desc: 'One more symbiont can be active.' },
   { id: 'memory',  name: 'Long Memory',   cost: 1, needs: 'cradle', desc: 'Challenge rewards are kept through Panspermia.' },
   { id: 'ebb',     name: 'Gentle Ebb',    cost: 2, needs: 'cradle', desc: 'Spores of the Void need a third of the Seeds.' },
   // Repeatable: its level is s.sky, not a flag in s.stars.
@@ -73,6 +75,7 @@ function newWorld(s, now) {
   if (!s.stars.memory) s.challengesDone = {};
   s.challenge = ''; s.mutations = {}; s.roots = 0;
   s.seeds = 0; s.seedsTotal = 0; s.seedEarned = 0;
+  resetSymbionts(s);
   newRun(s, now);
 }
 

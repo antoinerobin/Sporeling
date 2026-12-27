@@ -2,6 +2,13 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.11.0', date: '2026-12-27', notes: [
+    'Symbionts, a new tab after 10 sporulations: four partners to feed with spores. Springtails lower producer prices, Leafcutter Ants strengthen taps, Fungus Beetles bring more glowcaps, and Oak Roots raise offline gains.',
+    'Each level costs ten times the last. Levels stay when you sporulate and start over when you return to the Void.',
+    'Two symbionts can be active at first. A third slot opens at 3 Spores of the Void, a fourth with Kinship, a new star of the constellation. Replacing one is free but loses its levels, and each button shows what would change.',
+    'Auto-feed, from 2 Spores of the Void: sets aside 10%, 25% or 50% of your income to feed them. Off by default.',
+    'Active symbionts show up around the mushroom, and nine new feats reward feeding them.',
+  ] },
   { version: '0.10.0', date: '2026-12-23', notes: [
     'Hints: one sentence next to each new thing the first time it appears. Click it, or just use the thing, and it goes away. Options can turn them off.',
     'Next goal moved under your spore count and got smarter: it shows whichever is closest of the next producer, feat, mutation, Void milestone or Star Spore, and how long it takes. Click it to go there.',

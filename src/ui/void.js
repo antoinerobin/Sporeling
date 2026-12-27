@@ -21,7 +21,7 @@ export function initVoid() {
     const v = S.voidSpores + pending;
     const ans = G.skipsConfirm(S, 'void') && !S.challenge ? 'yes' : await modal(t('Return to the Void?'), [
       p(t('You will gain {gain}. With {total}, production is ×{p} and every sporulation gives ×{s} Seeds, forever.', { gain: voidName(pending), total: voidName(v), p: fmt(G.voidMult(v)), s: fmt(G.seedMult({ ...S, voidSpores: v })) })),
-      p(t('Your Seeds (spent and unspent), mutations and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.')
+      p(t('Your Seeds (spent and unspent), mutations, symbiont levels and current run reset, and Seeds count from zero again. Feats, statistics and Spores of the Void are kept.')
         + (S.challenge ? ' ' + t('This ends the {name} challenge, unfinished.', { name: G.CHALLENGE_BY_ID[S.challenge].name }) : '')),
     ], [{ label: t('Not yet'), value: 'no' }, { label: t('Return to the Void'), value: 'yes', cls: 'danger' }]);
     if (ans === 'yes' && returnToVoid()) focusShroom();

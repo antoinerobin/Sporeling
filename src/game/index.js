@@ -14,6 +14,7 @@ export * from './producers.js';
 export * from './earning.js';
 export * from './glowcaps.js';
 export * from './prestige.js';
+export * from './symbionts.js';
 export * from './void.js';
 export * from './panspermia.js';
 export * from './challenge-list.js';

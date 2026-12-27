@@ -41,11 +41,12 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `seasons.js` | `SEASONS` and the season from `playTime`: which producers it doubles, which glowcap it favours |
 | `glowcaps.js` | When glowcaps appear and what catching one does |
 | `prestige.js` | Seeds and sporulating |
+| `symbionts.js` | `SYMBIONTS`: their effects, slots, feeding and swapping |
 | `void.js` | The second prestige layer and `VOID_MILESTONES` |
 | `panspermia.js` | The third prestige layer, `STAR_MILESTONES` and the constellation (`STARS`) |
 | `challenge-list.js` | `CHALLENGES`: the data of the run and Void challenges, and `inVoidChallenge` |
 | `challenges.js` | Starting, abandoning and completing challenges |
-| `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-sporulate (the auto-return rule is in `void.js`, auto-Panspermia's in `panspermia.js`) |
+| `auto.js` | Automation unlocked by Spores of the Void: producer and upgrade autobuyers, auto-feed, auto-sporulate (the auto-return rule is in `void.js`, auto-Panspermia's in `panspermia.js`) |
 | `stats.js` | The production history and the day streak |
 | `forage.js` | The daily forage and its streak |
 | `achievements.js` | `ACHIEVEMENTS` (feats) and `checkAchievements` |
@@ -61,11 +62,12 @@ ES modules don't load from `file://`, so serve the folder over HTTP to play loca
 | `TIERS` | The 16 producers: `id`, `name`, `icon`, base `cost`, base `rate`, `flavor` text; `void: n` hides one until you own n Spores of the Void |
 | `UPGRADES` / `UPGRADE_BY_ID` | All 177 upgrades: `id`, `kind`, `cost`, `name`, `desc`; producer upgrades also have `tier` and `need`, synergies `tier` and `src` |
 | `MUTATIONS` | The 13 mutations: `id`, `name`, `cost` (in Seeds), `desc`; *Deep Roots* has `repeatable: true` |
-| `ACHIEVEMENTS` | The 143 feats (12 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
+| `ACHIEVEMENTS` | The 152 feats (12 of them hidden): `id`, `name`, `desc`, `test(state)`, `hidden` |
 | `CHALLENGES` / `CHALLENGE_BY_ID` | The 3 run challenges and 3 Void challenges (`void: true`): `id`, `name`, `rule` (the handicap), `goal` (spores this run, or Seeds this Void cycle), `reward` and `rewardDesc` (the mutation it unlocks). Ids are stored in saves |
 | `SEED_BASE`, `SEED_EXP` | Seed formula constants (20 M and 0.3) |
 | `VOID_MILESTONES` | Every Void perk, `{ at, stars, name }` (`stars`: Star Spores earned that keep it in every world) sorted by `at` (Spores of the Void needed), for the panel and its toasts; thresholds come from `AUTO_UNLOCK` and `VOID_PERK_AT` (`prestige.js`) |
 | `STAR_MILESTONES`, `STARS` / `STAR_BY_ID` | Panspermia perks `{ at, name }` (Star Spores earned; thresholds in `STAR_PERK_AT`, `prestige.js`), and the constellation: `id`, `name`, `cost`, `desc`, `needs` (the star required first), `repeatable` for *Deep Sky* |
+| `SYMBIONTS` / `SYMBIONT_BY_ID` | The four symbionts: `id`, `icon`, `name`, `desc`. `FEED_BASE` is the price of a first level |
 | `WORLDS` / `WORLD_BY_ID` | The five worlds: `id`, `icon`, `name`, `trait` and `mastery` (texts), `sky` and `ground` (scenery colours) |
 | `SEASONS`, `SEASON_SEC` | The four seasons (`name`, `icon`, `glow`: the glowcap effect whose odds double) and their length, 900 seconds of play |
 | `RELEASES`, `VERSION` | Release notes from `releases.js`, newest first (`version`, `date`, `notes`); `VERSION` is the first entry's version |
@@ -106,7 +108,9 @@ One plain object holds the whole game. `newState(now)` creates it:
 | `world`, `choices` | Id of the current world (`earth` at first); the three ids on offer for the next one, drawn once per world by `worldChoices` |
 | `mastered`, `bareMastery` | `{ [id]: true }` mastered worlds; whether one was mastered with no Void challenge reward, for *Hermit World*. Each trait and mastery bonus is a check on `world` or `mastered` where it applies (`tierRates`, `globalMult`, `clickValue`, `growth`, `seedMult`, `offlineEfficiency`, `glowDelayMs`) |
 | `freeUnits` | Producers still free from an *Eruption* (`costOf` and `buyTier` count them); reset every run |
-| `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes, void: 'off' \| 'spores' \| 'time', voidN, hours, star: 'off' \| 'stars' \| 'time', starN, worldHours }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
+| `symbionts` | `{ [id]: level }`, the active ones only (level 0 once welcomed). Kept by `newRun`; `resetSymbionts` puts the levels back to 0 on a return to the Void or a Panspermia, and drops those there is no slot for any more. Each effect is a function of the level (`symbiontPrice`, `symbiontTaps`, `symbiontGlow`, `symbiontOffline`) used where it applies |
+| `larder` | Spores auto-feed has set aside, already taken from `spores`. `feedSymbiont` spends them first. Kept by `newRun`, emptied by `resetSymbionts` |
+| `auto` | `{ tiers: { [tierId]: true }, upgrades: boolean, feed: 0 \| 10 \| 25 \| 50 (% of income), sporulate: 'off' \| 'seeds' \| 'time', seedsX, minutes, void: 'off' \| 'spores' \| 'time', voidN, hours, star: 'off' \| 'stars' \| 'time', starN, worldHours }` automation settings. `autoUpgradeAt` (last upgrade autobuy) is not restored |
 | `challenge` | Id of the active challenge, `''` if none. Every new run clears it, unless it's a Void challenge, which only `goVoid` clears; `startChallenge` sets it |
 | `challengesDone` | `{ [id]: true }` completed challenges; kept through the Void, and through Panspermia with *Long Memory*. Each handicap and reward is a check on these two fields where it applies (`click`, `autotapPerSec`, `globalMult`, `featBonus`, `seedMult`, `tierLocked`, `mutationsBlocked`, `glowcapsBlocked`, `upgradeUnlocked`, `upgradeCost`) |
 | `buffs` | Active glowcap effects: `{ kind: 'prod' \| 'click' \| 'discount' \| 'rift', mult, until, name }` (*Void Rift*'s `mult` is 1 + Spores of the Void when caught), `until` in epoch ms |
@@ -131,10 +135,11 @@ Functions take the state as their first argument and mutate it in place. Anythin
 | Daily forage | `forageReady(s, date)`, `forageGain(s)` (30 minutes of base production, at least 100), `forage(s, date)` (returns the gain, 0 if already done today), `expireForage(s, date)`, `forageBonus(s)` (production, 1% per streak day up to 30%) |
 | Glowcaps | `glowDelayMs(s, rng)`, `collectGlowcap(s, now, rng)` (returns `{ msg, more }`: the message to show, and how many glowcaps should spawn right away) |
 | Prestige | `seedsPending`, `nextSeedAt`, `prestige(s, now)`, `newRun(s, now)` (the run reset `prestige` does), `mutationRefund(s)`, `resetMutations(s, now)` (refunds every mutation, then sporulates; returns `{ refund, gain }`), `seedMult` |
+| Symbionts | `symbiontsUnlocked`, `symbiontSlots`, `symbiontActive(s, id)`, `symbiontLevel(s, id)`, `canHost(s, id, out)`, `hostSymbiont(s, id, out)` (into a free slot, or in the place of `out`), `feedCost(s, id)`, `feedSymbiont(s, id)`, `feedFromLarder(s)`, `resetSymbionts(s)` |
 | The Void | `voidUnlocked`, `voidPending`, `voidGain` (what a return gives: those pending plus one per Star Spore earned), `nextVoidAt` (Seeds needed this cycle for the next Spore of the Void), `voidMult(n)` (production from n Spores of the Void), `goVoid(s, now, challenge)` (records the cycle in `voidRuns`, keeps what the milestones keep; with a Void challenge id, starts the cycle in it even with nothing pending), `autoVoidDue(s, now)` (never during a challenge) |
 | Panspermia | `starsUnlocked`, `starsPending`, `nextStarAt` (Spores of the Void needed), `panspermia(s, now, world)`, `worldChoices(s, rng)`, `autoWorld(s)`, `checkMastery(s)` (masters the current world at 8 Spores of the Void; returns it or `null`), `autoStarDue(s, now)`; `starCost`, `starLocked`, `buyStar(s, id)`, `starRefund`, `resetStars(s, now)`; `hasPerk(s, perk)` and `milestoneReached(s, m)` say whether a Void perk applies, from Spores of the Void or Star Spores |
 | Challenges | `challengesUnlocked`, `voidChallengesUnlocked`, `canStartChallenge(s, id)`, `startChallenge(s, id, now)` (sporulates or returns to the Void into it; returns what was gained, or -1), `challengeProgress(s)`, `abandonChallenge`, `checkChallenge(s)` (completes the active one if its goal is reached; returns it or `null`) |
-| Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'sporulate' \| 'void')` (needs 1, 2, 3 or 4 Spores of the Void, `AUTO_UNLOCK`), `autoBuy(s, mode, now)` (toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a run challenge) |
+| Automation | `autoUnlocked(s, 'producers' \| 'upgrades' \| 'feed' \| 'sporulate' \| 'void')` (needs 1, 2, 2, 3 or 4 Spores of the Void, `AUTO_UNLOCK`), `stockLarder(s, gain)` (auto-feed's share of an income, from `tick`), `autoBuy(s, mode, now)` (symbionts from the larder, toggled producers in `mode`, then all upgrades every `UPGRADE_AUTO_MS`; returns whether it bought anything), `autoSporulateDue(s, now)` (never during a run challenge) |
 | Feats | `checkAchievements(s)` (returns newly unlocked feats) |
 | Guidance | `hintShown(s, hint)`, `settleHints(s, shown)`; `goals(s, now)` (each `{ kind, sec, have, need, … }`), `nextGoal(s, now)` (the soonest); `skipsConfirm(s, 'sporulate' \| 'void' \| 'star')`; `listUpgrades(s, filters)` |
 | Stats | `sampleHistory(s, now)` (appends a `history` sample if a minute has passed) |
@@ -161,11 +166,12 @@ The live state lives in `src/ui/state.js` as an exported `S` (an ES live binding
 | `panspermia.js` | Panspermia: button, confirmation, auto-Panspermia controls; the constellation in the Mutations tab |
 | `worlds.js` | The world choice in the Panspermia dialog, the planets, mastery toasts |
 | `challenges.js` | The challenge list (Challenges tab), the active challenge under the mushroom, completion toasts |
+| `symbionts.js` | The Symbionts tab: feeding, welcoming, replacing, what each would change, auto-feed |
 | `lang.js` | Picks the language (`sporeling-lang` in `localStorage`, else the browser's) and translates the static text of `index.html` on boot |
 | `goal.js` | The *Next goal* box: the closest goal of `goals.js`, kept at least 3 seconds so two close ones don't flicker, and the jump to it |
 | `hints.js` | First-time hints: the `.tip` buttons in `index.html` (`data-hint` is the id), and the dot on their tab |
 | `glowcaps.js`, `keys.js`, `release-notes.js` | Glowcaps on screen, keyboard shortcuts, release notes |
-| `tabs.js` | Tab switching, and when the Mutations and Challenges tabs appear |
+| `tabs.js` | Tab switching, and when the Mutations, Challenges and Symbionts tabs appear |
 | `offline.js` | Time away and the *Welcome back* dialog |
 | `render.js` | `render()` (everything, skipping closed tabs) and `refreshAll()` (render with caches dropped) |
 | `loop.js` | The game loop |
@@ -183,7 +189,7 @@ When the tab becomes visible again, `step` also runs right away instead of waiti
 
 **Layout.** `src/styles/layout.css` has three widths. From 1180px: colony, Growth and side panel, each scrolling on its own when the window is at least 600px tall. From 940px: the colony, and one panel picked by the tabs, Growth included. Below that: one panel, the tabs as a bottom bar, and the spore count in the sticky top bar. `data-view` on `<main>` (`growth` or `side`) says which panel the narrower layouts show. The 1180px breakpoint is also in `tabs.js`. Below 940px every control is at least 44px each way, and dialogs never outgrow the screen: their body scrolls, their buttons stay. `npm run e2e` checks both.
 
-**Progressive disclosure.** The Sporulate box shows from 1% of the first Seed, the Mutations tab with the first Seed, the Challenges tab after the first sporulation, and the Void box once the Void unlocks. This is display only: no rule depends on it.
+**Progressive disclosure.** The Sporulate box shows from 1% of the first Seed, the Mutations tab with the first Seed, the Challenges tab after the first sporulation, the Symbionts tab after ten, and the Void box once the Void unlocks. This is display only: no rule depends on it.
 
 **Rendering.** Producer rows and mutation cards are created once and updated in place. `setText` and `setClass` only touch the DOM when a value actually changes. The upgrade list is rebuilt only when the set of available upgrades changes, and keyboard focus is put back on the same upgrade afterwards. Feats and stats render only while their tab is open.
 
@@ -221,19 +227,19 @@ The tests use only Node's built-in test runner and `assert`, and are instant. Th
 
 `tests/balance.sim.js` (`npm run balance`) plays one simulated player from a fresh game through four worlds, using the greedy bot in `tests/bot.js`:
 
-1. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*. It asserts that:
+1. **Balance simulation**: a greedy bot that taps 3 times per second (set `TAPS=0` to test pure idle play) and always buys whatever minimises *time to afford + payback time*, counting its taps as income. It asserts that:
    - The first Seed arrives between 15 and 75 minutes.
    - A second run, after sporulating and buying *Spore Bank* and *Twitching Cap*, reaches the first run's total faster than the first run did.
 2. **Later runs**: eight more runs (runs 3–10, 10-second steps) where the bot buys every mutation it can afford and sporulates once its Seeds would double. Each run must double its Seeds in more than a minute (no runaway) and less than 12 hours (no stall). Each run's time and Seeds are printed, so you can watch the late-game curve after changing numbers.
    Right when challenges unlock (after run 5), each challenge is played from a copy of that state and must complete in 10 minutes to 6 hours.
-3. **The Void**: after run 10 the bot returns to the Void, turns on every autobuyer and auto-sporulate (Seeds ×1) as they unlock, and plays seven more Void cycles (to the 8th). The autobuyer buys ×1 after the bot's own pick each step. Each cycle must take more than an hour (20 minutes from the 4th) and at most 10% longer than the one before (seasons shift where runs land) (the first: the climb from a fresh game to the end of run 10), so automation can't trivialise the Void.
+3. **The Void**: after run 10 the bot returns to the Void, turns on every autobuyer and auto-sporulate (Seeds ×1) as they unlock, and plays seven more Void cycles (to the 8th). The autobuyer buys ×1 after the bot's own pick each step. The bot fills its symbiont slots (Ants, Springtails, Beetles, then Roots) and weighs feeding them like any other purchase, by the income a level is worth. No cycle may take less than half its time with the rules of v0.10.0 (`BEFORE_SYMBIONTS`, measured with this same bot), and together they must be faster. Each cycle must take more than an hour (20 minutes from the 4th) and at most 10% longer than the one before (seasons shift where runs land) (the first: the climb from a fresh game to the end of run 10), so automation can't trivialise the Void.
    With 2 Spores of the Void, each Void challenge is played from a copy of that state and must complete in 1 to 12 hours.
 4. **Panspermia**: the same player goes on to the first Star Spore, which must take 18 to 32 hours of play in all, then through three more worlds, lighting stars as they become affordable. Each world must take more than an hour and no longer than the one before.
 5. **World traits**: from a copy of the first Panspermia, the bot plays each kind of world to 8 Spores of the Void, this time catching every glowcap (three seeded samples each). Each must stay within 30% of Earth's time.
 
 ### End-to-end checks
 
-`npm run e2e` (about 15 seconds, local only) drives a headless Chrome with `tests/browser.js`, which needs nothing but Node and Chrome (`CHROME=/path/to/chrome` if it isn't found). `tests/e2e.js` plays a new colony, does the three resets with and without their dialogs, uses the upgrade filters, then opens every tab and the longest dialogs at five sizes from 320×568 to 1280×800, in English and French: nothing may scroll sideways, leave the screen, be too small to press or log an error. Run it after changing the page.
+`npm run e2e` (about 15 seconds, local only) drives a headless Chrome with `tests/browser.js`, which needs nothing but Node and Chrome (`CHROME=/path/to/chrome` if it isn't found). `tests/e2e.js` plays a new colony, does the three resets with and without their dialogs, welcomes, feeds and replaces symbionts, uses the upgrade filters, then opens every tab and the longest dialogs at five sizes from 320×568 to 1280×800, in English and French: nothing may scroll sideways, leave the screen, be too small to press or log an error. Run it after changing the page.
 
 Run the balance simulation after any change to numbers in `src/game/`.
 
@@ -244,6 +250,7 @@ Run the balance simulation after any change to numbers in `src/game/`.
 - **Add an upgrade.** Push to `UPGRADES` with a new, unique `id` and an existing `kind`. A new kind also needs its effect added to the relevant derived-value function.
 - **Add a mutation.** Append to `MUTATIONS` in `src/game/mutations.js`, then check `s.mutations.<id>` wherever its effect applies.
 - **Add a challenge.** Append to `CHALLENGES` in `src/game/challenge-list.js` (`void: true` for one that lasts a Void cycle), then check `s.challenge === '<id>'` where its handicap applies and `s.challengesDone.<id>` where its reward does. `npm run balance` times it.
+- **Add a symbiont.** Append to `SYMBIONTS` in `src/game/symbionts.js` with a function of its level for the effect, use that where it applies, add it to `changes` in `src/ui/symbionts.js`, and add scenery as a `<g class="symbiont-scene" data-symbiont="id">` in `index.html`. It gets two feats.
 - **Add a world.** Append to `WORLDS` in `src/game/worlds.js`, check `s.world === '<id>'` where its trait applies and `s.mastered.<id>` where its bonus does, and add its glowcap to `WORLD_EFFECTS` in `src/game/glowcaps.js`. `npm run balance` compares it to Earth.
 - **Add a hint.** Add it to `HINTS` in `src/game/hints.js`, and a `<button class="tip" data-hint="id" hidden>` with its sentence in `index.html`.
 - **Add a feat.** Call `ach(id, name, desc, test, hidden?, progress?)` in `src/game/achievements.js`. The first letter of its id picks its group in the Feats tab (`FEAT_GROUPS` in `src/ui/feats.js`).

@@ -7,6 +7,7 @@ import { fmt } from './format.js';
 import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
 import { hasPerk } from './prestige.js';
+import { symbiontGlow } from './symbionts.js';
 
 export const riftOdds = s => (!s.voidSpores ? 0 : hasPerk(s, 'rift') ? 0.04 : 0.02);
 
@@ -20,6 +21,7 @@ export function glowDelayMs(s, rng) {
   if (s.stars.lantern) sec /= 2;
   if (s.world === 'humid') sec /= 2;
   if (s.mastered.humid) sec /= 1.2;
+  sec /= symbiontGlow(s);
   return sec * 1000;
 }
 

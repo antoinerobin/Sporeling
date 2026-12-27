@@ -8,6 +8,7 @@ import { renderVoid } from './void.js';
 import { renderPanspermia, renderStars } from './panspermia.js';
 import { renderMutations, renderMutationBadge } from './mutations.js';
 import { renderChallenges, renderChallengeBar } from './challenges.js';
+import { renderSymbionts, renderSymbiontBadge } from './symbionts.js';
 import { renderFeats, renderFeatBadge, resetFeats } from './feats.js';
 import { renderStats, resetStats } from './stats.js';
 import { tabOpen, renderTabs } from './tabs.js';
@@ -26,8 +27,10 @@ export function render() {
   renderPanspermia();
   renderChallengeBar();
   renderMutationBadge();
+  renderSymbiontBadge();
   if (tabOpen('mutations')) { renderMutations(); renderStars(); }
   if (tabOpen('challenges')) renderChallenges();
+  if (tabOpen('symbionts')) renderSymbionts(now);
   if (tabOpen('achievements')) renderFeats();
   renderFeatBadge();
   if (tabOpen('stats')) renderStats(now);

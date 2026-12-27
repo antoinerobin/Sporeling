@@ -72,6 +72,9 @@
           <g class="scene" data-tier="grove" hidden><path d="M14 180 L16 70 M186 180 L184 76" stroke="#d9c9a8" stroke-width="5"/><path d="M2 74 Q16 46 30 74 Z M170 80 Q184 52 198 80 Z" fill="#8a6a4a"/></g>
           <g class="scene" data-tier="mat" hidden fill="none" stroke="#e9dcc4" stroke-width="2" opacity=".7"><path d="M100 180 Q70 188 40 182 Q20 179 6 188 M100 180 Q130 188 160 182 Q180 178 194 186 M95 182 Q80 194 60 199 M105 182 Q122 194 142 199"/></g>
           <g class="scene" data-tier="ring" hidden><ellipse cx="100" cy="186" rx="92" ry="9" fill="none" stroke="#f3c66b" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 12"/></g>
+          <!-- Symbionts: each layer shows while it is active; oak roots and the ant trail behind the mushroom. -->
+          <g class="symbiont-scene" data-symbiont="oak" hidden fill="none" stroke="#8a5f3c" stroke-linecap="round"><path d="M0 170 Q22 174 38 190 M10 172 Q14 184 8 197 M200 170 Q178 174 162 190 M190 172 Q186 184 192 197" stroke-width="4"/><path d="M24 178 Q34 176 46 180 M176 178 Q166 176 154 180" stroke-width="2.5"/></g>
+          <g class="symbiont-scene" data-symbiont="ants" hidden><path d="M8 193 H192" fill="none" stroke="#7a3b1d" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 14" class="trail"/><path d="M11 189 H192" fill="none" stroke="#7fc45a" stroke-width="4" stroke-dasharray="3 33" class="trail"/></g>
           <g class="scene" data-tier="puffball" hidden fill="#f3ecdb" stroke="#c9b48f" stroke-width="2"><circle cx="30" cy="178" r="9"/><circle cx="47" cy="186" r="6"/></g>
           <g class="scene" data-tier="toadstool" hidden><path d="M163 168 L162 190 L172 190 L171 168 Z" fill="#f3e6cf"/><path d="M150 170 Q167 146 184 170 Z" fill="#d23b45"/><circle cx="162" cy="162" r="2.5" fill="#fff4e6"/><circle cx="172" cy="165" r="2" fill="#fff4e6"/></g>
           <path d="M80 110 Q78 160 70 178 Q100 190 130 178 Q122 160 120 110 Z" fill="#f3e6cf" stroke="#c9b48f" stroke-width="3"/>
@@ -79,6 +82,8 @@
           <circle cx="62" cy="70" r="12" fill="#fff4e6"/><circle cx="110" cy="52" r="9" fill="#fff4e6"/>
           <circle cx="146" cy="82" r="13" fill="#fff4e6"/><circle cx="92" cy="94" r="7" fill="#fff4e6"/>
           <circle cx="40" cy="98" r="6" fill="#fff4e6"/>
+          <g class="symbiont-scene" data-symbiont="beetle" hidden transform="translate(134 38) rotate(28)"><path d="M-6 -6 L-10 -9 M-7 0 H-12 M-6 6 L-10 9 M6 -6 L10 -9 M7 0 H12 M6 6 L10 9" stroke="#1d2b33" stroke-width="1.6" stroke-linecap="round"/><circle cy="-9" r="4" fill="#1d2b33"/><ellipse rx="7" ry="9" fill="#2f7f86"/><path d="M0 -9 V9" stroke="#1d2b33" stroke-width="1.2"/><ellipse cx="-3" cy="-3" rx="1.5" ry="3" fill="#9fe6df" opacity=".7"/></g>
+          <g class="symbiont-scene" data-symbiont="springtail" hidden fill="#b9a7e0" stroke="#5c4a8a" stroke-width="1"><g class="hop"><ellipse cx="60" cy="184" rx="6" ry="3.2"/><path d="M66 183 L71 179 M55 186 L52 190" fill="none"/></g><g class="hop"><ellipse cx="146" cy="180" rx="5.5" ry="3"/><path d="M151 179 L156 175 M141 182 L138 186" fill="none"/></g><g class="hop"><ellipse cx="112" cy="188" rx="5" ry="2.8"/><path d="M117 187 L121 183 M108 190 L105 193" fill="none"/></g></g>
           <!-- The season, in front of the mushroom: one group shows at a time (src/ui/colony.js). -->
           <g class="season" data-season="0" hidden fill="#ffc6dc"><circle cx="58" cy="188" r="4"/><circle cx="140" cy="190" r="3.5"/><circle cx="182" cy="182" r="3"/><circle cx="58" cy="188" r="1.5" fill="#ffe680"/><circle cx="140" cy="190" r="1.3" fill="#ffe680"/>
             <circle class="fall" cx="34" cy="8" r="3"/><circle class="fall" cx="150" cy="4" r="2.5"/><circle class="fall" cx="96" cy="0" r="2.8"/><circle class="fall" cx="186" cy="14" r="2.2"/></g>
@@ -162,6 +167,7 @@
       <button type="button" data-tab="upgrades" aria-controls="tab-upgrades" aria-pressed="false"><i aria-hidden="true">⬆️</i><span>Upgrades</span> <span id="upg-badge" class="badge"></span></button>
       <button type="button" data-tab="mutations" aria-controls="tab-mutations" aria-pressed="false" hidden><i aria-hidden="true">🧬</i><span>Mutations</span> <span id="mut-badge" class="badge soft"></span></button>
       <button type="button" data-tab="challenges" aria-controls="tab-challenges" aria-pressed="false" hidden><i aria-hidden="true">🎯</i><span>Challenges</span></button>
+      <button type="button" data-tab="symbionts" aria-controls="tab-symbionts" aria-pressed="false" hidden><i aria-hidden="true">🐜</i><span>Symbionts</span> <span id="sym-badge" class="badge soft"></span></button>
       <button type="button" data-tab="achievements" aria-controls="tab-achievements" aria-pressed="false"><i aria-hidden="true">🏅</i><span>Feats</span> <span id="feat-badge" class="badge"></span></button>
       <button type="button" data-tab="stats" aria-controls="tab-stats" aria-pressed="false"><i aria-hidden="true">📊</i><span>Stats</span></button>
     </nav>
@@ -225,6 +231,21 @@
           <p class="muted small">Return to the Void into a whole cycle with a handicap, sporulations included. Earn the goal in Seeds for a stronger reward, kept through the Void.</p>
           <div id="void-challenges" class="cards"></div>
         </div>
+      </div>
+      <div class="tabpanel" id="tab-symbionts" hidden>
+        <div class="panel-head"><h2>Symbionts</h2> <span id="sym-slots" class="muted small"></span></div>
+        <button type="button" class="tip" data-hint="symbionts" hidden>Partners for your colony. Welcome two of them, then feed them spores: they stay when you sporulate.</button>
+        <p class="muted small">Each level costs ten times the last. Levels are kept when you sporulate, and start over when you return to the Void. Replacing a symbiont is free, but it loses its levels.</p>
+        <div id="auto-feed-box" class="filters small" hidden>
+          <label>Auto-feed <select id="auto-feed">
+            <option value="0">Off</option>
+            <option value="10">10% of income</option>
+            <option value="25">25% of income</option>
+            <option value="50">50% of income</option>
+          </select></label>
+          <span id="sym-larder" class="muted" hidden></span>
+        </div>
+        <div id="symbionts" class="cards"></div>
       </div>
       <div class="tabpanel" id="tab-achievements" hidden>
         <div class="panel-head"><h2>Feats</h2> <span id="ach-summary" class="muted small"></span></div>

@@ -45,6 +45,13 @@
 .shroom .season .fall:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
 .shroom .season .fall:nth-child(3n) { animation-delay: -5s; }
 @keyframes fall { from { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } to { transform: translate(-14px, 180px) rotate(200deg); opacity: 0; } }
+/* Symbionts: springtails hop and leafcutter ants march; still with reduced motion or effects off (effects.css). */
+.shroom .hop { animation: hop 2.6s ease-out infinite; }
+.shroom .hop:nth-child(2) { animation-duration: 3.4s; animation-delay: -1.2s; }
+.shroom .hop:nth-child(3) { animation-duration: 3s; animation-delay: -2s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 76% { transform: translateY(-16px); } }
+.shroom .trail { animation: trail 3s linear infinite; }
+@keyframes trail { to { stroke-dashoffset: -36; } }
 .auto-spor { justify-content: center; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 .auto-spor input { width: 6em; }
 .auto-spor label { max-width: 100%; }

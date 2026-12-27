@@ -7,6 +7,8 @@ import { run, doublingRun, buyMutations } from './bot.js';
 
 const fmtT = G.fmtTime;
 const TAPS = +(process.env.TAPS ?? 3);
+// Seconds for Void cycles 2 to 8 with the rules of v0.10.0, before symbionts, and this same bot.
+const BEFORE_SYMBIONTS = { 2: 16920, 3: 5160, 4: 3140, 5: 2320, 6: 1620, 7: 1360, 8: 1570 };
 
 test('balance: first runs, later runs, the Void and Panspermia', () => {
   const s = G.newState(0);
@@ -45,24 +47,27 @@ test('balance: first runs, later runs, the Void and Panspermia', () => {
   // (the first one: the climb from a fresh game) without becoming trivial, automation included.
   assert(G.goVoid(s, 0) === 1, 'run 10 should reach the first Spore of the Void');
   s.auto = { tiers: Object.fromEntries(G.TIERS.map(x => [x.id, true])), upgrades: true, sporulate: 'seeds', seedsX: 1, minutes: 30 };
-  let prev = climb;
+  let prev = climb, total = 0;
   for (let cycle = 2; cycle <= 8; cycle++) {
     let t = 0, runs = 0;
     while (G.voidPending(s) < 1 && runs < 60) {
       t += doublingRun(s, TAPS);
       G.prestige(s, 0); runs++;
     }
-    console.log(`void cycle ${cycle}: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (previous: ${fmtT(prev)})`);
+    console.log(`void cycle ${cycle}: ${runs} runs, ${fmtT(t)} to ${s.seedsTotal} Seeds (previous: ${fmtT(prev)}, before symbionts: ${fmtT(BEFORE_SYMBIONTS[cycle])}), symbionts ${JSON.stringify(s.symbionts)}`);
     assert(G.voidPending(s) >= 1, `void cycle ${cycle} stalled`);
     // 10% slack: seasons (×2 to every 4th producer, 15 minutes each) shift where a cycle's runs land.
     assert(t <= prev * 1.1, `void cycle ${cycle} should not take much longer than the one before`);
     const floor = cycle < 4 ? 3600 : 1200; // late cycles may get short, not trivial
     assert(t > floor, `void cycle ${cycle} should take more than ${fmtT(floor)}`);
-    prev = t;
+    if (TAPS === 3) assert(t >= BEFORE_SYMBIONTS[cycle] / 2, `symbionts should not halve void cycle ${cycle}`);
+    prev = t; total += t;
     G.goVoid(s, 0);
     climb += t;
     if (cycle === 2) voidChallenges(s);
   }
+
+  if (TAPS === 3) assert(total < Object.values(BEFORE_SYMBIONTS).reduce((a, b) => a + b), 'symbionts should make the Void cycles faster');
 
   // On to Panspermia, then three more worlds, lighting stars as they become affordable (the bot catches no glowcap and
   // does no challenge, so not those two). The first should take 3 to 4 days at 6 to 8 hours of play a day.

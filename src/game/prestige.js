@@ -10,7 +10,7 @@ export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first S
 export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
 export const RUNS_MAX = 10;   // sporulations kept in s.runs
 // Spores of the Void needed for each permanent perk (the automation ones are AUTO_UNLOCK in auto.js).
-export const VOID_PERK_AT = { keep: 2, headstart: 3, roots: 4, keepMore: 5, moist: 6, rift: 8, rootsMore: 10 };
+export const VOID_PERK_AT = { keep: 2, headstart: 3, slot: 3, roots: 4, keepMore: 5, moist: 6, rift: 8, rootsMore: 10 };
 // Star Spores earned for each Panspermia milestone: automation kept, Void perks kept, auto-return kept, auto-Panspermia.
 export const STAR_PERK_AT = { auto: 1, perks: 2, void: 3, star: 5 };
 export const hasPerk = (s, perk) => s.voidSpores >= VOID_PERK_AT[perk] || s.starTotal >= STAR_PERK_AT.perks;

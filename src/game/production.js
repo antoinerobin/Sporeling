@@ -4,6 +4,7 @@ import { UPGRADE_BY_ID, countKind } from './upgrades.js';
 import { buffMult, prodBuff } from './buffs.js';
 import { seasonBoosted } from './seasons.js';
 import { HOT_TIER } from './worlds.js';
+import { symbiontTaps } from './symbionts.js';
 
 // Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
 export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
@@ -36,7 +37,7 @@ export function globalMult(s) {
 
 // Volcanic and its mastery: hot producers up, the first ones down.
 const heat = (s, i) => (s.world !== 'volcanic' ? 1 : i >= HOT_TIER ? 3 : 0.5) * (s.mastered.volcanic && i >= HOT_TIER ? 1.5 : 1);
-const tapWorld = s => (s.world === 'humid' ? 0.5 : 1);
+const tapMult = s => (s.world === 'humid' ? 0.5 : 1) * symbiontTaps(s);
 
 // Each tier's output per unit from its upgrades, synergies and the season, before the global multiplier. One pass over
 // the upgrades for all tiers: this runs many times a second.
@@ -62,13 +63,14 @@ export function baseSps(s) {
 export const sps = (s, now) => baseSps(s) * prodBuff(s, now);
 
 // Tap value without glowcap buffs.
-export const baseClickValue = s => (Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s)) * tapWorld(s);
+export const baseClickValue = s => (Math.pow(2, countKind(s, u => u.kind === 'click')) + 0.01 * countKind(s, u => u.kind === 'clickSps') * baseSps(s)) * tapMult(s);
 
 export function clickValue(s, now) {
   const flat = Math.pow(2, countKind(s, u => u.kind === 'click'));
   const frac = 0.01 * countKind(s, u => u.kind === 'clickSps');
-  return (flat + frac * sps(s, now)) * buffMult(s, 'click', now) * tapWorld(s);
+  return (flat + frac * sps(s, now)) * buffMult(s, 'click', now) * tapMult(s);
 }
 
 // Everything earned per second without tapping: producers plus Twitching Cap's taps.
+export const baseTotalRate = s => baseSps(s) + baseClickValue(s) * autotapPerSec(s); // without glowcap buffs
 export const totalRate = (s, now) => sps(s, now) + clickValue(s, now) * autotapPerSec(s);

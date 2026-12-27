@@ -19,7 +19,7 @@ export function initPrestige() {
   $('prestige-btn').addEventListener('click', async () => {
     const pending = G.seedsPending(S);
     if (pending < 1) return;
-    const ends = S.challenge && !G.inVoidChallenge(S); // ending a challenge always asks
+    const ends = G.challengeScope(S) === 'run'; // ending a challenge always asks
     const ans = G.skipsConfirm(S, 'sporulate') && !ends ? 'yes' : await modal(t('Sporulate?'), [
       p(t('Release your colony into the wind. You will gain {seeds} (+{p}% production while unspent).', { seeds: seeds(pending), p: fmt(pending * bonusPct(), 0) })),
       p([t('Spores, producers and upgrades reset.'), S.mutations.rootstock && t('Rootstock keeps 10% of each producer.'),

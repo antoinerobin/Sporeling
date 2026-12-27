@@ -2,6 +2,13 @@
 // To release: add an entry at the top (semver version, ISO date, one line per change),
 // merge develop into main, then `git tag vX.Y.Z && git push origin main vX.Y.Z` (the tag deploys).
 export const RELEASES = [
+  { version: '0.12.0', date: '2026-12-27', notes: [
+    'Challenge tiers: every run and Void challenge can be completed again, up to tier 5. Each tier asks for 1,000 times more and makes its reward stronger. The ones you already completed count as tier 1.',
+    'Paired challenges: once all three run challenges are at tier 1, play two at once, for a tier of both and 10% stronger rewards.',
+    'Panspermia challenges, from 3 Star Spores: spend a whole world without automation, or without the perks of the Void, for two stars that Star Spores can\'t buy.',
+    'Challenge records: your fastest time for each tier, on its card and in Stats.',
+    'Fifteen new feats, one of them hidden, for higher tiers, Panspermia challenges and a very quick pair.',
+  ] },
   { version: '0.11.0', date: '2026-12-27', notes: [
     'Symbionts, a new tab after 10 sporulations: four partners to feed with spores. Springtails lower producer prices, Leafcutter Ants strengthen taps, Fungus Beetles bring more glowcaps, and Oak Roots raise offline gains.',
     'Each level costs ten times the last. Levels stay when you sporulate and start over when you return to the Void.',

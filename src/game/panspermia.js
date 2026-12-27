@@ -2,6 +2,7 @@
 import { newRun, RUNS_MAX, STAR_PERK_AT } from './prestige.js';
 import { autoWorld, worldChoices } from './worlds.js';
 import { resetSymbionts } from './symbionts.js';
+import { CHALLENGES } from './challenge-list.js';
 import { localize } from './i18n.js';
 
 export const STAR_AT = 10;  // Spores of the Void in one world for the first Star Spore
@@ -56,8 +57,9 @@ export const starsPending = s => Math.max(0, starTarget(s) - s.starTotal);
 export const nextStarAt = s => STAR_AT + STAR_STEP * Math.max(starTarget(s), s.starTotal);
 
 // Trades everything the Void resets, the Spores of the Void and the challenge rewards for Star Spores. `world` is one of
-// worldChoices(s); by default, where auto-Panspermia would go.
-export function panspermia(s, now, world = autoWorld(s)) {
+// worldChoices(s); by default, where auto-Panspermia would go. `challenge`: the id
+// of a Panspermia challenge to start there (from startChallenge).
+export function panspermia(s, now, world = autoWorld(s), challenge = '') {
   const gain = starsPending(s);
   if (gain < 1) return 0;
   const sec = Math.max(0, (now - s.worldStart) / 1000);
@@ -65,15 +67,15 @@ export function panspermia(s, now, world = autoWorld(s)) {
   s.bestWorld = s.bestWorld ? Math.min(s.bestWorld, sec) : sec;
   s.starSpores += gain; s.starTotal += gain; s.worlds++;
   s.world = world; s.choices = []; worldChoices(s);
-  newWorld(s, now);
+  newWorld(s, now, challenge);
   return gain;
 }
 
-function newWorld(s, now) {
+export function newWorld(s, now, challenge = '') {
   s.worldStart = s.voidStart = now; s.worldCycles = s.cycleRuns = 0;
   s.voidSpores = s.stars.cradle ? CRADLE : 0;
-  if (!s.stars.memory) s.challengesDone = {};
-  s.challenge = ''; s.mutations = {}; s.roots = 0;
+  if (!s.stars.memory) s.challengesDone = Object.fromEntries(CHALLENGES.filter(c => c.scope === 'world' && s.challengesDone[c.id]).map(c => [c.id, 1])); // the stars they light are permanent
+  s.challenge = challenge; s.mutations = {}; s.roots = 0;
   s.seeds = 0; s.seedsTotal = 0; s.seedEarned = 0;
   resetSymbionts(s);
   newRun(s, now);

@@ -2,6 +2,7 @@
 import { newRun, hasPerk, VOID_PERK_AT, STAR_PERK_AT, RUNS_MAX } from './prestige.js';
 import { AUTO_UNLOCK, AUTO_STARS, AUTO_NAMES, autoUnlocked } from './auto.js';
 import { resetSymbionts } from './symbionts.js';
+import { challengeScope } from './challenge-list.js';
 import { localize } from './i18n.js';
 
 export const VOID_SEEDS = 1000; // Seeds earned (this Void cycle) for the first Spore of the Void
@@ -49,7 +50,7 @@ export function goVoid(s, now, challenge = '') {
     s.bestVoid = s.bestVoid ? Math.min(s.bestVoid, sec) : sec;
     if (s.seeds >= s.seedsTotal) s.bareVoid = true; // no Seed spent: nothing bought (kept perks are free)
   }
-  s.challenge = challenge;
+  if (challenge || challengeScope(s) !== 'world') s.challenge = challenge; // a Panspermia challenge goes on
   s.voidStart = now; s.cycleRuns = 0;
   const has = perk => hasPerk(s, perk), pure = challenge === 'pure'; // Unaltered keeps none
   const keep = pure ? [] : [...(has('keep') ? ['headstart', 'dormancy'] : []), ...(has('keepMore') ? ['memory', 'thrift'] : [])];
@@ -62,10 +63,10 @@ export function goVoid(s, now, challenge = '') {
 }
 
 // Whether to return to the Void automatically now: enough Spores of the Void pending, or the cycle has lasted long
-// enough (with at least one pending). Never during a challenge, which it would end unfinished.
+// enough (with at least one pending). Never during a run or Void challenge, which it would end unfinished.
 export function autoVoidDue(s, now) {
   const a = s.auto, pending = voidGain(s);
-  if (!autoUnlocked(s, 'void') || s.challenge || pending < 1) return false;
+  if (!autoUnlocked(s, 'void') || (s.challenge && challengeScope(s) !== 'world') || pending < 1) return false;
   if (a.void === 'spores') return pending >= a.voidN;
   if (a.void === 'time') return now - s.voidStart >= a.hours * 3600000;
   return false;

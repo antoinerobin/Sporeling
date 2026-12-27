@@ -158,7 +158,7 @@ Once per calendar day (local time), the **Forage** button under the mushroom giv
 Seeds come from your **lifetime** spores (everything ever earned, across all runs, since your last return to [the Void](#the-void)):
 
 ```
-total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 × (1 + 0.5 × Spores of the Void) × 2 if Fertile Void × 3 ^ (Deep Sky level)
+total Seeds = floor( (lifetime spores / 20 M) ^ 0.3 × (1 + 0.5 × Spores of the Void) × Fertile Void (×2 to ×4) × 3 ^ (Deep Sky level)
                      × 0.75 on Lush × 1.1 with Lush mastered )
 ```
 
@@ -264,18 +264,18 @@ Spores of the Void unlock perks, listed under the Void button with the next one 
 
 ### Void challenges
 
-With 2 Spores of the Void, the *Challenges* tab lists three harder challenges. Each lasts a whole Void cycle: starting one returns you to the Void (for your pending Spores of the Void, if any), and sporulating doesn't end it. Earn the goal in Seeds during that cycle to complete it. The handicap then lifts and the cycle goes on.
+With 2 Spores of the Void, the *Challenges* tab lists three harder [challenges](#challenges). Each lasts a whole Void cycle: starting one returns you to the Void (for your pending Spores of the Void, if any), and sporulating doesn't end it. Earn the goal in Seeds during that cycle to complete it. The handicap then lifts and the cycle goes on.
 
-| Challenge | Handicap | Goal (Seeds this cycle) | Reward |
-| --- | --- | --- | --- |
-| Unaltered | No mutations, not even those the Void lets you keep (they and your *Deep Roots* levels are lost) | 100 K | **Fertile Void**: Seeds ×2 |
-| Shallow Roots | Only the first 7 producers grow | 250 | **Deep Memory**: all production ×3 |
-| Lightless | No glowcaps, and feats give no production | 100 K | **Afterglow**: each feat gives +1% more production |
+| Challenge | Handicap | Goal at tier 1 (Seeds this cycle) | Reward at tier 1 | Per tier after it |
+| --- | --- | --- | --- | --- |
+| Unaltered | No mutations, not even those the Void lets you keep (they and your *Deep Roots* levels are lost) | 100 K | **Fertile Void**: Seeds ×2 | +0.5 |
+| Shallow Roots | Only the first 7 producers grow | 250 | **Deep Memory**: all production ×3 | +0.5 |
+| Lightless | No glowcaps, and feats give no production | 100 K | **Afterglow**: each feat gives +1% more production | +0.25% |
 
-- Rewards are kept through the Void, and each challenge can be completed once. [Panspermia](#panspermia) resets them, unless you own *Long Memory*.
+- They have five [tiers](#tiers-and-records), like run challenges. Rewards are kept through the Void. [Panspermia](#panspermia) resets them, unless you own *Long Memory*.
 - Returning to the Void again ends the challenge unfinished. **Abandon challenge** lifts the handicap for the rest of the cycle, with no reward.
 - [Run challenges](#challenges) can't be started during a Void challenge. Auto-sporulate works; auto-return waits.
-- In the balance simulation, with 2 Spores of the Void, they take about 1.5 hours (*Unaltered*), 4 hours (*Shallow Roots*) and 6 hours (*Lightless*).
+- In the balance simulation, with 2 Spores of the Void, their first tier takes about 1.5 hours (*Unaltered*), 4 hours (*Shallow Roots*) and 6 hours (*Lightless*). The second comes within reach late in the first world, the fifth in the 7th or 8th.
 
 ## Panspermia
 
@@ -292,7 +292,7 @@ Each Star Spore gives:
 - production ×3 while **unspent** (they multiply: 2 make ×9);
 - +1 Spore of the Void every time you return to the Void with at least one pending, for good, even once spent.
 
-**Panspermia resets** everything a return to the Void resets, plus your Spores of the Void, the Void milestones and your [challenge](#challenges) rewards. **It keeps** feats, Star Spores, the constellation, automation settings, statistics, the run history and settings. Offline progress is unchanged.
+**Panspermia resets** everything a return to the Void resets, plus your Spores of the Void, the Void milestones and your run and Void [challenge](#challenges) tiers and rewards. **It keeps** feats, challenge records, [Panspermia challenge](#panspermia-challenges) rewards, Star Spores, the constellation, automation settings, statistics, the run history and settings. Offline progress is unchanged.
 
 In the balance simulation, the first Panspermia takes about 18 hours of play from a fresh game, or about 3 days at 6 to 8 hours a day. The next three worlds take about 2h 10m, 1h 45m and 1h 20m.
 
@@ -325,7 +325,7 @@ These count Star Spores earned, spent or not:
 | 1 | Producer autobuyer, upgrade autobuyer, auto-feed and auto-sporulate from the first run of every world |
 | 2 | Every [Void milestone](#void-milestones) perk from the first run of every world. The producers that need Spores of the Void still do |
 | 3 | Auto-return to the Void from the first run of every world |
-| 5 | Auto-Panspermia: when N Star Spores are pending, or once the world has lasted N hours with at least one pending. Never during a challenge |
+| 5 | Auto-Panspermia: when N Star Spores are pending, or once the world has lasted N hours with at least one pending. Never during a challenge of any kind |
 
 ### Constellation
 
@@ -336,11 +336,27 @@ Under the mutations, Star Spores light permanent stars. Each one you can afford 
 | Void Cradle | 1 | | Every world starts with 3 Spores of the Void (applied right away too). They count on the curve: the next one is the 4th |
 | Lantern Star | 1 | | Glowcaps appear twice as often (stacks with *Glowlure*) |
 | Kinship | 2 | Lantern Star | One more [symbiont](#symbionts) can be active |
-| Long Memory | 1 | Void Cradle | Challenge rewards are kept through Panspermia |
+| Long Memory | 1 | Void Cradle | Challenge tiers and rewards are kept through Panspermia |
 | Gentle Ebb | 2 | Void Cradle | Spores of the Void need a third of the Seeds |
 | Deep Sky | 2, then +1 per level | Gentle Ebb | Every sporulation gives ×3 Seeds per level. You can level it forever |
+| Untamed Star | Can't be bought | *Wild Growth* | Producer price growth −0.01 |
+| Hollow Star | Can't be bought | *Forgotten Void* | Each Spore of the Void counts as 1.1 for production |
 
-**Reset constellation** gives every Star Spore back at the cost of your current world: it does a Panspermia for whatever is pending, or starts the world over if nothing is.
+**Reset constellation** gives every Star Spore back at the cost of your current world: it does a Panspermia for whatever is pending, or starts the world over if nothing is. *Untamed Star* and *Hollow Star* stay lit.
+
+### Panspermia challenges
+
+With 3 Star Spores earned, the *Challenges* tab lists two challenges that last a whole world. Starting one is a Panspermia for your pending Star Spores (you pick the world as usual), or starts your world over if none is pending. Reach 20 Spores of the Void in that world to complete it. The handicap then lifts and the world goes on.
+
+| Challenge | Handicap | Reward |
+| --- | --- | --- |
+| Wild Growth | No [automation](#automation) at all | **Untamed Star** |
+| Forgotten Void | No perks from [Void milestones](#void-milestones). Automation still works | **Hollow Star** |
+
+- Each reward lights a star of the constellation for good: neither Panspermia nor *Reset constellation* puts it out, even without *Long Memory*.
+- They have one tier. You can do them again for the record.
+- Sporulating and returning to the Void don't end them, automatic or not; another Panspermia does. Run and Void challenges can't be started during one.
+- In the balance simulation, with 3 Star Spores, they take 9m 50s (*Wild Growth*, for a player who never stops buying) and 15m 50s (*Forgotten Void*), against 8m 10s without a handicap.
 
 ## Automation
 
@@ -352,7 +368,7 @@ Spores of the Void unlock automation. [Panspermia](#panspermia) takes it away wi
 | 2 | **Upgrade autobuyer** | *Autobuy every 3 seconds*, next to *Buy all* in the Upgrades tab: runs *Buy all* every 3 seconds. Off by default, so you can still wait for *Bargain Bloom*. |
 | 2 | **Auto-feed** | In the *Symbionts* tab. Sets aside 10%, 25% or 50% of everything your producers and *Twitching Cap* earn, and feeds the active symbiont with the lowest level as soon as that pays for it. Off by default. What is set aside is kept through sporulations, also counts when you feed by hand, and is lost when you return to the Void. It still counts as earned, so Seeds are unaffected. |
 | 3 | **Auto-sporulate** | Under Sporulate. Either when the Seeds you would get reach N × the Seeds earned so far (N = 1 is the "double your Seeds" rule the Sporulate pulse uses), or once the run has lasted N minutes. It never fires during a run challenge, which sporulating would end unfinished. |
-| 4 | **Auto-return to the Void** | Under Return to the Void. Either when N Spores of the Void are pending, or once the cycle has lasted N hours and at least one is pending. It never fires during a challenge. |
+| 4 | **Auto-return to the Void** | Under Return to the Void. Either when N Spores of the Void are pending, or once the cycle has lasted N hours and at least one is pending. It never fires during a run or Void challenge. |
 
 Automation runs only while the game is open; offline progress is unchanged. The run history in *Stats* shows whether your auto-sporulate rule pays off.
 
@@ -360,20 +376,34 @@ Automation runs only while the game is open; offline progress is unchanged. The 
 
 After 5 sporulations, the *Challenges* tab lists three **challenges**. Starting one sporulates (for your pending Seeds, if any) into a run with a handicap. Earn the goal in spores during that run and the challenge is complete: the handicap lifts, the run goes on, and you unlock a mutation Seeds can't buy.
 
-| Challenge | Handicap | Goal (spores this run) | Reward mutation |
-| --- | --- | --- | --- |
-| Hands Tied | No tapping once you own a producer (taps still buy the first one), and no *Twitching Cap* | 100 T | **No-Hands**: *Twitching Cap* taps 4 times per second (from 2) |
-| Bare Hyphae | No upgrades, *Muscle Memory* included | 100 B | **Lean Growth**: upgrades cost half (stacks with *Bargain Bloom*) |
-| Thin Soil | All production ×0.5 | 10 T | **Rich Soil**: all production ×2 |
+| Challenge | Handicap | Goal at tier 1 (spores this run) | Reward mutation at tier 1 | Per tier after it |
+| --- | --- | --- | --- | --- |
+| Hands Tied | No tapping once you own a producer (taps still buy the first one), and no *Twitching Cap* | 100 T | **No-Hands**: *Twitching Cap* taps 4 times per second (from 2) | +1 tap |
+| Bare Hyphae | No upgrades, *Muscle Memory* included | 100 B | **Lean Growth**: upgrades cost 2 times less (stacks with *Bargain Bloom*) | +0.25 |
+| Thin Soil | All production ×0.5 | 10 T | **Rich Soil**: all production ×2 | +0.25 |
 
-- *Reset mutations* and the Void don't remove rewards; [Panspermia](#panspermia) does, unless you own *Long Memory*. Each challenge can be completed once.
+- *Reset mutations* and the Void don't remove rewards; [Panspermia](#panspermia) does, unless you own *Long Memory*.
 - Mutations you own still apply during a challenge.
 - **Abandon challenge**, under the mushroom, lifts the handicap for the rest of the run, with no reward. Sporulating, resetting mutations or returning to the Void also ends a challenge unfinished. You can start it again later.
 - In the balance simulation, each challenge takes about 1 to 1.5 hours right after it unlocks, about as long as a normal run at that point. Later runs make them much faster.
 
+### Tiers and records
+
+Every run and Void challenge can be completed again, up to tier 5. Each tier multiplies the goal by 1,000 and strengthens the reward by the last column of its table, so *Rich Soil* goes ×2, ×2.25, ×2.5, ×2.75, ×3. The card shows your tier, the next goal and the next reward.
+
+The fastest completion of each tier is kept, with its date, through every reset. It's on the challenge's card and in *Stats → Challenge records*. A challenge at tier 5 can be started again, at the tier 5 goal, to beat its record. Time counts from the start of the run, Void cycle or world, time away included.
+
+In the balance simulation, a player who takes each tier as soon as it takes at most three times the run or Void cycle it replaces reaches tier 5 of the run challenges, and all three pairs, by the 8th Void cycle.
+
+### Paired challenges
+
+Once every run challenge is at tier 1, you can start two at once: *Hands Tied + Bare Hyphae*, *Hands Tied + Thin Soil* or *Bare Hyphae + Thin Soil*. Both handicaps apply, and the goal is ten times the higher of their two next goals. Reaching it completes the next tier of both.
+
+The first time you complete a pair, both of its rewards get 10% stronger, so with its two pairs done, *Rich Soil* at tier 5 gives ×3.6 instead of ×3. Doing a pair again gives no more, except the tiers and a better record.
+
 ## Feats
 
-There are 140 feats, plus 12 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
+There are 154 feats, plus 13 hidden ones. Each one adds +1% production (+2% with *Mycorrhiza*) and is kept forever.
 
 | Group | Feats |
 | --- | --- |
@@ -385,6 +415,7 @@ There are 140 feats, plus 12 hidden ones. Each one adds +1% production (+2% with
 | Glowcaps caught | 1, 10, 50 (Shiny!, Glow Hunter, Lamplighter) |
 | Mutations owned | 1, 7 (half) and all 13 (Mutant, Halfway Strange, Fully Mutated); *Deep Roots* counts once you have level 1 |
 | The Void | 1, 3, 5, 8 and 10 Spores of the Void (Into the Dark, Hollow Echo, Abyssal, Event Horizon, Heart of the Void), a Void cycle under 2 hours (Quick Return) and under 30 minutes (Blink of the Void), and each of the three Void challenges. A cycle runs from one return to the Void to the next; the first one starts with the game |
+| Challenges | Tier 3 and tier 5 of each run and Void challenge (*Rich Soil III*, *Rich Soil V*…), each of the two Panspermia challenges, and a hidden one |
 | Worlds | 1, 3 and 10 Star Spores earned (Panspermia, Star Gardener, Galactic Mycelium), and a world under 24 hours (One-Day World), offline time included; master each of the five worlds, and all of them (Planetarium); and a hidden one |
 | Symbionts | Level 10 and level 25 of each symbiont (Well-fed, Thriving), and all four active at once (Full House) |
 | Seasons | Catch a glowcap in every season (Four Lights), sporulate in every season (Turn of the Year), and a hidden one |
@@ -395,13 +426,13 @@ The *Feats* tab shows them in these groups, plus a *Hidden* group, each with its
 
 ```
 global multiplier = (1 + seed bonus × unspent Seeds)
-                  × (1 + feat bonus × feats)        feat bonus = 1%, or 2% with Mycorrhiza; +1% with Afterglow; 0 during Lightless
+                  × (1 + feat bonus × feats)        feat bonus = 1%, or 2% with Mycorrhiza; +1% to +2% with Afterglow; 0 during Lightless
                   × 1.5 ^ (colony-wide upgrades)
                   × 3 if Hyperbloom
                   × 1.25 ^ (Deep Roots level)
-                  × 2 ^ (Spores of the Void), × 2 more for each from the 6th on
+                  × 2 ^ (Spores of the Void), × 2 more for each from the 6th on; each counts as 1.1 with Hollow Star
                   × 3 ^ (unspent Star Spores)
-                  × 2 if Rich Soil, × 3 if Deep Memory, × 0.5 during Thin Soil
+                  × Rich Soil (×2 to ×3.6), × Deep Memory (×3 to ×5), × 0.5 during Thin Soil
                   × 0.75 on Frozen, × 1.25 with Earth mastered
                   × (1 + 1% × forage streak, at most 30 days)
 
@@ -416,7 +447,7 @@ tap               = (2 ^ tap power upgrades + 0.01 × tap yield upgrades × spor
                   × active Spore Storm (×50), × 0.5 on Humid, × 1.25 ^ (Leafcutter Ants level)
 ```
 
-The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second (four with *No-Hands*).
+The "per second" figure under your spore count also includes *Twitching Cap*'s two taps per second (four and up with *No-Hands*).
 
 ## Offline progress
 

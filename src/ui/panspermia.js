@@ -20,7 +20,7 @@ const resets = () => [t('Everything a return to the Void resets starts over, and
   S.stars.memory ? t('Long Memory keeps your challenge rewards.') : t('Challenge rewards are lost too: earn them again, or light Long Memory first.'),
   t('Feats, Star Spores, automation settings and statistics are kept.'),
   S.challenge && t('This ends the {name} challenge, unfinished.', { name: G.CHALLENGE_BY_ID[S.challenge].name })].filter(Boolean).join(' ');
-let cards = [];
+let cards = [], earned = []; // earned: the stars of the Panspermia challenges
 
 export function initPanspermia() {
   $('star-btn').addEventListener('click', async () => {
@@ -44,6 +44,7 @@ export function initPanspermia() {
   });
 
   cards = G.STARS.map(c => $('stars').appendChild(card(c, '')));
+  earned = G.CHALLENGES.filter(c => c.scope === 'world').map(c => ({ c, b: $('stars').appendChild(card({ id: c.id, name: c.reward, desc: G.rewardText(c, c.base) }, '')) }));
   $('stars').addEventListener('click', e => {
     const c = G.STAR_BY_ID[e.target.closest('.card')?.dataset.id];
     if (c && G.buyStar(S, c.id)) { toast(t('A new star shines: {name}', { name: c.name })); checkAch(); save(); refreshAll(); }
@@ -70,7 +71,7 @@ export function leaveWorld(world) {
   return gain;
 }
 
-function announceWorld(before) {
+export function announceWorld(before) {
   track('panspermia');
   const w = G.WORLD_BY_ID[S.world];
   toast(t('{icon} A new world, {world}: +{gain}.', { icon: w.icon, world: w.name, gain: starName(S.starTotal - before) }));
@@ -123,5 +124,12 @@ export function renderStars() {
     setClass(b, 'owned', owned);
     setClass(b, 'poor', !owned && !can);
   });
+  for (const { c, b } of earned) {
+    const lit = !!S.challengesDone[c.id];
+    b.hidden = !lit && !G.worldChallengesUnlocked(S);
+    setText(b.querySelector('.price'), lit ? t('Lit') : '');
+    setText(b.querySelector('.note'), lit ? '' : t('Complete the {name} challenge.', { name: c.name }));
+    setClass(b, 'owned', lit); setClass(b, 'poor', !lit);
+  }
   $('star-reset').disabled = !G.starRefund(S);
 }

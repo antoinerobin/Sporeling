@@ -2,12 +2,13 @@
 import { baseSps, baseTotalRate, clickValue, totalRate, FROZEN } from './production.js';
 import { seasonLeft } from './seasons.js';
 import { symbiontOffline } from './symbionts.js';
+import { inChallenge } from './challenge-list.js';
 import { stockLarder } from './auto.js';
 
 const OFFLINE_MIN_SECONDS = 30;
 
 // Hands Tied: taps do nothing once a producer grows (before that, they buy the first one).
-export const tapsBlocked = s => s.challenge === 'still' && baseSps(s) > 0;
+export const tapsBlocked = s => inChallenge(s, 'still') && baseSps(s) > 0;
 
 export function earn(s, x) {
   if (!(x > 0) || !isFinite(x)) return;

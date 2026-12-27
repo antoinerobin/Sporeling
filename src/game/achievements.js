@@ -8,7 +8,7 @@ import { fmt } from './format.js';
 import { SEASON_SEC } from './seasons.js';
 import { t, tn } from './i18n.js';
 import { WORLDS, MASTERY_AT } from './worlds.js';
-import { CHALLENGES } from './challenge-list.js';
+import { CHALLENGES, PAIRS, challengeTier } from './challenge-list.js';
 import { SYMBIONTS, symbiontLevel, symbiontActive } from './symbionts.js';
 
 export const ACHIEVEMENTS = [];
@@ -40,7 +40,12 @@ const mutationsOwned = s => MUTATIONS.filter(m => mutationOwned(s, m)).length;
   .forEach(([n, name]) => ach(`v${n}`, name, () => tn(n, 'Earn {n} Spore of the Void.', 'Earn {n} Spores of the Void.', { n }), s => s.voidSpores >= n));
 ach('vFast', 'Quick Return', 'Complete a Void cycle in under 2 hours.', s => s.bestVoid > 0 && s.bestVoid < 7200);
 ach('vHalf', 'Blink of the Void', 'Complete a Void cycle in under 30 minutes.', s => s.bestVoid > 0 && s.bestVoid < 1800);
-CHALLENGES.filter(c => c.void).forEach(c => ach(`v${c.id}`, () => c.reward, () => t('Complete the {name} challenge.', { name: c.name }), s => s.challengesDone[c.id]));
+CHALLENGES.filter(c => c.scope === 'void').forEach(c => ach(`v${c.id}`, () => c.reward, () => t('Complete the {name} challenge.', { name: c.name }), s => s.challengesDone[c.id]));
+CHALLENGES.forEach(c => {
+  if (c.scope === 'world') ach(`c${c.id}`, () => c.reward, () => t('Complete the {name} challenge.', { name: c.name }), s => s.challengesDone[c.id]);
+  else for (const [n, numeral] of [[3, 'III'], [5, 'V']]) ach(`c${c.id}${n}`, () => `${c.reward} ${numeral}`, () => t('Reach tier {n} of the {name} challenge.', { n, name: c.name }), s => challengeTier(s, c.id) >= n);
+});
+ach('cPair', 'Two at Once', 'Complete a pair of challenges in under 10 minutes.', s => PAIRS.some(p => s.records[p.id]?.sec < 600), true);
 ach('vBare', 'Empty-Handed', 'Return to the Void with no mutations bought.', s => s.bareVoid, true);
 [[1, 'Panspermia'], [3, 'Star Gardener'], [10, 'Galactic Mycelium']]
   .forEach(([n, name]) => ach(`w${n}`, name, () => tn(n, 'Earn {n} Star Spore.', 'Earn {n} Star Spores.', { n }), s => s.starTotal >= n));

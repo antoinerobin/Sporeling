@@ -5,13 +5,14 @@ import { localize } from './i18n.js';
 import { buyTier } from './producers.js';
 import { buyAllUpgrades } from './upgrades.js';
 import { seedsPending, STAR_PERK_AT } from './prestige.js';
-import { inVoidChallenge } from './challenge-list.js';
+import { inChallenge, challengeScope } from './challenge-list.js';
 import { feedFromLarder } from './symbionts.js';
 
 export const AUTO_UNLOCK = { producers: 1, upgrades: 2, feed: 2, sporulate: 3, void: 4 }; // Spores of the Void needed
 export const AUTO_STARS = { producers: STAR_PERK_AT.auto, upgrades: STAR_PERK_AT.auto, feed: STAR_PERK_AT.auto, sporulate: STAR_PERK_AT.auto, void: STAR_PERK_AT.void }; // or Star Spores earned
 export const AUTO_NAMES = localize([{ producers: 'Producer autobuyer', upgrades: 'Upgrade autobuyer', feed: 'Auto-feed for symbionts', sporulate: 'Auto-sporulate', void: 'Auto-return to the Void' }], 'producers', 'upgrades', 'feed', 'sporulate', 'void')[0];
-export const autoUnlocked = (s, k) => s.voidSpores >= AUTO_UNLOCK[k] || s.starTotal >= AUTO_STARS[k];
+// Wild Growth: none.
+export const autoUnlocked = (s, k) => !inChallenge(s, 'wild') && (s.voidSpores >= AUTO_UNLOCK[k] || s.starTotal >= AUTO_STARS[k]);
 export const FEED_SHARES = [0, 10, 25, 50]; // % of income auto-feed can take
 export const UPGRADE_AUTO_MS = 3000;
 export const SEEDS_X = [0.1, 1000]; // allowed range of the auto-sporulate multiple
@@ -44,7 +45,7 @@ export function autoBuy(s, mode, now) {
 // Whether auto-sporulate should fire now. Never during a run challenge, which sporulating would end unfinished.
 export function autoSporulateDue(s, now) {
   const a = s.auto, pending = seedsPending(s);
-  if (!autoUnlocked(s, 'sporulate') || (s.challenge && !inVoidChallenge(s)) || pending < 1) return false;
+  if (!autoUnlocked(s, 'sporulate') || challengeScope(s) === 'run' || pending < 1) return false;
   if (a.sporulate === 'seeds') return pending >= a.seedsX * Math.max(1, s.seedsTotal);
   if (a.sporulate === 'time') return now - s.runStart >= a.minutes * 60000;
   return false;

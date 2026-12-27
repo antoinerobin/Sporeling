@@ -20,9 +20,10 @@ No install, no account, no ads, no tracking. Plain HTML, CSS and JavaScript modu
 - **Panspermia**, a third prestige layer: leave for a new world, and trade the Void's gifts for Star Spores and a permanent constellation.
 - **5 worlds**: each Panspermia offers three, with their own trait, glowcap and sky. Master one for a bonus everywhere.
 - **4 symbionts**: partner organisms to feed with spores, for cheaper producers, stronger taps, more glowcaps or better offline gains. Pick two at first, up to four.
-- **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy.
-- **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger rewards.
-- **140 feats** (achievements) plus 12 hidden ones, each +1% production (+2% with a late mutation), kept forever.
+- **3 challenges**: runs with a handicap (no tapping, no upgrades, half production) that each unlock a mutation Seeds can't buy. Five tiers each, and three pairs to play at once.
+- **3 Void challenges**: whole Void cycles with a handicap (no mutations, only 7 producers, no glowcaps) for stronger rewards, with five tiers each too.
+- **2 Panspermia challenges**: whole worlds without automation, or without the Void's perks, for a star Star Spores can't buy.
+- **154 feats** (achievements) plus 13 hidden ones, each +1% production (+2% with a late mutation), kept forever.
 - **Offline progress**: your colony keeps growing while you're away.
 - **Autosave** in your browser, plus export/import of your save as text or as a `.sporeling` file.
 - **English and French**, picked from your browser's language; switch in *Options*.
@@ -83,7 +84,7 @@ world 4: 19 Spores of the Void in 1h 18m, constellation cradle ebb
 ✔ balance: first runs, later runs, the Void and Panspermia
 ```
 
-It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, if symbionts more than halve a Void cycle, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
+It fails if the first Seed takes less than 15 or more than 75 minutes, if a second run isn't faster than the first, if a later run stalls or runs away, if a challenge is trivial or a wall, if one of the first eight Void cycles or four worlds is trivial or slower than the one before, if symbionts or challenge tiers more than halve a Void cycle, if a challenge tier or a pair stays out of reach, or if a kind of world is more than 30% faster or slower than Earth. See [docs/architecture.md](docs/architecture.md#tests) for details.
 
 After changing the page, the end-to-end check plays it in a headless Chrome, at phone, tablet and desktop sizes:
 

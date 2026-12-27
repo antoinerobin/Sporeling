@@ -16,7 +16,7 @@ export const WORLDS = [
 ];
 localize(WORLDS, 'name', 'trait', 'mastery');
 export const WORLD_BY_ID = Object.fromEntries(WORLDS.map(w => [w.id, w]));
-const VOID_REWARDS = CHALLENGES.filter(c => c.void).map(c => c.id);
+const VOID_REWARDS = CHALLENGES.filter(c => c.scope === 'void').map(c => c.id);
 const TRAITS = WORLDS.slice(1).map(w => w.id);
 
 // The three worlds the next Panspermia can lead to. Drawn once per world and saved, so reopening the dialog can't reroll them.

@@ -9,12 +9,13 @@ import { ACHIEVEMENT_IDS } from './achievements.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { RUNS_MAX } from './prestige.js';
 import { HISTORY_MAX } from './stats.js';
-import { CHALLENGE_BY_ID } from './challenge-list.js';
+import { CHALLENGE_BY_ID, tierMax } from './challenge-list.js';
+import { RECORD_KEYS } from './challenges.js';
 import { SEEDS_X, MINUTES, VOID_N, HOURS, FEED_SHARES, clamp } from './auto.js';
 import { SYMBIONT_BY_ID, SYMBIONT_MAX, symbiontSlots } from './symbionts.js';
 
 // Bump SAVE_VERSION when a saved field changes meaning, and add MIGRATIONS[old] to upgrade old saves one step.
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 const MIGRATIONS = {
   1: d => ({ ...d, runClicks: d.clicks }), // v1 had no per-run tap count: assume this run was tapped
   2: d => ({ ...d, seedEarned: d.lifetimeEarned }), // v2 had no Void: Seeds counted every spore ever earned
@@ -22,6 +23,7 @@ const MIGRATIONS = {
   4: d => ({ ...d, worldStart: d.startTime, worldCycles: d.voids }), // v4 had no Panspermia: everything so far is the first world
   5: d => ({ ...d, mastered: d.worlds > 0 ? { earth: true } : {} }), // v5 had one kind of world, left with 10 Spores of the Void or more
   6: d => ({ ...d, symbionts: {}, larder: 0 }), // v6 had no symbionts
+  7: d => ({ ...d, challengesDone: Object.fromEntries(Object.keys(d.challengesDone || {}).filter(k => d.challengesDone[k]).map(k => [k, 1])) }), // v7 only had whether each was completed
 };
 
 export function newState(now) {
@@ -45,7 +47,7 @@ export function newState(now) {
     symbionts: {}, larder: 0, // symbionts.js: active ones and their level, spores auto-feed has set aside
     auto: { tiers: {}, upgrades: false, feed: 0, sporulate: 'off', seedsX: 1, minutes: 30, void: 'off', voidN: 1, hours: 2, star: 'off', starN: 1, worldHours: 24 }, // automation toggles (src/game/auto.js)
     autoUpgradeAt: 0, // last upgrade autobuy; not restored from saves
-    challenge: '', challengesDone: {}, // active challenge id ('' if none), completed ones
+    challenge: '', challengesDone: {}, records: {}, // active challenge id ('' if none), tier completed of each, fastest times (challenges.js)
     burstStart: 0, burstTaps: 0, // taps since burstStart, for Drum Roll; not restored from saves
     lastDay: '', dayStreak: 0,
     forageDay: '', forageStreak: 0, // daily forage (forage.js)
@@ -96,8 +98,12 @@ export function restore(data, now) {
   if (data.symbionts && typeof data.symbionts === 'object') s.symbionts = Object.fromEntries(Object.keys(data.symbionts).filter(k => Object.hasOwn(SYMBIONT_BY_ID, k))
     .slice(0, symbiontSlots(s)).map(k => [k, Math.min(SYMBIONT_MAX, Math.floor(num(data.symbionts[k])))]));
   s.achievements = flags(data.achievements, k => ACHIEVEMENT_IDS.has(k));
-  s.challengesDone = flags(data.challengesDone, k => Object.hasOwn(CHALLENGE_BY_ID, k));
-  if (Object.hasOwn(CHALLENGE_BY_ID, data.challenge) && !s.challengesDone[data.challenge]) s.challenge = data.challenge;
+  for (const [k, v] of Object.entries(data.challengesDone || {})) {
+    const tier = Object.hasOwn(CHALLENGE_BY_ID, k) ? Math.min(tierMax(CHALLENGE_BY_ID[k]), Math.floor(num(v))) : 0;
+    if (tier) s.challengesDone[k] = tier;
+  }
+  for (const [k, r] of Object.entries(data.records || {})) if (RECORD_KEYS.has(k) && r && typeof r === 'object') s.records[k] = { sec: num(r.sec), at: num(r.at) };
+  if (Object.hasOwn(CHALLENGE_BY_ID, data.challenge)) s.challenge = data.challenge;
   // Buffs are rebuilt from their kind only, so an edited save can't inject odd multipliers or durations.
   if (Array.isArray(data.buffs)) for (const b of data.buffs) {
     if (b && b.kind in BUFFS && num(b.until) > now) addBuff(s, b.kind, Math.min(b.until, now + BUFFS[b.kind].ms * buffDurMult(s)));

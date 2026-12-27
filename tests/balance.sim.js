@@ -119,9 +119,9 @@ const random = seed => () => {
 // Each challenge, tried from a copy of the state the moment challenges unlock, should be a real effort
 // but not a wall: between 10 minutes and 6 hours.
 function challenges(s) {
-  for (const c of G.CHALLENGES.filter(c => !c.void)) {
+  for (const c of G.CHALLENGES.filter(c => c.scope === 'run')) {
     const x = structuredClone(s); buyMutations(x); G.startChallenge(x, c.id, 0);
-    const { t } = run(x, 6 * 3600, st => G.checkChallenge(st), TAPS, 10);
+    const { t } = run(x, 6 * 3600, (st, now) => G.checkChallenge(st, now * 1000), TAPS, 10);
     console.log(`challenge ${c.name} (after ${s.prestiges} sporulations): ${fmtT(t)}`);
     assert(t > 600 && t < 6 * 3600, `challenge ${c.name} should take 10 minutes to 6 hours`);
   }
@@ -129,10 +129,10 @@ function challenges(s) {
 
 // Each Void challenge, tried from a copy of the state with 2 Spores of the Void, when they unlock: a long cycle, not a wall.
 function voidChallenges(s) {
-  for (const c of G.CHALLENGES.filter(c => c.void)) {
+  for (const c of G.CHALLENGES.filter(c => c.scope === 'void')) {
     const x = structuredClone(s); G.startChallenge(x, c.id, 0);
     let t = 0;
-    while (!G.checkChallenge(x) && t < 12 * 3600) { t += doublingRun(x, TAPS); G.prestige(x, 0); }
+    while (!G.checkChallenge(x, 0) && t < 12 * 3600) { t += doublingRun(x, TAPS); G.prestige(x, 0); }
     console.log(`void challenge ${c.name} (${c.goal} Seeds): ${fmtT(t)}`);
     assert(t > 3600 && t < 12 * 3600, `void challenge ${c.name} should take 1 to 12 hours`);
   }

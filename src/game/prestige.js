@@ -4,7 +4,7 @@ import { UPGRADES, UPGRADE_BY_ID, KEEP_ON_MEMORY } from './upgrades.js';
 import { mutationRefund, applyHeadstart } from './mutations.js';
 import { bestValueTier, buyTier } from './producers.js';
 import { seasonIndex } from './seasons.js';
-import { inVoidChallenge } from './challenge-list.js';
+import { inChallenge, challengeScope, rewardValue } from './challenge-list.js';
 
 export const SEED_BASE = 2e7; // spores earned (this Void cycle) for the first Seed
 export const SEED_EXP = 0.3;  // seeds = (earned/base)^0.3 — 0.5 ran away after ~7 prestiges
@@ -13,11 +13,12 @@ export const RUNS_MAX = 10;   // sporulations kept in s.runs
 export const VOID_PERK_AT = { keep: 2, headstart: 3, slot: 3, roots: 4, keepMore: 5, moist: 6, rift: 8, rootsMore: 10 };
 // Star Spores earned for each Panspermia milestone: automation kept, Void perks kept, auto-return kept, auto-Panspermia.
 export const STAR_PERK_AT = { auto: 1, perks: 2, void: 3, star: 5 };
-export const hasPerk = (s, perk) => s.voidSpores >= VOID_PERK_AT[perk] || s.starTotal >= STAR_PERK_AT.perks;
+// Forgotten Void: none.
+export const hasPerk = (s, perk) => !inChallenge(s, 'forgotten') && (s.voidSpores >= VOID_PERK_AT[perk] || s.starTotal >= STAR_PERK_AT.perks);
 
-// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, Fertile Void doubles them, and
+// Seeds count spores earned since the last Void reset; each Spore of the Void adds +50%, Fertile Void multiplies them, and
 // each level of Deep Sky triples them. Lush gives fewer, and mastering it more everywhere.
-export const seedMult = s => (1 + 0.5 * s.voidSpores) * (s.challengesDone.pure ? 2 : 1) * Math.pow(3, s.sky) * (s.world === 'lush' ? 0.75 : 1) * (s.mastered.lush ? 1.1 : 1);
+export const seedMult = s => (1 + 0.5 * s.voidSpores) * (rewardValue(s, 'pure') || 1) * Math.pow(3, s.sky) * (s.world === 'lush' ? 0.75 : 1) * (s.mastered.lush ? 1.1 : 1);
 export const seedsPending = s => Math.max(0, Math.floor(Math.pow(s.seedEarned / SEED_BASE, SEED_EXP) * seedMult(s) + 1e-9) - s.seedsTotal);
 
 // seedEarned needed for the next Seed beyond those already pending.
@@ -30,7 +31,7 @@ export const earnedForSeeds = (s, total) => Math.pow(total / seedMult(s), 1 / SE
 // Resets spores, producers, upgrades and any run challenge, keeping what the owned mutations keep.
 export function newRun(s, now) {
   s.spores = 0; s.runEarned = 0; s.runClicks = 0; s.buffs = []; s.freeUnits = 0; s.runStart = now; s.runPlay = s.playTime; s.history = []; s.historyAt = 0;
-  if (!inVoidChallenge(s)) s.challenge = ''; // any new run ends a run challenge; startChallenge sets it again
+  if (challengeScope(s) === 'run') s.challenge = ''; // any new run ends a run challenge; startChallenge sets it again
   for (const t of TIERS) s.owned[t.id] = s.mutations.rootstock ? Math.floor(s.owned[t.id] * 0.1) : 0;
   const keep = {};
   if (s.mutations.memory) for (const id in s.upgrades) if (KEEP_ON_MEMORY.has(UPGRADE_BY_ID[id].kind)) keep[id] = true;

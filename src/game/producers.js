@@ -1,10 +1,10 @@
 // Buying producers: prices, visibility and value for money.
 import { TIERS } from './tiers.js';
 import { baseSps } from './production.js';
-import { SHALLOW_TIERS } from './challenge-list.js';
+import { SHALLOW_TIERS, inChallenge, rewardValue } from './challenge-list.js';
 import { symbiontPrice } from './symbionts.js';
 
-export const growth = s => (s.mutations.thrift ? 1.14 : 1.15) - (s.world === 'lush' ? 0.01 : 0); // price ratio per unit owned
+export const growth = s => (s.mutations.thrift ? 1.14 : 1.15) - (s.world === 'lush' ? 0.01 : 0) - rewardValue(s, 'wild'); // price ratio per unit owned
 // Eruption: free units left, only for producers already owned (or each would unlock the next, all the way up).
 export const freeUnits = (s, i) => (s.owned[TIERS[i].id] ? s.freeUnits : 0);
 
@@ -48,7 +48,7 @@ export function purchaseGain(s, i, n) {
 }
 
 // A Void producer stays hidden, even as ???, until you own enough Spores of the Void; Shallow Roots hides the later ones.
-export const tierLocked = (s, i) => s.voidSpores < (TIERS[i].void || 0) || (s.challenge === 'shallow' && i >= SHALLOW_TIERS);
+export const tierLocked = (s, i) => s.voidSpores < (TIERS[i].void || 0) || (inChallenge(s, 'shallow') && i >= SHALLOW_TIERS);
 
 export function tierVisible(s, i) {
   if (tierLocked(s, i)) return false;

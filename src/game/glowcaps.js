@@ -3,6 +3,7 @@ import { TIERS } from './tiers.js';
 import { BUFFS, addBuff, buffDurMult } from './buffs.js';
 import { baseSps } from './production.js';
 import { earn, offlineRate } from './earning.js';
+import { inChallenge } from './challenge-list.js';
 import { fmt } from './format.js';
 import { t } from './i18n.js';
 import { season, seasonIndex } from './seasons.js';
@@ -12,7 +13,7 @@ import { symbiontGlow } from './symbionts.js';
 export const riftOdds = s => (!s.voidSpores ? 0 : hasPerk(s, 'rift') ? 0.04 : 0.02);
 
 // Lightless: no glowcaps appear.
-export const glowcapsBlocked = s => s.challenge === 'dark';
+export const glowcapsBlocked = s => inChallenge(s, 'dark');
 
 export function glowDelayMs(s, rng) {
   let sec = 60 + rng() * 120;

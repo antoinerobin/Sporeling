@@ -72,6 +72,27 @@ test('symbionts: welcoming, feeding, replacing and auto-feed', async () => {
   await p.close();
 });
 
+test('challenges: a tier, a pair and a Panspermia challenge, their records and stars', async () => {
+  const save = lateSave(); Object.assign(save, { seedEarned: 0, runEarned: 0, starTotal: 5, voidSpores: 25, challengesDone: { still: 1, bare: 1, thin: 2 }, records: { 'thin:3': { sec: 90, at: Date.now() } } });
+  const p = await browser.open({ save }), card = id => `#tab-challenges .card[data-id="${id}"]`;
+  const start = async id => { await p.click('[data-tab="challenges"]'); await p.click(card(id)); await p.click('#modal-actions button:last-child'); };
+  await p.click('[data-tab="challenges"]');
+  const thin = await p.text(card('thin')); for (const x of [/Start tier 3/, /Tier 2 \/ 5\. Rich Soil: All production ×2\.25/, /Unlocks Rich Soil: All production ×2\.5/, /Tier 3 record: 1m 30s/]) assert.match(thin, x);
+  await start('thin'); assert.strictEqual((await p.state()).challenge, 'thin');
+  assert.match(await p.text('#challenge-info'), /Thin Soil, tier 3/);
+  await p.evaluate(`(await import('/src/ui/state.js')).S.runEarned = 1e40`);
+  await p.until(`(await import('/src/ui/state.js')).S.challengesDone.thin === 3`);
+  await start('still+bare'); await p.evaluate(`(await import('/src/ui/state.js')).S.runEarned = 1e40`);
+  await p.until(`(await import('/src/ui/state.js')).S.challengesDone['still+bare'] === 1`);
+  await start('forgotten'); let s = await p.state(); assert(s.challenge === 'forgotten' && s.worlds === 2 && s.challengesDone.thin === undefined);
+  await p.evaluate(`(await import('/src/ui/state.js')).S.voidSpores = 20`);
+  await p.until(`(await import('/src/ui/state.js')).S.challengesDone.forgotten === 1`);
+  await p.click('[data-tab="mutations"]'); assert.match(await p.text('#stars .card[data-id="forgotten"]'), /Lit/);
+  await p.click('[data-tab="stats"]'); assert.match(await p.evaluate(`return document.querySelector('#tab-stats').textContent`), /Challenge records.*Forgotten Void/);
+  assert.deepStrictEqual(p.errors, []);
+  await p.close();
+});
+
 test('upgrade filters are applied and remembered', async () => {
   const save = lateSave(); save.upgrades = { c0: true }; save.seedEarned = 0;
   const p = await browser.open({ save });
@@ -92,6 +113,7 @@ for (const [width, height] of [[320, 568], [375, 667], [599, 900], [768, 1024], 
     const save = lateSave(); save.seedEarned = 1e60; save.starTotal = 5; save.voidSpores = 30; save.auto.sporulate = 'time'; save.auto.void = 'time'; save.auto.star = 'time';
     save.auto.minutes = 1e4; save.auto.hours = save.auto.worldHours = 1e3; save.hints = { producer: true };
     save.symbionts = { springtail: 12, ants: 21, beetle: 7 }; save.auto.feed = 25; save.larder = 1e20;
+    save.challengesDone = { still: 5, bare: 4, thin: 3, pure: 2, shallow: 1, 'still+bare': 1 }; save.records = { 'still:5': { sec: 5000, at: Date.now() }, 'still+bare': { sec: 90, at: Date.now() } };
     const p = await browser.open({ width, height, save, lang });
     const check = async where => {
       const bad = await p.evaluate(`
@@ -117,6 +139,7 @@ for (const [width, height] of [[320, 568], [375, 667], [599, 900], [768, 1024], 
       await p.click(`[data-tab="${tab}"]`);
       await p.evaluate(`document.querySelectorAll('details').forEach(d => { d.open = true; })`);
       await check(tab);
+      if (tab === 'challenges') { await p.click('#tab-challenges .card[data-id="wild"]'); await check('starting a Panspermia challenge'); await p.click('#modal-actions button'); }
     }
     await p.click('#opt-notes'); await check('release notes'); await p.click('#modal-actions button');
     await p.click('#opt-export'); await check('export'); await p.click('#modal-actions button:last-child');

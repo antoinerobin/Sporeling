@@ -5,17 +5,20 @@ import { buffMult, prodBuff } from './buffs.js';
 import { seasonBoosted } from './seasons.js';
 import { HOT_TIER } from './worlds.js';
 import { symbiontTaps } from './symbionts.js';
+import { inChallenge, rewardValue } from './challenge-list.js';
 
-// Twitching Cap's taps per second: 2, 4 with No-Hands, none during Hands Tied.
-export const autotapPerSec = s => (!s.mutations.autotap || s.challenge === 'still' ? 0 : s.challengesDone.still ? 4 : 2);
+// Twitching Cap's taps per second: 2, 4 and up with No-Hands, none during Hands Tied.
+export const autotapPerSec = s => (!s.mutations.autotap || inChallenge(s, 'still') ? 0 : rewardValue(s, 'still') || 2);
 
 export const seedBonus = s => (s.mutations.vigor ? 0.15 : 0.10); // per unspent Seed
-// Per feat: 1%, 2% with Mycorrhiza, 1% more with Afterglow, none during Lightless.
-export const featBonus = s => (s.challenge === 'dark' ? 0 : (s.mutations.mycorrhiza ? 0.02 : 0.01) + (s.challengesDone.dark ? 0.01 : 0));
+// Per feat: 1%, 2% with Mycorrhiza, 1% more and up with Afterglow, none during Lightless.
+export const featBonus = s => (inChallenge(s, 'dark') ? 0 : (s.mutations.mycorrhiza ? 0.02 : 0.01) + rewardValue(s, 'dark') / 100);
 export const forageBonus = s => 0.01 * Math.min(s.forageStreak, 30); // daily forage streak (forage.js)
 
 // Production from n Spores of the Void: ×2 each, ×4 from the 6th on, or the later Void cycles stall.
 export const voidMult = n => Math.pow(2, n + Math.max(0, n - 5));
+// The same for this colony: Hollow Star makes each count ×1.1.
+export const voidProduction = (s, n = s.voidSpores) => voidMult(n * (rewardValue(s, 'forgotten') || 1));
 
 export const FROZEN = 0.75; // Frozen's production, which offline gains make up for (earning.js)
 
@@ -25,11 +28,11 @@ export function globalMult(s) {
   m *= Math.pow(1.5, countKind(s, u => u.kind === 'global'));
   if (s.mutations.hyperbloom) m *= 3;
   m *= Math.pow(1.25, s.roots);
-  m *= voidMult(s.voidSpores);
+  m *= voidProduction(s);
   m *= Math.pow(3, s.starSpores);
-  if (s.challengesDone.thin) m *= 2; // Rich Soil
-  if (s.challengesDone.shallow) m *= 3; // Deep Memory
-  if (s.challenge === 'thin') m *= 0.5;
+  m *= rewardValue(s, 'thin') || 1; // Rich Soil
+  m *= rewardValue(s, 'shallow') || 1; // Deep Memory
+  if (inChallenge(s, 'thin')) m *= 0.5;
   if (s.world === 'frozen') m *= FROZEN;
   if (s.mastered.earth) m *= 1.25;
   return m;

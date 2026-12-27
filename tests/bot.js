@@ -5,7 +5,8 @@ import * as G from '../src/game/index.js';
 // reached 1M / 1B / 1T / 1Qa lifetime spores.
 // `rng` (optional): the bot also catches every glowcap, with this random source.
 // `step` > 1 simulates coarser seconds (faster, a bit pessimistic: buys wait up to `step` s).
-export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1, rng = null) {
+// `buys`: the most purchases it makes per step. Automation adds its own, so raise it to compare play without any.
+export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1, rng = null, buys = 50) {
   const marks = {};
   state.autoUpgradeAt = -Infinity; // each run's clock starts at 0 again
   let glowAt = rng ? G.glowDelayMs(state, rng) : Infinity;
@@ -20,7 +21,7 @@ export function run(state, maxSec, stopWhen, tapsPerSec = 0, step = 1, rng = nul
     G.checkAchievements(state);
     for (const e of [1e6, 1e9, 1e12, 1e15]) if (!marks[e] && state.lifetimeEarned >= e) marks[e] = t;
     if (stopWhen(state, t)) return { t, marks };
-    for (let guard = 0; guard < 50; guard++) {
+    for (let guard = 0; guard < buys; guard++) {
       const rate = Math.max(G.sps(state, now), 0.5); // bot taps ~0.5/s at the very start only
       let best = null;
       const before = income(state, tapsPerSec);
@@ -60,9 +61,9 @@ export function buyMutations(s) {
 }
 
 // One run that sporulates once Seeds would double (by auto-sporulate once unlocked and on). Returns its length in seconds.
-export function doublingRun(s, taps, rng = null) {
+export function doublingRun(s, taps, rng = null, buys = 50) {
   buyMutations(s); hostSymbionts(s);
   const goal = Math.max(1, s.seedsTotal);
   const done = (st, t) => (G.autoUnlocked(st, 'sporulate') && st.auto.sporulate !== 'off' ? G.autoSporulateDue(st, t * 1000) : G.seedsPending(st) >= goal);
-  return run(s, 12 * 3600, done, taps, 10, rng).t;
+  return run(s, 12 * 3600, done, taps, 10, rng, buys).t;
 }

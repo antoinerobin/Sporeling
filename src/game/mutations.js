@@ -1,5 +1,6 @@
 // Mutations: the prestige shop, paid in Seeds, kept across sporulations.
 import { localize } from './i18n.js';
+import { inChallenge } from './challenge-list.js';
 
 export const MUTATIONS = [
   { id: 'headstart',  name: 'Spore Bank',       cost: 1,  desc: 'Start every run with 10 Hyphae and 5 Puffballs.' },
@@ -30,7 +31,7 @@ export function applyHeadstart(s) {
 }
 
 // Unaltered: nothing can be bought.
-export const mutationsBlocked = s => s.challenge === 'pure';
+export const mutationsBlocked = s => inChallenge(s, 'pure');
 
 export function buyMutation(s, id) {
   const m = MUTATION_BY_ID[id];
